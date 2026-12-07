@@ -1,5 +1,5 @@
 import { Suspense, useEffect } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { useOnline } from '../hooks/useOnline'
@@ -23,35 +23,32 @@ export default function Layout() {
   const links: { to: string; icon: IconName; label: string; end?: boolean }[] = [
     { to: '/', icon: 'home', label: t('nav.home'), end: true },
     { to: '/explore', icon: 'map', label: t('nav.explore') },
+    { to: '/passport', icon: 'passport', label: t('nav.passport') },
   ]
   if (!user || profile?.role === 'vendor') links.push({ to: '/vendor', icon: 'store', label: t('nav.vendor') })
   if (profile?.role === 'admin') links.push({ to: '/admin', icon: 'shield', label: t('nav.admin') })
   links.push({ to: '/login', icon: 'user', label: t('nav.account') })
 
+  const items = (size: number) =>
+    links.map((l) => (
+      <NavLink key={l.to} to={l.to} end={l.end}>
+        <Icon name={l.icon} size={size} />
+        <span>{l.label}</span>
+      </NavLink>
+    ))
+
   return (
     <div className="app">
       <a className="skip" href="#main">{t('common.skip')}</a>
 
-      <nav className="nav" aria-label={t('common.menu')}>
-        <div className="brand">
-          <Logo size={40} />
-          <strong>{t('appName')}</strong>
-        </div>
-        {links.map((l) => (
-          <NavLink key={l.to} to={l.to} end={l.end}>
-            <span className="ico"><Icon name={l.icon} size={22} /></span>
-            <span>{l.label}</span>
-          </NavLink>
-        ))}
-      </nav>
-
       <div className="main">
-        <header className="appbar">
-          <div className="brand">
-            <Logo size={34} />
+        <header className="topbar">
+          <Link to="/" className="brand">
+            <Logo size={36} />
             <strong>{t('appName')}</strong>
-          </div>
-          <div className="appbar-actions">
+          </Link>
+          <nav className="topnav" aria-label={t('common.menu')}>{items(18)}</nav>
+          <div className="topbar-actions">
             <button className="icon-btn" onClick={toggleTheme} aria-label={t('common.theme')}>
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
             </button>
@@ -76,6 +73,8 @@ export default function Layout() {
           </div>
         </main>
       </div>
+
+      <nav className="tabbar" aria-label={t('common.menu')}>{items(22)}</nav>
     </div>
   )
 }

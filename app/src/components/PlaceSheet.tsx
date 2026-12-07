@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CATEGORY_ICON, type Place } from '../data/places'
+import { useSaved } from '../hooks/useSaved'
 import { fmtDate, fmtKm } from '../lib/format'
 import Icon from './Icon'
 
@@ -14,7 +15,10 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ar' ? 'ar' : 'en'
   const sheetRef = useRef<HTMLElement>(null)
+  const dragStart = useRef<number | null>(null)
   const [copied, setCopied] = useState(false)
+  const { saved, toggle } = useSaved()
+  const isSaved = saved.includes(place.id)
 
   useEffect(() => {
     // The sheet slides in from below the screen, so scrolling to it would jump the page behind it.
@@ -28,6 +32,28 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+
+  // Swipe down on the grab handle to dismiss; the transform is written straight to the element to avoid re-rendering per frame.
+  function dragDelta(e: PointerEvent) {
+    return dragStart.current === null ? 0 : Math.max(0, e.clientY - dragStart.current)
+  }
+  function onDragStart(e: PointerEvent) {
+    dragStart.current = e.clientY
+    e.currentTarget.setPointerCapture(e.pointerId)
+    if (sheetRef.current) sheetRef.current.style.animation = 'none'
+  }
+  function onDragMove(e: PointerEvent) {
+    if (sheetRef.current && dragStart.current !== null) sheetRef.current.style.transform = `translateY(${dragDelta(e)}px)`
+  }
+  function onDragEnd(e: PointerEvent) {
+    const dy = dragDelta(e)
+    dragStart.current = null
+    if (dy > 80) return onClose()
+    if (sheetRef.current) {
+      sheetRef.current.style.transition = 'transform 0.2s'
+      sheetRef.current.style.transform = ''
+    }
+  }
 
   async function share() {
     const url = `${location.origin}/explore?place=${place.id}`
@@ -46,7 +72,14 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
     <>
       <div className="sheet-backdrop" onClick={onClose} />
       <aside ref={sheetRef} tabIndex={-1} className="sheet" role="dialog" aria-labelledby="place-title">
-        <div className="sheet-grab" aria-hidden="true" />
+        <div
+          className="sheet-grab"
+          aria-hidden="true"
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+        />
         <div className="sheet-head">
           <span className={`cat-ico c-${place.category}`}><Icon name={CATEGORY_ICON[place.category]} size={22} /></span>
           <div className="grow">
@@ -56,6 +89,9 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
               {distance !== undefined && ` · ${t('explore.km', { n: fmtKm(distance, lang) })}`}
             </span>
           </div>
+          <button className="heart flat" aria-pressed={isSaved} aria-label={isSaved ? t('explore.unsave') : t('explore.save')} onClick={() => toggle(place.id)}>
+            <Icon name="heart" size={20} />
+          </button>
           <button className="icon-btn" onClick={onClose} aria-label={t('explore.close')}>
             <Icon name="x" size={20} />
           </button>
