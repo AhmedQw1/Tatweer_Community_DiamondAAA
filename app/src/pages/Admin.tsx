@@ -1,24 +1,30 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore'
-import { db } from '../lib/firebase'
+import { db } from '../lib/db'
+import { friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
 import { usePendingRequests, type VerificationRequest } from '../hooks/useRequests'
+import Icon from '../components/Icon'
+import PageSkeleton from '../components/PageSkeleton'
+
+type Tier = 'verified' | 'producer'
 
 function ReviewCard({ r, reviewerId }: { r: VerificationRequest; reviewerId: string }) {
   const { t } = useTranslation()
   const [reason, setReason] = useState('')
-  const [tier, setTier] = useState<'verified' | 'producer'>('verified')
+  const [tier, setTier] = useState<Tier>('verified')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState('')
+  const [error, setError] = useState('')
 
   async function decide(status: 'verified' | 'needs_info' | 'rejected') {
     if (status !== 'verified' && !reason.trim()) {
-      setMsg(t('admin.reasonRequired'))
+      setError(t('admin.reasonRequired'))
       return
     }
     setBusy(true)
-    setMsg('')
+    setError('')
     try {
       const batch = writeBatch(db)
       batch.update(doc(db, 'verification_requests', r.id), {
@@ -27,28 +33,47 @@ function ReviewCard({ r, reviewerId }: { r: VerificationRequest; reviewerId: str
       if (status === 'verified') batch.update(doc(db, 'vendors', r.vendorId), { verification_tier: tier })
       await batch.commit()
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : String(err))
+      setError(friendlyError(err, t))
       setBusy(false)
     }
   }
 
   return (
-    <div className="card">
-      <strong>{r.vendorName}</strong>
-      <span>{t(`vendor.routes.${r.route}`)}</span>
-      <span>{t('admin.reference')}: {r.reference_text}</span>
-      <select value={tier} onChange={(e) => setTier(e.target.value as 'verified' | 'producer')}>
-        <option value="verified">{t('vendor.verified')}</option>
-        <option value="producer">{t('vendor.producer')}</option>
-      </select>
-      <textarea rows={2} placeholder={t('admin.reason')} value={reason} onChange={(e) => setReason(e.target.value)} />
-      <div className="actions">
+    <article className="card review reveal">
+      <header className="between">
+        <div className="who">
+          <span className="avatar">{r.vendorName.charAt(0).toUpperCase()}</span>
+          <div>
+            <strong>{r.vendorName}</strong>
+            <span className="muted block-text">{t(`vendor.routes.${r.route}`)}</span>
+          </div>
+        </div>
+        <span className="badge pending"><Icon name="clock" size={14} /> {t('vendor.status.pending')}</span>
+      </header>
+
+      <div className="ref">
+        <span className="muted">{t('admin.reference')}</span>
+        <code>{r.reference_text}</code>
+      </div>
+
+      <div className="field">
+        <span id={`tier-${r.id}`}>{t('admin.tier')}</span>
+        <div className="segmented" role="group" aria-labelledby={`tier-${r.id}`}>
+          {(['verified', 'producer'] as const).map((k) => (
+            <button key={k} type="button" aria-pressed={tier === k} onClick={() => setTier(k)}>{t(`vendor.${k}`)}</button>
+          ))}
+        </div>
+      </div>
+
+      <textarea rows={2} aria-label={t('admin.reason')} placeholder={t('admin.reason')} value={reason} onChange={(e) => setReason(e.target.value)} />
+      {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+
+      <div className="decisions">
         <button className="btn" disabled={busy} onClick={() => decide('verified')}>{t('admin.approve')}</button>
         <button className="btn warn" disabled={busy} onClick={() => decide('needs_info')}>{t('admin.needsInfo')}</button>
         <button className="btn danger" disabled={busy} onClick={() => decide('rejected')}>{t('admin.reject')}</button>
       </div>
-      {msg && <p>{msg}</p>}
-    </div>
+    </article>
   )
 }
 
@@ -58,14 +83,31 @@ export default function Admin() {
   const isAdmin = profile?.role === 'admin'
   const { items, loading: queueLoading } = usePendingRequests(isAdmin)
 
-  if (loading || queueLoading) return <p>{t('vendor.loading')}</p>
-  if (!user || !isAdmin) return <p>{t('admin.denied')}</p>
+  if (loading || queueLoading) return <PageSkeleton />
+  if (!user || !isAdmin) {
+    return (
+      <div className="empty">
+        <Icon name="shield" size={28} />
+        <p>{t('admin.denied')}</p>
+        <Link to="/login" className="btn secondary">{t('admin.goToAccount')}</Link>
+      </div>
+    )
+  }
 
   return (
-    <>
-      <h1>{t('admin.queue')}</h1>
-      {items.length === 0 && <p>{t('admin.empty')}</p>}
+    <div className="stack">
+      <div className="between">
+        <h1 className="page-title">{t('admin.queue')}</h1>
+        <span className="badge pending">{t('admin.pending')}: {items.length}</span>
+      </div>
+      {items.length === 0 && (
+        <div className="empty">
+          <Icon name="check" size={28} />
+          <p>{t('admin.allClear')}</p>
+          <span className="muted">{t('admin.empty')}</span>
+        </div>
+      )}
       {items.map((r) => <ReviewCard key={r.id} r={r} reviewerId={user.uid} />)}
-    </>
+    </div>
   )
 }

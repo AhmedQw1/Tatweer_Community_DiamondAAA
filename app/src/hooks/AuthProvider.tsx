@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { onAuthStateChanged, type User } from 'firebase/auth'
-import { doc, onSnapshot } from 'firebase/firestore'
-import { auth, db } from '../lib/firebase'
+import { auth } from '../lib/firebase'
 import { AuthCtx, type Profile } from './authContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -19,14 +18,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  // Firestore is loaded on demand so signed-out visitors never download it.
   useEffect(() => {
     if (!uid) return
-    return onSnapshot(doc(db, 'users', uid), (snap) => {
-      setResult({
-        id: uid,
-        profile: snap.exists() ? ({ id: uid, ...snap.data() } as Profile) : null,
-      })
+    let stop = () => {}
+    let cancelled = false
+    import('../lib/profile').then(({ watchProfile }) => {
+      if (!cancelled) stop = watchProfile(uid, (profile) => setResult({ id: uid, profile }))
     })
+    return () => {
+      cancelled = true
+      stop()
+    }
   }, [uid])
 
   const current = uid && result?.id === uid ? result : null

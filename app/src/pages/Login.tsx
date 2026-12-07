@@ -1,80 +1,189 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import {
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth'
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
-import { auth, db } from '../lib/firebase'
+import { sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { auth } from '../lib/firebase'
+import { createAccount, friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
+import { useTheme } from '../hooks/useTheme'
+import Field from '../components/Field'
+import Icon, { type IconName } from '../components/Icon'
+import Logo from '../components/Logo'
+
+type Mode = 'in' | 'up' | 'forgot'
+type SignUpRole = 'visitor' | 'vendor' | 'host'
+const ROLES: { key: SignUpRole; icon: IconName }[] = [
+  { key: 'visitor', icon: 'pin' },
+  { key: 'vendor', icon: 'store' },
+  { key: 'host', icon: 'users' },
+]
+
+function AccountView() {
+  const { t, i18n } = useTranslation()
+  const { user, profile } = useAuth()
+  const { theme, toggle } = useTheme()
+  const isAr = i18n.language === 'ar'
+  const name = profile?.display_name || user?.email || ''
+
+  return (
+    <div className="stack">
+      <h1 className="page-title">{t('account.title')}</h1>
+      <section className="card profile-card">
+        <span className="avatar lg">{name.charAt(0).toUpperCase()}</span>
+        <div className="grow">
+          <strong>{profile?.display_name}</strong>
+          <span className="muted block-text">{user?.email}</span>
+          {profile && <span className={`badge ${profile.role}`}>{t(`roles.${profile.role}`)}</span>}
+        </div>
+      </section>
+
+      {profile?.role === 'vendor' && (
+        <Link to="/vendor" className="card row-link">
+          <Icon name="store" /> <span className="grow">{t('account.vendorArea')}</span>
+          <Icon name="chevron" className="flip" />
+        </Link>
+      )}
+      {profile?.role === 'admin' && (
+        <Link to="/admin" className="card row-link">
+          <Icon name="shield" /> <span className="grow">{t('account.adminArea')}</span>
+          <Icon name="chevron" className="flip" />
+        </Link>
+      )}
+
+      <section className="card list">
+        <button className="row-link" onClick={() => i18n.changeLanguage(isAr ? 'en' : 'ar')}>
+          <Icon name="globe" /> <span className="grow">{t('account.language')}</span>
+          <span className="muted">{isAr ? 'العربية' : 'English'}</span>
+        </button>
+        <button className="row-link" onClick={toggle}>
+          <Icon name={theme === 'dark' ? 'moon' : 'sun'} /> <span className="grow">{t('account.theme')}</span>
+          <span className="muted">{theme === 'dark' ? t('account.dark') : t('account.light')}</span>
+        </button>
+      </section>
+
+      <button className="btn secondary block" onClick={() => signOut(auth)}>
+        <Icon name="logout" size={18} /> {t('auth.signOut')}
+      </button>
+    </div>
+  )
+}
 
 export default function Login() {
   const { t, i18n } = useTranslation()
-  const { user, profile } = useAuth()
-  const [mode, setMode] = useState<'in' | 'up' | 'forgot'>('in')
+  const { user } = useAuth()
+  const [mode, setMode] = useState<Mode>('in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPw, setShowPw] = useState(false)
   const [name, setName] = useState('')
-  const [role, setRole] = useState('visitor')
-  const [adult, setAdult] = useState(false)
-  const [msg, setMsg] = useState('')
+  const [role, setRole] = useState<SignUpRole>('visitor')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
 
-  if (user) {
-    return (
-      <>
-        <p>{profile?.display_name} ({profile && t(`roles.${profile.role}`)})</p>
-        <button onClick={() => signOut(auth)}>{t('auth.signOut')}</button>
-      </>
-    )
+  if (user) return <AccountView />
+
+  function switchMode(next: Mode) {
+    setMode(next)
+    setError('')
+    setInfo('')
   }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setMsg('')
+    setError('')
+    setInfo('')
+    setBusy(true)
     try {
       if (mode === 'in') {
         await signInWithEmailAndPassword(auth, email, password)
       } else if (mode === 'up') {
-        const cred = await createUserWithEmailAndPassword(auth, email, password)
-        await setDoc(doc(db, 'users', cred.user.uid), {
-          role,
-          display_name: name,
-          lang: i18n.language,
-          createdAt: serverTimestamp(),
-        })
+        await createAccount({ email, password, name, role, lang: i18n.language })
       } else {
         await sendPasswordResetEmail(auth, email)
-        setMsg(t('auth.resetSent'))
+        setInfo(t('auth.resetSent'))
       }
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : String(err))
+      setError(friendlyError(err, t))
+    } finally {
+      setBusy(false)
     }
   }
 
+  const title = mode === 'in' ? 'signInTitle' : mode === 'up' ? 'signUpTitle' : 'forgotTitle'
+  const text = mode === 'in' ? 'signInText' : mode === 'up' ? 'signUpText' : 'forgotText'
+  const action = mode === 'in' ? 'signIn' : mode === 'up' ? 'signUp' : 'sendReset'
+
   return (
-    <form onSubmit={submit} className="form">
-      <input type="email" required placeholder={t('auth.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+    <div className="auth">
+      <div className="auth-head">
+        <Logo size={60} />
+        <h1>{t(`auth.${title}`)}</h1>
+        <p className="muted">{t(`auth.${text}`)}</p>
+      </div>
+
       {mode !== 'forgot' && (
-        <input type="password" required minLength={8} placeholder={t('auth.password')} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div className="segmented" role="tablist">
+          <button role="tab" type="button" aria-selected={mode === 'in'} onClick={() => switchMode('in')}>{t('auth.signIn')}</button>
+          <button role="tab" type="button" aria-selected={mode === 'up'} onClick={() => switchMode('up')}>{t('auth.signUp')}</button>
+        </div>
       )}
-      {mode === 'up' && (
-        <>
-          <input required placeholder={t('auth.name')} value={name} onChange={(e) => setName(e.target.value)} />
-          <label>{t('auth.role')}</label>
-          <select value={role} onChange={(e) => setRole(e.target.value)}>
-            {['visitor', 'vendor', 'host'].map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
-          </select>
-          <label><input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} required /> {t('auth.age')}</label>
-        </>
-      )}
-      <button type="submit">
-        {mode === 'in' ? t('auth.signIn') : mode === 'up' ? t('auth.signUp') : t('auth.sendReset')}
-      </button>
-      {msg && <p>{msg}</p>}
-      <a onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>{mode === 'in' ? t('auth.noAccount') : t('auth.haveAccount')}</a>
-      {mode === 'in' && <a onClick={() => setMode('forgot')}>{t('auth.forgot')}</a>}
-    </form>
+
+      <form onSubmit={submit} className="card form">
+        {mode === 'up' && (
+          <Field label={t('auth.name')} id="auth-name">
+            <input id="auth-name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+        )}
+        <Field label={t('auth.email')} id="auth-email">
+          <input id="auth-email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+        {mode !== 'forgot' && (
+          <Field label={t('auth.password')} id="auth-password">
+            <div className="pw">
+              <input
+                id="auth-password"
+                type={showPw ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button type="button" className="icon-btn" onClick={() => setShowPw(!showPw)} aria-label={showPw ? t('auth.hidePassword') : t('auth.showPassword')}>
+                <Icon name={showPw ? 'eyeOff' : 'eye'} size={20} />
+              </button>
+            </div>
+          </Field>
+        )}
+
+        {mode === 'up' && (
+          <>
+            <fieldset className="roles">
+              <legend>{t('auth.role')}</legend>
+              {ROLES.map((r) => (
+                <label key={r.key} className="role-card">
+                  <input type="radio" name="role" value={r.key} checked={role === r.key} onChange={() => setRole(r.key)} />
+                  <Icon name={r.icon} size={22} />
+                  <strong>{t(`roles.${r.key}`)}</strong>
+                  <small>{t(`auth.roleDesc.${r.key}`)}</small>
+                </label>
+              ))}
+            </fieldset>
+            <label className="check"><input type="checkbox" required /> {t('auth.age')}</label>
+          </>
+        )}
+
+        {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+        {info && <div className="alert ok" role="status"><Icon name="mail" size={18} /> {info}</div>}
+
+        <button type="submit" className="btn block" disabled={busy}>
+          {busy && <span className="spinner" />} {t(`auth.${action}`)}
+        </button>
+
+        {mode === 'in' && <button type="button" className="link" onClick={() => switchMode('forgot')}>{t('auth.forgot')}</button>}
+        {mode === 'forgot' && <button type="button" className="link" onClick={() => switchMode('in')}>{t('auth.backToSignIn')}</button>}
+      </form>
+    </div>
   )
 }
