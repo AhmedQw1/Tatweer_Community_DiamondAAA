@@ -117,4 +117,8 @@ app/
 
 ## Author
 
-Built by [@AhmedQw1](https://github.com/AhmedQw1).
+Built with **Claude AI Sonnet 5.5**.
+
+- [@AhmedQw1](https://github.com/AhmedQw1)
+- [@loneOnion](https://github.com/loneOnion)
+
