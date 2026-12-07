@@ -1,16 +1,14 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../hooks/useAuth'
+import { Landscape, PlaceArt, Stamp } from '../components/Art'
 import Icon, { type IconName } from '../components/Icon'
 import InstallPrompt from '../components/InstallPrompt'
+import { AREAS, CATEGORIES, PLACES } from '../data/places'
+import { useAuth } from '../hooks/useAuth'
+import { fmtDay, fmtMonth } from '../lib/format'
+import '../styles/home.css'
 
-const ACTIONS: { key: string; icon: IconName; to?: string }[] = [
-  { key: 'explore', icon: 'pin', to: '/explore' },
-  { key: 'scan', icon: 'qr' },
-  { key: 'rewards', icon: 'gift' },
-  { key: 'sell', icon: 'store', to: '/vendor' },
-]
 const STEPS: { key: string; icon: IconName }[] = [
   { key: 'discover', icon: 'pin' },
   { key: 'checkin', icon: 'qr' },
@@ -18,10 +16,32 @@ const STEPS: { key: string; icon: IconName }[] = [
 ]
 const TIERS = ['registered', 'verified', 'producer'] as const
 
+// Computed once: the sample catalogue never changes while the app is open.
+const TODAY = new Date().toISOString().slice(0, 10)
+const FEATURED = PLACES.filter((p) => (p.tier === 'producer' || p.tier === 'verified') && p.category !== 'events')
+  .sort((a, b) => Number(b.tier === 'producer') - Number(a.tier === 'producer'))
+  .slice(0, 6)
+const UPCOMING = PLACES.filter((p) => p.date && p.date >= TODAY)
+  .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
+  .slice(0, 3)
+const AREA_COUNT = AREAS.map((id) => ({ id, count: PLACES.filter((p) => p.area === id).length }))
+
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 
+function SectionHead({ title, to, more }: { title: string; to?: string; more?: string }) {
+  return (
+    <div className="sec-head">
+      <h2>{title}</h2>
+      {to && more && (
+        <Link to={to}>{more} <Icon name="arrow" size={16} className="flip" /></Link>
+      )}
+    </div>
+  )
+}
+
 export default function Home() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language === 'ar' ? 'ar' : 'en'
   const { user, profile, loading } = useAuth()
   const firstName = profile?.display_name?.trim().split(/\s+/)[0]
   const cta =
@@ -30,60 +50,116 @@ export default function Home() {
     : { to: '/login', label: t('home.myAccount') }
 
   return (
-    <div className="stack-lg">
+    <div className="home">
       <section className="hero reveal">
-        <div className="sun" />
+        <Landscape />
         <div className="hero-body">
           <span className="eyebrow"><Icon name="sparkles" size={14} /> {t('home.eyebrow')}</span>
           <h1>{firstName ? t('home.welcomeBack', { name: firstName }) : t('home.heroTitle')}</h1>
           <p>{t('home.heroText')}</p>
           <div className="hero-cta">
-            {!loading && (user ? (
-              <Link to={cta.to} className="btn light">{cta.label} <Icon name="arrow" size={18} className="flip" /></Link>
-            ) : (
-              <>
-                <Link to="/login" className="btn light">{t('home.join')}</Link>
-                <Link to="/explore" className="btn glass">{t('home.browse')}</Link>
-              </>
-            ))}
+            {!loading && (
+              <Link to={user ? cta.to : '/login'} className="btn light">
+                {user ? cta.label : t('home.join')} <Icon name="arrow" size={18} className="flip" />
+              </Link>
+            )}
           </div>
+          <Link to="/explore" className="hero-search">
+            <Icon name="search" size={22} />
+            <span>{t('home.searchHint')}</span>
+            <span className="go"><Icon name="arrow" size={18} className="flip" /></span>
+          </Link>
         </div>
-        <svg className="dunes" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 62C70 22 140 34 210 58S340 86 400 46V120H0Z" fill="#d9b068" />
-          <path d="M0 84C80 50 160 66 240 86S350 104 400 76V120H0Z" fill="#e9c27a" />
-          <path d="M0 106C90 82 170 96 260 108S360 116 400 100V120H0Z" fill="#f6e3b4" />
-        </svg>
       </section>
 
       <InstallPrompt />
 
       <section>
-        <h2 className="section-title">{t('home.quick')}</h2>
-        <div className="tiles">
-          {ACTIONS.map((a, i) => {
-            const body = (
-              <>
-                <span className="tile-ico"><Icon name={a.icon} size={24} /></span>
-                <strong>{t(`home.actions.${a.key}.title`)}</strong>
-                <small>{t(`home.actions.${a.key}.text`)}</small>
-                {!a.to && <span className="soon">{t('common.soon')}</span>}
-              </>
-            )
-            return a.to ? (
-              <Link key={a.key} to={a.to} className="tile reveal" style={stagger(i)}>{body}</Link>
-            ) : (
-              <div key={a.key} className="tile disabled reveal" style={stagger(i)} aria-disabled="true">{body}</div>
-            )
-          })}
+        <SectionHead title={t('home.categoriesTitle')} />
+        <div className="cats">
+          {CATEGORIES.map((c, i) => (
+            <Link key={c.id} to={`/explore?cat=${c.id}`} className="cat reveal" style={stagger(i)}>
+              <span className={`cat-tile c-${c.id}`}><Icon name={c.icon} size={30} /></span>
+              <span>{t(`explore.categories.${c.id}`)}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
       <section>
-        <h2 className="section-title">{t('home.howTitle')}</h2>
+        <SectionHead title={t('home.featuredTitle')} to="/explore" more={t('home.viewAll')} />
+        <div className="rail">
+          {FEATURED.map((p) => (
+            <Link key={p.id} to={`/explore?place=${p.id}`} className="fcard">
+              <PlaceArt id={p.id} category={p.category} />
+              <span className="fcard-body">
+                <strong>{p.name[lang]}</strong>
+                <small>{t(`explore.areas.${p.area}`)} · {t(`explore.categories.${p.category}`)}</small>
+              </span>
+              <span className={`badge ${p.tier} fcard-badge`}><Icon name="check" size={13} /> {t(`home.tiers.${p.tier}.name`)}</span>
+            </Link>
+          ))}
+        </div>
+        <p className="note"><Icon name="sparkles" size={16} /> {t('explore.sample')}</p>
+      </section>
+
+      <section>
+        <div className="pass-card">
+          <div className="sadu-band" aria-hidden="true" />
+          <div className="pass-body">
+            <div className="pass-copy">
+              <span className="eyebrow"><Icon name="passport" size={14} /> {t('passport.preview')}</span>
+              <h2>{t('home.passportTitle')}</h2>
+              <p>{t('home.passportText')}</p>
+              <Link to="/passport" className="btn light">{t('home.openPassport')} <Icon name="arrow" size={18} className="flip" /></Link>
+            </div>
+            <ul className="pass-stamps" aria-label={t('home.stampsCount', { n: 0 })}>
+              {AREAS.map((a, i) => (
+                <li key={a}><Stamp n={i + 1} earned={false} /></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {UPCOMING.length > 0 && (
+        <section>
+          <SectionHead title={t('home.eventsTitle')} to="/explore?cat=events" more={t('home.viewAll')} />
+          <div className="events">
+            {UPCOMING.map((p, i) => (
+              <Link key={p.id} to={`/explore?place=${p.id}`} className="event reveal" style={stagger(i)}>
+                <span className="date-block">
+                  <b>{fmtDay(p.date ?? '', lang)}</b>
+                  <small>{fmtMonth(p.date ?? '', lang)}</small>
+                </span>
+                <span className="grow">
+                  <strong>{p.name[lang]}</strong>
+                  <small className="block-text muted">{t(`explore.areas.${p.area}`)}</small>
+                </span>
+                <Icon name="chevron" size={20} className="flip" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <SectionHead title={t('home.regionsTitle')} />
+        <div className="regions">
+          {AREA_COUNT.map(({ id, count }) => (
+            <Link key={id} to={`/explore?area=${id}`} className="region">
+              {t(`explore.areas.${id}`)} <b>{count}</b>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <SectionHead title={t('home.howTitle')} />
         <ol className="steps">
           {STEPS.map((s, i) => (
-            <li key={s.key} className="step card reveal" style={stagger(i)}>
-              <span className="step-no">{i + 1}</span>
+            <li key={s.key} className="step reveal" style={stagger(i)}>
+              <span className="step-no"><b>{i + 1}</b></span>
               <div>
                 <strong>{t(`home.steps.${s.key}.title`)}</strong>
                 <p className="muted">{t(`home.steps.${s.key}.text`)}</p>
@@ -94,7 +170,7 @@ export default function Home() {
       </section>
 
       <section>
-        <h2 className="section-title">{t('home.trustTitle')}</h2>
+        <SectionHead title={t('home.trustTitle')} />
         <p className="muted">{t('home.trustText')}</p>
         <div className="tier-list">
           {TIERS.map((tier, i) => (
@@ -108,6 +184,23 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <section className="vendor-cta">
+        <div className="sadu-band" aria-hidden="true" />
+        <div className="vendor-cta-body">
+          <span className="tile-ico"><Icon name="store" size={26} /></span>
+          <div>
+            <h2>{t('home.vendorTitle')}</h2>
+            <p className="muted">{t('home.vendorText')}</p>
+          </div>
+          <Link to="/vendor" className="btn">{t('home.vendorCta')} <Icon name="arrow" size={18} className="flip" /></Link>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <div className="sadu-band thin" aria-hidden="true" />
+        <p>{t('home.footer')}</p>
+      </footer>
     </div>
   )
 }

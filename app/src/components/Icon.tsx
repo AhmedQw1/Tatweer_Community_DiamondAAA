@@ -35,6 +35,12 @@ const PATHS = {
   landmark: 'M3 10l9-6 9 6M5 10v11M19 10v11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6',
   bed: 'M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 12.01h.01',
   navigate: 'M3 11l18-8-8 18-2-8z',
+  heart: 'M12 20.5s-8-4.8-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.1c0 5.6-8 10.4-8 10.4z',
+  lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  passport: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 18h6',
+  coffee: 'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2',
+  tent: 'M2 20 12 4l10 16zM12 4v16M9 20l3-5 3 5',
 }
 
 export type IconName = keyof typeof PATHS

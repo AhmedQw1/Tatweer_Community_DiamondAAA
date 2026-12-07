@@ -1,10 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { PlaceArt } from '../components/Art'
 import Icon from '../components/Icon'
 import PlaceSheet from '../components/PlaceSheet'
-import { CATEGORIES, CATEGORY_ICON, PLACES, PLACE_BY_ID, type CategoryId } from '../data/places'
+import { AREAS, CATEGORIES, PLACES, PLACE_BY_ID, type AreaId, type CategoryId } from '../data/places'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useSaved } from '../hooks/useSaved'
 import { fmtDate, fmtKm } from '../lib/format'
 import { distanceKm, normalize, type LatLng } from '../lib/geo'
 
@@ -19,12 +21,22 @@ export default function Explore() {
   const lang = i18n.language === 'ar' ? 'ar' : 'en'
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState('')
-  const [cat, setCat] = useState<CategoryId | 'all'>('all')
+  // Home links in with ?cat= and ?area=; after that the filters live in state so selecting a place can't wipe them.
+  const [cat, setCat] = useState<CategoryId | 'all'>(() => {
+    const c = params.get('cat')
+    return CATEGORIES.some((x) => x.id === c) ? (c as CategoryId) : 'all'
+  })
+  const [area, setArea] = useState<AreaId | null>(() => {
+    const a = params.get('area')
+    return AREAS.includes(a as AreaId) ? (a as AreaId) : null
+  })
   const [verified, setVerified] = useState(false)
+  const [onlySaved, setOnlySaved] = useState(false)
   const [view, setView] = useState<'list' | 'map'>('list')
   const [mapOpened, setMapOpened] = useState(false)
   const [loc, setLoc] = useState<Loc>({ status: 'idle' })
   const desktop = useMediaQuery('(min-width: 1200px)')
+  const { saved, toggle } = useSaved()
 
   useEffect(() => {
     const id = 'requestIdleCallback' in window ? window.requestIdleCallback(() => loadMap()) : setTimeout(loadMap, 1500)
@@ -55,11 +67,13 @@ export default function Explore() {
     const list = PLACES.filter(
       (p) =>
         (cat === 'all' || p.category === cat) &&
+        (!area || p.area === area) &&
+        (!onlySaved || saved.includes(p.id)) &&
         (!verified || p.tier === 'verified' || p.tier === 'producer') &&
         (!needle || (index.get(p.id) ?? '').includes(needle)),
     )
     return distances ? list.sort((a, b) => (distances.get(a.id) ?? 0) - (distances.get(b.id) ?? 0)) : list
-  }, [q, cat, verified, index, distances])
+  }, [q, cat, area, onlySaved, saved, verified, index, distances])
 
   const mapPlaces = useMemo(() => (selected && !filtered.includes(selected) ? [...filtered, selected] : filtered), [filtered, selected])
   const fit = useMemo<LatLng[]>(() => {
@@ -89,7 +103,9 @@ export default function Explore() {
   function reset() {
     setQ('')
     setCat('all')
+    setArea(null)
     setVerified(false)
+    setOnlySaved(false)
   }
 
   return (
@@ -125,6 +141,14 @@ export default function Explore() {
         <div className="toolbar">
           <span className="muted" aria-live="polite">{t('explore.results', { count: filtered.length })}</span>
           <div className="toolbar-actions">
+            {area && (
+              <button className="fchip sm" aria-pressed="true" onClick={() => setArea(null)} aria-label={t('explore.clearArea')}>
+                {t('explore.areaFilter', { name: t(`explore.areas.${area}`) })} <Icon name="x" size={14} />
+              </button>
+            )}
+            <button className="fchip sm" aria-pressed={onlySaved} onClick={() => setOnlySaved((v) => !v)}>
+              <Icon name="heart" size={15} /> {t('explore.saved')}{saved.length > 0 && ` (${saved.length})`}
+            </button>
             <button className="fchip sm" aria-pressed={verified} onClick={() => setVerified((v) => !v)}>
               <Icon name="shield" size={15} /> {t('explore.verifiedOnly')}
             </button>
@@ -143,29 +167,33 @@ export default function Explore() {
       <div className="explore-body">
         <div className="list-col">
           {filtered.length ? (
-            <ul className="place-list">
+            <ul className="pcards">
               {filtered.map((p, i) => {
                 const km = distances?.get(p.id)
+                const isSaved = saved.includes(p.id)
                 return (
-                  <li key={p.id} className="reveal" style={{ '--i': Math.min(i, 6) } as CSSProperties}>
-                    <button className="place" aria-current={p.id === selected?.id} onClick={() => select(p.id)}>
-                      <span className={`cat-ico c-${p.category}`}><Icon name={CATEGORY_ICON[p.category]} size={22} /></span>
-                      <span className="place-body">
+                  <li key={p.id} className="pcard reveal" aria-current={p.id === selected?.id} style={{ '--i': Math.min(i, 6) } as CSSProperties}>
+                    <button className="pcard-open" onClick={() => select(p.id)}>
+                      <PlaceArt id={p.id} category={p.category} />
+                      <span className="pcard-body">
                         <strong>{p.name[lang]}</strong>
                         <small>
                           {t(`explore.areas.${p.area}`)} · {t(`explore.categories.${p.category}`)}
                           {km !== undefined && ` · ${t('explore.km', { n: fmtKm(km, lang) })}`}
                         </small>
                         <span className="place-text">{p.text[lang]}</span>
-                        {((p.tier && p.tier !== 'registered') || p.date) && (
-                          <span className="place-badges">
-                            {p.tier && p.tier !== 'registered' && (
-                              <span className={`badge ${p.tier}`}><Icon name="check" size={13} /> {t(`home.tiers.${p.tier}.name`)}</span>
-                            )}
-                            {p.date && <span className="badge host"><Icon name="calendar" size={13} /> {fmtDate(p.date, lang)}</span>}
-                          </span>
-                        )}
                       </span>
+                    </button>
+                    {((p.tier && p.tier !== 'registered') || p.date) && (
+                      <span className="pcard-badges">
+                        {p.tier && p.tier !== 'registered' && (
+                          <span className={`badge ${p.tier}`}><Icon name="check" size={13} /> {t(`home.tiers.${p.tier}.name`)}</span>
+                        )}
+                        {p.date && <span className="badge host"><Icon name="calendar" size={13} /> {fmtDate(p.date, lang)}</span>}
+                      </span>
+                    )}
+                    <button className="heart" aria-pressed={isSaved} aria-label={isSaved ? t('explore.unsave') : t('explore.save')} onClick={() => toggle(p.id)}>
+                      <Icon name="heart" size={20} />
                     </button>
                   </li>
                 )

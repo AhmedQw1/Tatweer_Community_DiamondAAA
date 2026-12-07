@@ -42,6 +42,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: 'Explore', url: '/explore', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+          { name: 'Passport', url: '/passport', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Account', url: '/login', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Vendor', url: '/vendor', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
         ],
@@ -50,6 +51,16 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
         runtimeCaching: [
+          {
+            // Self-hosted Readex Pro subsets are fetched only when a script needs them, then kept for offline use.
+            urlPattern: ({ request }: { request: Request }) => request.destination === 'font',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fonts',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             // Map tiles: cache what the visitor has seen so the map still works offline and loads faster next time.
             urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/,
