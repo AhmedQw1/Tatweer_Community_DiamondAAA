@@ -1,65 +1,93 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createUserWithEmailAndPassword } from 'firebase/auth'
 import { addDoc, collection, doc, serverTimestamp, setDoc } from 'firebase/firestore'
-import { auth, db } from '../lib/firebase'
+import { db } from '../lib/db'
+import { createAccount, friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
-import { useVendor, type Vendor } from '../hooks/useVendor'
-import { useMyRequests } from '../hooks/useRequests'
+import { useVendor, type Tier, type Vendor } from '../hooks/useVendor'
+import { useMyRequests, type RequestStatus } from '../hooks/useRequests'
+import Field from '../components/Field'
+import Icon from '../components/Icon'
+import PageSkeleton from '../components/PageSkeleton'
+import Stepper from '../components/Stepper'
 
 const CATEGORIES = ['dates', 'camel_dairy', 'honey', 'sadu', 'food', 'experience', 'other']
 const ROUTES = ['uaepass', 'licence', 'food_permit', 'farm', 'programme', 'endorsement']
-const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+const TIERS: Tier[] = ['registered', 'verified', 'producer']
+
+function Busy({ on }: { on: boolean }) {
+  return on ? <span className="spinner" /> : null
+}
 
 function AccountStep() {
   const { t, i18n } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
-  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setMsg('')
+    setError('')
+    setBusy(true)
     try {
-      const cred = await createUserWithEmailAndPassword(auth, email, password)
-      await setDoc(doc(db, 'users', cred.user.uid), {
-        role: 'vendor', display_name: name, lang: i18n.language, createdAt: serverTimestamp(),
-      })
+      await createAccount({ email, password, name, role: 'vendor', lang: i18n.language })
     } catch (err) {
-      setMsg(errText(err))
+      setError(friendlyError(err, t))
+      setBusy(false)
     }
   }
 
   return (
-    <form onSubmit={submit} className="form">
-      <h1>{t('vendor.accountTitle')}</h1>
-      <p>{t('vendor.step', { n: 1 })}</p>
-      <input type="email" required placeholder={t('auth.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
-      <input type="password" required minLength={8} placeholder={t('auth.password')} value={password} onChange={(e) => setPassword(e.target.value)} />
-      <input required placeholder={t('auth.name')} value={name} onChange={(e) => setName(e.target.value)} />
-      <label><input type="checkbox" required /> {t('auth.age')}</label>
-      <button type="submit">{t('auth.signUp')}</button>
-      {msg && <p>{msg}</p>}
-    </form>
+    <div className="stack">
+      <Stepper current={1} />
+      <h1 className="page-title">{t('vendor.accountTitle')}</h1>
+      <form onSubmit={submit} className="card form">
+        <Field label={t('auth.name')} id="v-name">
+          <input id="v-name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field label={t('auth.email')} id="v-email">
+          <input id="v-email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+        <Field label={t('auth.password')} id="v-password">
+          <input id="v-password" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </Field>
+        <label className="check"><input type="checkbox" required /> {t('auth.age')}</label>
+        {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+        <button type="submit" className="btn block" disabled={busy}><Busy on={busy} /> {t('auth.signUp')}</button>
+      </form>
+    </div>
   )
 }
 
 function ProfileStep({ uid }: { uid: string }) {
   const { t } = useTranslation()
   const [f, setF] = useState({ name: '', category: 'dates', village: '', lat: '', lng: '', story: '', whatsapp: '' })
-  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [error, setError] = useState('')
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
 
   function locate() {
-    navigator.geolocation.getCurrentPosition((p) =>
-      setF((s) => ({ ...s, lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) })),
+    setError('')
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setF((s) => ({ ...s, lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) }))
+        setLocating(false)
+      },
+      () => {
+        setError(t('vendor.locationDenied'))
+        setLocating(false)
+      },
     )
   }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setMsg('')
+    setError('')
+    setBusy(true)
     try {
       await setDoc(doc(db, 'vendors', uid), {
         name: f.name, category: f.category, village: f.village,
@@ -67,27 +95,52 @@ function ProfileStep({ uid }: { uid: string }) {
         verification_tier: 'registered', createdAt: serverTimestamp(),
       })
     } catch (err) {
-      setMsg(errText(err))
+      setError(friendlyError(err, t))
+      setBusy(false)
     }
   }
 
   return (
-    <form onSubmit={submit} className="form">
-      <h1>{t('vendor.profileTitle')}</h1>
-      <p>{t('vendor.step', { n: 2 })}</p>
-      <input required placeholder={t('vendor.name')} value={f.name} onChange={set('name')} />
-      <select value={f.category} onChange={set('category')}>
-        {CATEGORIES.map((c) => <option key={c} value={c}>{t(`vendor.categories.${c}`)}</option>)}
-      </select>
-      <input required placeholder={t('vendor.village')} value={f.village} onChange={set('village')} />
-      <input required type="number" step="any" placeholder={t('vendor.lat')} value={f.lat} onChange={set('lat')} />
-      <input required type="number" step="any" placeholder={t('vendor.lng')} value={f.lng} onChange={set('lng')} />
-      <button type="button" onClick={locate}>{t('vendor.useLocation')}</button>
-      <textarea rows={4} placeholder={t('vendor.story')} value={f.story} onChange={set('story')} />
-      <input type="tel" required placeholder={t('vendor.whatsapp')} value={f.whatsapp} onChange={set('whatsapp')} />
-      <button type="submit">{t('vendor.save')}</button>
-      {msg && <p>{msg}</p>}
-    </form>
+    <div className="stack">
+      <Stepper current={2} />
+      <h1 className="page-title">{t('vendor.profileTitle')}</h1>
+      <form onSubmit={submit} className="card form">
+        <Field label={t('vendor.name')} id="p-name">
+          <input id="p-name" required value={f.name} onChange={set('name')} />
+        </Field>
+        <fieldset className="chips">
+          <legend>{t('vendor.category')}</legend>
+          {CATEGORIES.map((c) => (
+            <label key={c} className="chip-radio">
+              <input type="radio" name="category" value={c} checked={f.category === c} onChange={set('category')} />
+              <span>{t(`vendor.categories.${c}`)}</span>
+            </label>
+          ))}
+        </fieldset>
+        <Field label={t('vendor.village')} id="p-village">
+          <input id="p-village" required value={f.village} onChange={set('village')} />
+        </Field>
+        <div className="two">
+          <Field label={t('vendor.lat')} id="p-lat">
+            <input id="p-lat" required type="number" step="any" inputMode="decimal" value={f.lat} onChange={set('lat')} />
+          </Field>
+          <Field label={t('vendor.lng')} id="p-lng">
+            <input id="p-lng" required type="number" step="any" inputMode="decimal" value={f.lng} onChange={set('lng')} />
+          </Field>
+        </div>
+        <button type="button" className="btn secondary" onClick={locate} disabled={locating}>
+          <Busy on={locating} /> <Icon name="pin" size={18} /> {locating ? t('vendor.locating') : t('vendor.useLocation')}
+        </button>
+        <Field label={t('vendor.story')} id="p-story">
+          <textarea id="p-story" rows={4} value={f.story} onChange={set('story')} />
+        </Field>
+        <Field label={t('vendor.whatsapp')} id="p-wa">
+          <input id="p-wa" type="tel" required inputMode="tel" autoComplete="tel" value={f.whatsapp} onChange={set('whatsapp')} />
+        </Field>
+        {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+        <button type="submit" className="btn block" disabled={busy}><Busy on={busy} /> {t('vendor.save')}</button>
+      </form>
+    </div>
   )
 }
 
@@ -95,11 +148,13 @@ function VerifyStep({ uid, vendorName }: { uid: string; vendorName: string }) {
   const { t } = useTranslation()
   const [route, setRoute] = useState('licence')
   const [reference, setReference] = useState('')
-  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setMsg('')
+    setError('')
+    setBusy(true)
     try {
       await addDoc(collection(db, 'verification_requests'), {
         vendorId: uid, vendorName, route, reference_text: reference,
@@ -107,49 +162,83 @@ function VerifyStep({ uid, vendorName }: { uid: string; vendorName: string }) {
       })
       setReference('')
     } catch (err) {
-      setMsg(errText(err))
+      setError(friendlyError(err, t))
+    } finally {
+      setBusy(false)
     }
   }
 
   return (
-    <form onSubmit={submit} className="form card">
-      <h2>{t('vendor.verifyTitle')} {t('vendor.optional')}</h2>
-      <p>{t('vendor.step', { n: 3 })}</p>
-      <select value={route} onChange={(e) => setRoute(e.target.value)}>
-        {ROUTES.map((r) => <option key={r} value={r}>{t(`vendor.routes.${r}`)}</option>)}
-      </select>
-      <input required placeholder={t('vendor.reference')} value={reference} onChange={(e) => setReference(e.target.value)} />
-      <button type="submit">{t('vendor.submitRequest')}</button>
-      {msg && <p>{msg}</p>}
+    <form onSubmit={submit} className="card form">
+      <h2 className="section-title">{t('vendor.verifyTitle')} <span className="muted">{t('vendor.optional')}</span></h2>
+      <p className="muted">{t('vendor.verifyText')}</p>
+      <Field label={t('vendor.route')} id="r-route">
+        <select id="r-route" value={route} onChange={(e) => setRoute(e.target.value)}>
+          {ROUTES.map((r) => <option key={r} value={r}>{t(`vendor.routes.${r}`)}</option>)}
+        </select>
+      </Field>
+      <Field label={t('vendor.reference')} id="r-ref">
+        <input id="r-ref" required value={reference} onChange={(e) => setReference(e.target.value)} />
+      </Field>
+      {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+      <button type="submit" className="btn block" disabled={busy}><Busy on={busy} /> {t('vendor.submitRequest')}</button>
     </form>
   )
+}
+
+const STATUS_ICON: Record<RequestStatus, 'clock' | 'check' | 'alert'> = {
+  pending: 'clock', verified: 'check', needs_info: 'alert', rejected: 'alert',
 }
 
 function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
   const { t } = useTranslation()
   const { items } = useMyRequests(uid)
   const tier = vendor.verification_tier
-  const canRequest = tier === 'registered' && !items.some((r) => r.status === 'pending')
+  const tierIndex = TIERS.indexOf(tier)
+  const pending = items.some((r) => r.status === 'pending')
+  const canRequest = tier === 'registered' && !pending
 
   return (
-    <>
-      <h1>{vendor.name}</h1>
-      <p>
-        <span className={`badge ${tier}`}>
+    <div className="stack">
+      <section className="card vendor-head">
+        <span className="avatar lg">{vendor.name.charAt(0).toUpperCase()}</span>
+        <div className="grow">
+          <h1 className="page-title">{vendor.name}</h1>
+          <span className="muted">{vendor.village} · {t(`vendor.categories.${vendor.category}`)}</span>
+        </div>
+      </section>
+
+      <section className="card">
+        <ol className="tier-track" aria-label={t('vendor.levelLabel')}>
+          {TIERS.map((k, i) => (
+            <li key={k} className={i < tierIndex ? 'done' : i === tierIndex ? 'current' : ''}>
+              <span className="dot">{i <= tierIndex ? <Icon name="check" size={14} /> : ''}</span>
+              {t(`vendor.tiers.${k}`)}
+            </li>
+          ))}
+        </ol>
+        <p className="muted">
           {tier === 'registered' ? t('vendor.notVerified') : tier === 'verified' ? t('vendor.verified') : t('vendor.producer')}
-        </span>
-        {tier === 'producer' && <> {t('vendor.producedIn', { village: vendor.village })}</>}
-      </p>
+          {tier === 'producer' && <> · {t('vendor.producedIn', { village: vendor.village })}</>}
+        </p>
+      </section>
+
+      {pending && (
+        <div className="alert info" role="status"><Icon name="clock" size={18} /> {t('vendor.underReview')}</div>
+      )}
       {canRequest && <VerifyStep uid={uid} vendorName={vendor.name} />}
-      {items.length > 0 && <h2>{t('vendor.requests')}</h2>}
+
+      {items.length > 0 && <h2 className="section-title">{t('vendor.requests')}</h2>}
       {items.map((r) => (
-        <div key={r.id} className="card">
-          <strong>{t(`vendor.routes.${r.route}`)}</strong>
-          <span>{t(`vendor.status.${r.status}`)}</span>
-          {r.reason && <span>{t('vendor.reasonLabel')}: {r.reason}</span>}
+        <div key={r.id} className="card request">
+          <div className="between">
+            <strong>{t(`vendor.routes.${r.route}`)}</strong>
+            <span className={`badge ${r.status}`}><Icon name={STATUS_ICON[r.status]} size={14} /> {t(`vendor.status.${r.status}`)}</span>
+          </div>
+          {r.reason && <p className="muted">{t('vendor.reasonLabel')}: {r.reason}</p>}
         </div>
       ))}
-    </>
+    </div>
   )
 }
 
@@ -158,10 +247,10 @@ export default function Vendor() {
   const { user, profile, loading } = useAuth()
   const { vendor, loading: vendorLoading } = useVendor(user?.uid)
 
-  if (loading || vendorLoading) return <p>{t('vendor.loading')}</p>
+  if (loading || vendorLoading) return <PageSkeleton />
   if (!user) return <AccountStep />
-  if (!profile) return <p>{t('vendor.loading')}</p>
-  if (profile.role !== 'vendor') return <p>{t('vendor.notVendor')}</p>
+  if (!profile) return <PageSkeleton />
+  if (profile.role !== 'vendor') return <div className="empty"><Icon name="store" size={28} /><p>{t('vendor.notVendor')}</p></div>
   if (!vendor) return <ProfileStep uid={user.uid} />
   return <Dashboard uid={user.uid} vendor={vendor} />
 }

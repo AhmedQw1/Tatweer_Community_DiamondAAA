@@ -1,17 +1,87 @@
 {
   "appName": "Al Dhafra",
   "tagline": "From visitors to opportunity",
+  "common": {
+    "skip": "Skip to content", "menu": "Main menu", "theme": "Toggle dark mode", "switchLang": "Switch language",
+    "offline": "You're offline. Saved content is still available.", "soon": "Soon"
+  },
   "nav": { "home": "Home", "vendor": "Vendor", "admin": "Admin", "account": "Account" },
+  "home": {
+    "eyebrow": "Liwa · Al Dhafra",
+    "welcomeBack": "Welcome back, {{name}}",
+    "heroTitle": "Discover Al Dhafra the local way",
+    "heroText": "Meet verified local vendors, check in at the places you visit, and earn rewards that keep you connected long after the season.",
+    "join": "Join now", "ctaVendor": "Become a vendor",
+    "openDashboard": "Open dashboard", "reviewRequests": "Review requests", "myAccount": "My account",
+    "quick": "Quick actions",
+    "actions": {
+      "explore": { "title": "Explore", "text": "Places and events near you" },
+      "scan": { "title": "Scan QR", "text": "Check in and earn points" },
+      "rewards": { "title": "Rewards", "text": "Redeem local perks" },
+      "sell": { "title": "Sell locally", "text": "Register and get verified" }
+    },
+    "howTitle": "How it works",
+    "steps": {
+      "discover": { "title": "Discover", "text": "Browse verified places and vendors on the map." },
+      "checkin": { "title": "Check in", "text": "Scan the vendor's QR code when you visit." },
+      "reward": { "title": "Earn rewards", "text": "Collect points, level up your badge and redeem local perks." }
+    },
+    "trustTitle": "Trust you can see",
+    "trustText": "Every vendor carries a badge, so you always know who you are supporting.",
+    "tiers": {
+      "registered": { "name": "Registered", "text": "A local business that has signed up." },
+      "verified": { "name": "Verified", "text": "Documents checked by our review team." },
+      "producer": { "name": "Al Dhafra Producer", "text": "Verified and made in the region." }
+    }
+  },
+  "install": {
+    "title": "Install Al Dhafra",
+    "text": "Add it to your home screen for faster, full-screen access, even offline.",
+    "button": "Install", "iosText": "Tap Share, then “Add to Home Screen”.", "dismiss": "Not now"
+  },
+  "auth": {
+    "signInTitle": "Welcome back", "signInText": "Sign in to continue your Al Dhafra journey.",
+    "signUpTitle": "Join Al Dhafra", "signUpText": "Create an account to start earning rewards.",
+    "forgotTitle": "Reset your password", "forgotText": "Enter your email and we'll send you a reset link.",
+    "signIn": "Sign in", "signUp": "Create account", "email": "Email", "password": "Password",
+    "showPassword": "Show password", "hidePassword": "Hide password",
+    "name": "Display name", "role": "I am a",
+    "roleDesc": { "visitor": "Explore and earn rewards", "vendor": "Sell and get verified", "host": "Welcome guests" },
+    "forgot": "Forgot password?", "backToSignIn": "Back to sign in",
+    "sendReset": "Send reset link", "resetSent": "Check your email for the reset link.",
+    "signOut": "Sign out", "age": "I confirm I am 18 or older"
+  },
+  "errors": {
+    "invalidCredential": "Wrong email or password.",
+    "emailInUse": "An account with this email already exists.",
+    "weakPassword": "That password is too weak. Use at least 8 characters.",
+    "invalidEmail": "That email address isn't valid.",
+    "tooMany": "Too many attempts. Please try again in a few minutes.",
+    "network": "Network problem. Check your connection.",
+    "permission": "You don't have permission to do that.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "account": {
+    "title": "Your account", "language": "Language", "theme": "Appearance", "dark": "Dark", "light": "Light",
+    "vendorArea": "Vendor dashboard", "adminArea": "Admin review queue"
+  },
+  "roles": { "visitor": "Visitor", "vendor": "Vendor", "host": "Youth Host", "admin": "Admin" },
   "vendor": {
-    "step": "Step {{n}} of 3", "optional": "(optional)", "loading": "Loading...",
+    "step": "Step {{n}} of 3", "optional": "(optional)",
+    "steps": { "account": "Account", "profile": "Profile", "verify": "Verify" },
     "accountTitle": "Create your vendor account", "profileTitle": "Business profile", "verifyTitle": "Get verified",
+    "verifyText": "Share an official reference and our team will review it for your badge.",
     "name": "Business name", "category": "Category", "village": "Village or farm",
-    "lat": "Latitude", "lng": "Longitude", "useLocation": "Use my location",
+    "lat": "Latitude", "lng": "Longitude", "useLocation": "Use my location", "locating": "Locating…",
+    "locationDenied": "Couldn't get your location. Enter the coordinates manually.",
     "story": "Your story", "whatsapp": "WhatsApp number", "save": "Save profile",
     "notVendor": "This page is for vendor accounts. Sign out and create a vendor account.",
+    "levelLabel": "Verification level",
+    "tiers": { "registered": "Registered", "verified": "Verified", "producer": "Producer" },
     "notVerified": "Not yet verified", "verified": "Verified", "producer": "Verified Al Dhafra Producer",
     "producedIn": "Produced in {{village}}",
-    "reference": "Licence, permit or reference number", "submitRequest": "Request verification",
+    "underReview": "Your request is under review.",
+    "route": "Verification route", "reference": "Licence, permit or reference number", "submitRequest": "Request verification",
     "requests": "Verification requests", "reasonLabel": "Reason",
     "status": { "pending": "Pending", "verified": "Verified", "needs_info": "Needs more info", "rejected": "Rejected" },
     "routes": {
@@ -25,19 +95,9 @@
     }
   },
   "admin": {
-    "queue": "Verification queue", "empty": "No pending requests.", "denied": "Admins only.",
+    "queue": "Verification queue", "pending": "Pending", "allClear": "All caught up", "empty": "No pending requests.",
+    "denied": "Admins only.", "goToAccount": "Go to account", "tier": "Verification level",
     "reason": "Reason (required for Needs info and Rejected)", "reasonRequired": "Please enter a reason.",
     "approve": "Verify", "needsInfo": "Needs info", "reject": "Reject", "reference": "Reference"
-  },
-  "auth": {
-    "signIn": "Sign in", "signUp": "Create account", "email": "Email", "password": "Password",
-    "name": "Display name", "role": "I am a", "forgot": "Forgot password?",
-    "sendReset": "Send reset link", "resetSent": "Check your email for the reset link.",
-    "newPassword": "New password", "updatePassword": "Update password", "passwordUpdated": "Password updated.",
-    "checkEmail": "Account created. Check your email if confirmation is required.",
-    "signOut": "Sign out", "haveAccount": "Have an account? Sign in", "noAccount": "No account? Create one",
-    "age": "I confirm I am 18 or older"
-  },
-  "roles": { "visitor": "Visitor", "vendor": "Vendor", "host": "Youth Host", "admin": "Admin" },
-  "home": { "welcome": "Welcome", "signedInAs": "Signed in as" }
+  }
 }

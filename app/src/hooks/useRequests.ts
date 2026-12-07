@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { collection, onSnapshot, query, where, type QuerySnapshot, type Timestamp } from 'firebase/firestore'
-import { db } from '../lib/firebase'
+import { db } from '../lib/db'
 
 export type RequestStatus = 'pending' | 'verified' | 'needs_info' | 'rejected'
 export type VerificationRequest = {

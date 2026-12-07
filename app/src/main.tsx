@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './i18n'
 import './index.css'
+import './lib/install'
 import App from './App'
 import { AuthProvider } from './hooks/AuthProvider'
 

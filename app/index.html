@@ -1,13 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Al Dhafra | الظفرة</title>
+    <meta name="description" content="Discover verified local vendors in Al Dhafra, check in, earn rewards and stay connected." />
+    <meta name="theme-color" content="#faf5ec" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Al Dhafra" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>app</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Runs before first paint: picks theme and direction so there is no flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          var d = document.documentElement, ar = localStorage.getItem('lang') === 'ar';
+          d.dataset.theme = t;
+          d.lang = ar ? 'ar' : 'en';
+          d.dir = ar ? 'rtl' : 'ltr';
+          document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0e1612' : '#faf5ec';
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html { background: #faf5ec; }
+      html[data-theme='dark'] { background: #0e1612; }
+      .splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; font: 700 1.25rem system-ui, sans-serif; color: #1f6b4d; }
+      html[data-theme='dark'] .splash { color: #3fbf8a; }
+      .splash svg { animation: splash-pulse 1.4s ease-in-out infinite; }
+      @keyframes splash-pulse { 50% { transform: scale(0.92); opacity: 0.8; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="splash" aria-hidden="true">
+        <svg width="72" height="72" viewBox="0 0 512 512">
+          <clipPath id="splash-clip"><rect width="512" height="512" rx="112" /></clipPath>
+          <g clip-path="url(#splash-clip)">
+            <rect width="512" height="512" fill="#1f6b4d" />
+            <circle cx="256" cy="196" r="76" fill="#f0b54a" />
+            <path d="M0 360C90 300 170 312 250 342S420 384 512 322V512H0Z" fill="#e9c27a" />
+            <path d="M0 424C100 372 200 394 300 424S450 446 512 404V512H0Z" fill="#f6e3b4" />
+          </g>
+        </svg>
+        Al Dhafra
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

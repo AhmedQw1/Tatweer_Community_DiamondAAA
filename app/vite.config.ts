@@ -3,21 +3,51 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  build: {
+    // Firestore (~540 kB) is loaded on demand, so the size warning is expected for that one chunk.
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        // Vendor code rarely changes; keeping it apart means redeploys only re-download app code.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/, priority: 20 },
+            { name: 'i18n', test: /node_modules[\\/](i18next|react-i18next)[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
+        id: '/',
         name: 'Al Dhafra',
         short_name: 'Al Dhafra',
+        description: 'Discover verified local vendors in Al Dhafra, check in, earn rewards and stay connected.',
         start_url: '/',
+        scope: '/',
         display: 'standalone',
-        theme_color: '#3f6e4f',
-        background_color: '#f7efe3',
+        orientation: 'portrait',
+        theme_color: '#1f6b4d',
+        background_color: '#faf5ec',
+        categories: ['travel', 'shopping', 'lifestyle'],
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        shortcuts: [
+          { name: 'Account', url: '/login', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+          { name: 'Vendor', url: '/vendor', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+        ],
+      },
+      workbox: {
+        cleanupOutdatedCaches: true,
+        navigateFallback: '/index.html',
       },
     }),
   ],
