@@ -1,7 +1,34 @@
 {
   "appName": "Al Dhafra",
   "tagline": "From visitors to opportunity",
-  "nav": { "home": "Home", "account": "Account" },
+  "nav": { "home": "Home", "vendor": "Vendor", "admin": "Admin", "account": "Account" },
+  "vendor": {
+    "step": "Step {{n}} of 3", "optional": "(optional)", "loading": "Loading...",
+    "accountTitle": "Create your vendor account", "profileTitle": "Business profile", "verifyTitle": "Get verified",
+    "name": "Business name", "category": "Category", "village": "Village or farm",
+    "lat": "Latitude", "lng": "Longitude", "useLocation": "Use my location",
+    "story": "Your story", "whatsapp": "WhatsApp number", "save": "Save profile",
+    "notVendor": "This page is for vendor accounts. Sign out and create a vendor account.",
+    "notVerified": "Not yet verified", "verified": "Verified", "producer": "Verified Al Dhafra Producer",
+    "producedIn": "Produced in {{village}}",
+    "reference": "Licence, permit or reference number", "submitRequest": "Request verification",
+    "requests": "Verification requests", "reasonLabel": "Reason",
+    "status": { "pending": "Pending", "verified": "Verified", "needs_info": "Needs more info", "rejected": "Rejected" },
+    "routes": {
+      "uaepass": "UAE PASS (pending integration)", "licence": "Trade licence", "food_permit": "Food permit",
+      "farm": "Farm registration or festival participation", "programme": "Programme membership (Sougha, Ma'an, ADSS)",
+      "endorsement": "Community endorsement"
+    },
+    "categories": {
+      "dates": "Dates", "camel_dairy": "Camel dairy", "honey": "Honey", "sadu": "Sadu weaving",
+      "food": "Home food", "experience": "Experience", "other": "Other"
+    }
+  },
+  "admin": {
+    "queue": "Verification queue", "empty": "No pending requests.", "denied": "Admins only.",
+    "reason": "Reason (required for Needs info and Rejected)", "reasonRequired": "Please enter a reason.",
+    "approve": "Verify", "needsInfo": "Needs info", "reject": "Reject", "reference": "Reference"
+  },
   "auth": {
     "signIn": "Sign in", "signUp": "Create account", "email": "Email", "password": "Password",
     "name": "Display name", "role": "I am a", "forgot": "Forgot password?",

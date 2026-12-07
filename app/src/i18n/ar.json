@@ -1,7 +1,34 @@
 {
   "appName": "الظفرة",
   "tagline": "من زائرين إلى فرص",
-  "nav": { "home": "الرئيسية", "account": "الحساب" },
+  "nav": { "home": "الرئيسية", "vendor": "البائع", "admin": "المشرف", "account": "الحساب" },
+  "vendor": {
+    "step": "الخطوة {{n}} من 3", "optional": "(اختياري)", "loading": "جارٍ التحميل...",
+    "accountTitle": "أنشئ حساب البائع", "profileTitle": "ملف النشاط التجاري", "verifyTitle": "التوثيق",
+    "name": "اسم النشاط", "category": "الفئة", "village": "القرية أو المزرعة",
+    "lat": "خط العرض", "lng": "خط الطول", "useLocation": "استخدم موقعي",
+    "story": "قصتك", "whatsapp": "رقم واتساب", "save": "حفظ الملف",
+    "notVendor": "هذه الصفحة لحسابات البائعين. سجّل الخروج وأنشئ حساب بائع.",
+    "notVerified": "غير موثّق بعد", "verified": "موثّق", "producer": "منتج موثّق من الظفرة",
+    "producedIn": "أُنتج في {{village}}",
+    "reference": "رقم الرخصة أو التصريح أو المرجع", "submitRequest": "طلب التوثيق",
+    "requests": "طلبات التوثيق", "reasonLabel": "السبب",
+    "status": { "pending": "قيد المراجعة", "verified": "موثّق", "needs_info": "يحتاج معلومات إضافية", "rejected": "مرفوض" },
+    "routes": {
+      "uaepass": "الهوية الرقمية (قيد الربط)", "licence": "رخصة تجارية", "food_permit": "تصريح غذائي",
+      "farm": "تسجيل مزرعة أو المشاركة في مهرجان", "programme": "عضوية برنامج (صوغة، معاً، ADSS)",
+      "endorsement": "تزكية مجتمعية"
+    },
+    "categories": {
+      "dates": "تمور", "camel_dairy": "ألبان الإبل", "honey": "عسل", "sadu": "سدو",
+      "food": "أكل منزلي", "experience": "تجربة", "other": "أخرى"
+    }
+  },
+  "admin": {
+    "queue": "قائمة التوثيق", "empty": "لا توجد طلبات معلّقة.", "denied": "للمشرفين فقط.",
+    "reason": "السبب (مطلوب عند طلب معلومات أو الرفض)", "reasonRequired": "يرجى كتابة السبب.",
+    "approve": "توثيق", "needsInfo": "يحتاج معلومات", "reject": "رفض", "reference": "المرجع"
+  },
   "auth": {
     "signIn": "دخول", "signUp": "إنشاء حساب", "email": "البريد الإلكتروني", "password": "كلمة المرور",
     "name": "الاسم", "role": "أنا", "forgot": "نسيت كلمة المرور؟",
