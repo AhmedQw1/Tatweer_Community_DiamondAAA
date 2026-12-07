@@ -5,13 +5,13 @@
     "skip": "Skip to content", "menu": "Main menu", "theme": "Toggle dark mode", "switchLang": "Switch language",
     "offline": "You're offline. Saved content is still available.", "soon": "Soon"
   },
-  "nav": { "home": "Home", "vendor": "Vendor", "admin": "Admin", "account": "Account" },
+  "nav": { "home": "Home", "explore": "Explore", "vendor": "Vendor", "admin": "Admin", "account": "Account" },
   "home": {
     "eyebrow": "Liwa · Al Dhafra",
     "welcomeBack": "Welcome back, {{name}}",
     "heroTitle": "Discover Al Dhafra the local way",
     "heroText": "Meet verified local vendors, check in at the places you visit, and earn rewards that keep you connected long after the season.",
-    "join": "Join now", "ctaVendor": "Become a vendor",
+    "join": "Join now", "browse": "Explore places",
     "openDashboard": "Open dashboard", "reviewRequests": "Review requests", "myAccount": "My account",
     "quick": "Quick actions",
     "actions": {
@@ -32,6 +32,26 @@
       "registered": { "name": "Registered", "text": "A local business that has signed up." },
       "verified": { "name": "Verified", "text": "Documents checked by our review team." },
       "producer": { "name": "Al Dhafra Producer", "text": "Verified and made in the region." }
+    }
+  },
+  "explore": {
+    "title": "Explore Al Dhafra",
+    "subtitle": "Local vendors, heritage, nature and events.",
+    "search": "Search places, vendors, events",
+    "filters": "Filter by category", "view": "Switch view",
+    "all": "All", "list": "List", "map": "Map",
+    "verifiedOnly": "Verified only", "nearMe": "Near me", "locating": "Locating…",
+    "locationDenied": "We couldn't get your location. Check your browser's location permission and try again.",
+    "results_one": "{{count}} place", "results_other": "{{count}} places",
+    "km": "{{n}} km",
+    "noResults": "No places match your filters.", "reset": "Clear filters",
+    "sample": "Sample listings for the demo. Real vendors will appear here once they are verified.",
+    "mapLabel": "Map of places in Al Dhafra",
+    "directions": "Directions", "share": "Share", "copied": "Link copied", "close": "Close", "checkIn": "Check-in opens soon",
+    "categories": { "food": "Food", "crafts": "Crafts", "heritage": "Heritage", "nature": "Nature", "stay": "Stay", "events": "Events" },
+    "areas": {
+      "liwa": "Liwa", "madinat-zayed": "Madinat Zayed", "ghayathi": "Ghayathi", "mirfa": "Mirfa",
+      "ruwais": "Ruwais", "jebel-dhanna": "Jebel Dhanna", "delma": "Delma", "sila": "Sila"
     }
   },
   "install": {

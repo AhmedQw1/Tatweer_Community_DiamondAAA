@@ -6,7 +6,7 @@ import Icon, { type IconName } from '../components/Icon'
 import InstallPrompt from '../components/InstallPrompt'
 
 const ACTIONS: { key: string; icon: IconName; to?: string }[] = [
-  { key: 'explore', icon: 'pin' },
+  { key: 'explore', icon: 'pin', to: '/explore' },
   { key: 'scan', icon: 'qr' },
   { key: 'rewards', icon: 'gift' },
   { key: 'sell', icon: 'store', to: '/vendor' },
@@ -43,7 +43,7 @@ export default function Home() {
             ) : (
               <>
                 <Link to="/login" className="btn light">{t('home.join')}</Link>
-                <Link to="/vendor" className="btn glass">{t('home.ctaVendor')}</Link>
+                <Link to="/explore" className="btn glass">{t('home.browse')}</Link>
               </>
             ))}
           </div>

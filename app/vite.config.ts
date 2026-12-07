@@ -41,6 +41,7 @@ export default defineConfig({
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
+          { name: 'Explore', url: '/explore', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Account', url: '/login', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Vendor', url: '/vendor', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
         ],
@@ -48,6 +49,18 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
+        runtimeCaching: [
+          {
+            // Map tiles: cache what the visitor has seen so the map still works offline and loads faster next time.
+            urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'map-tiles',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

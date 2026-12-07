@@ -4,10 +4,12 @@ import Layout from './components/Layout'
 import Home from './pages/Home'
 
 const loaders = {
+  explore: () => import('./pages/Explore'),
   login: () => import('./pages/Login'),
   vendor: () => import('./pages/Vendor'),
   admin: () => import('./pages/Admin'),
 }
+const Explore = lazy(loaders.explore)
 const Login = lazy(loaders.login)
 const Vendor = lazy(loaders.vendor)
 const Admin = lazy(loaders.admin)
@@ -24,6 +26,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="explore" element={<Explore />} />
         <Route path="login" element={<Login />} />
         <Route path="vendor" element={<Vendor />} />
         <Route path="admin" element={<Admin />} />
