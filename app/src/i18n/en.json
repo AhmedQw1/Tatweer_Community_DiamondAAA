@@ -1,0 +1,16 @@
+{
+  "appName": "Al Dhafra",
+  "tagline": "From visitors to opportunity",
+  "nav": { "home": "Home", "account": "Account" },
+  "auth": {
+    "signIn": "Sign in", "signUp": "Create account", "email": "Email", "password": "Password",
+    "name": "Display name", "role": "I am a", "forgot": "Forgot password?",
+    "sendReset": "Send reset link", "resetSent": "Check your email for the reset link.",
+    "newPassword": "New password", "updatePassword": "Update password", "passwordUpdated": "Password updated.",
+    "checkEmail": "Account created. Check your email if confirmation is required.",
+    "signOut": "Sign out", "haveAccount": "Have an account? Sign in", "noAccount": "No account? Create one",
+    "age": "I confirm I am 18 or older"
+  },
+  "roles": { "visitor": "Visitor", "vendor": "Vendor", "host": "Youth Host", "admin": "Admin" },
+  "home": { "welcome": "Welcome", "signedInAs": "Signed in as" }
+}

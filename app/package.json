@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
     "html5-qrcode": "^2.3.8",
     "i18next": "^27.2.11",
     "leaflet": "^1.9.4",
