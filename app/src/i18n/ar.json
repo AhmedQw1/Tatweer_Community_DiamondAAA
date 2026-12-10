@@ -73,7 +73,16 @@
         "name": "من خير الظفرة",
         "text": "موثّق، ويزرع منتجه أو يصنعه هنا."
       }
-    }
+    },
+    "searchGo": "ابحث",
+    "searchNone": "ما في شي يطابق بحثك حالياً.",
+    "searchAll_zero": "شوفها في استكشف",
+    "searchAll_one": "شوفها في استكشف",
+    "searchAll_two": "شوف الاثنين في استكشف",
+    "searchAll_few": "شوف الـ {{count}} كلها في استكشف",
+    "searchAll_many": "شوف الـ {{count}} كلها في استكشف",
+    "searchAll_other": "شوف الـ {{count}} كلها في استكشف",
+    "searchExplore": "تصفّح كل شي في استكشف"
   },
   "passport": {
     "signInText": "سجّل الدخول لتجمع الأختام والنقاط عند زياراتك.",

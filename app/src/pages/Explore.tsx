@@ -11,6 +11,7 @@ import { useSaved } from '../hooks/useSaved'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import { fmtDate, fmtKm } from '../lib/format'
 import { distanceKm, normalize, type LatLng } from '../lib/geo'
+import { searchIndex } from '../lib/search'
 
 // Leaflet is only fetched when the map is first needed.
 const loadMap = () => import('../components/PlacesMap')
@@ -22,7 +23,8 @@ export default function Explore() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ar' ? 'ar' : 'en'
   const [params, setParams] = useSearchParams()
-  const [q, setQ] = useState('')
+  // Home search hands its words over with ?q=.
+  const [q, setQ] = useState(() => params.get('q') ?? '')
   // Home links in with ?cat= and ?area=; after that the filters live in state so selecting a place can't wipe them.
   const [cat, setCat] = useState<CategoryId | 'all'>(() => {
     const c = params.get('cat')
@@ -54,16 +56,7 @@ export default function Explore() {
   const placeId = params.get('place')
   const selected = placeId ? byId.get(placeId) : undefined
 
-  const index = useMemo(
-    () =>
-      new Map(
-        PLACES.map((p) => [
-          p.id,
-          normalize([p.name.en, p.name.ar, p.text.en, p.text.ar, t(`explore.areas.${p.area}`), t(`explore.categories.${p.category}`)].join(' ')),
-        ]),
-      ),
-    [t, PLACES],
-  )
+  const index = useMemo(() => searchIndex(PLACES, t), [t, PLACES])
   const distances = useMemo(() => (coords ? new Map(PLACES.map((p) => [p.id, distanceKm(coords, [p.lat, p.lng])])) : null), [coords, PLACES])
 
   const filtered = useMemo(() => {

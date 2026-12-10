@@ -73,7 +73,12 @@
         "name": "Made in Al Dhafra",
         "text": "Verified, and they grow or make it here."
       }
-    }
+    },
+    "searchGo": "Search",
+    "searchNone": "Nothing matches that yet.",
+    "searchAll_one": "See it in Explore",
+    "searchAll_other": "See all {{count}} in Explore",
+    "searchExplore": "Browse everything in Explore"
   },
   "passport": {
     "signInText": "Sign in to collect stamps and points when you visit.",
