@@ -42,6 +42,16 @@ const PATHS = {
   coffee: 'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2',
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
   tent: 'M2 20 12 4l10 16zM12 4v16M9 20l3-5 3 5',
+  chat: 'M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 10h8M8 13h5',
+  flag: 'M5 21V4M5 4h12l-2 4 2 4H5',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  megaphone: 'M3 10v4h3l7 5V5L6 10zM16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12',
+  send: 'M4 12 20 4l-6 16-3-7zM11 13l9-9',
+  help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01',
+  tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1v1h6v-1c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3z',
+  pinTop: 'M12 17v4M8 3h8l-1 6 3 4H6l3-4z',
 }
 
 export type IconName = keyof typeof PATHS

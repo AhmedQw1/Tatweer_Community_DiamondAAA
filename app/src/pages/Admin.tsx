@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth'
 import { usePendingRequests, type VerificationRequest } from '../hooks/useRequests'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
+import ModerationQueue from '../components/community/ModerationQueue'
 
 type Tier = 'verified' | 'producer'
 
@@ -108,6 +109,7 @@ export default function Admin() {
         </div>
       )}
       {items.map((r) => <ReviewCard key={r.id} r={r} reviewerId={user.uid} />)}
+      <ModerationQueue adminId={user.uid} />
     </div>
   )
 }

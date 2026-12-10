@@ -85,5 +85,91 @@ service cloud.firestore {
       // Only admins decide.
       allow update, delete: if isAdmin();
     }
+
+    // ---- Community board ----------------------------------------------
+    // Anyone can read visible posts. Signed-in members post as themselves, with
+    // the role and name from their own profile. Only admins pin, mark official,
+    // or hide. Authors can edit or delete only their own posts.
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function validPlace(d) {
+      return !('place' in d) || d.place == null
+        || (d.place is map
+          && d.place.keys().hasOnly(['id', 'en', 'ar'])
+          && d.place.id is string && d.place.id.size() > 0 && d.place.id.size() <= 80
+          && d.place.en is string && d.place.en.size() <= 120
+          && d.place.ar is string && d.place.ar.size() <= 120);
+    }
+
+    function validContent(d) {
+      return d.type in ['update', 'offer', 'event', 'question', 'tip']
+        // Selling is for vendors (and the admin team).
+        && (d.type != 'offer' || d.authorRole in ['vendor', 'admin'])
+        && d.body is string && d.body.size() >= 3 && d.body.size() <= 500
+        && validPlace(d);
+    }
+
+    match /posts/{id} {
+      allow read: if resource.data.hidden == false
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || isAdmin();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'authorRole', 'type', 'body', 'place', 'createdAt', 'hidden', 'pinned', 'official'])
+        && request.resource.data.keys().hasAll(['authorId', 'authorName', 'authorRole', 'type', 'body', 'createdAt', 'hidden', 'pinned', 'official'])
+        && request.resource.data.authorId == request.auth.uid
+        // You post as who you are: role and name must match your profile.
+        && request.resource.data.authorRole == myProfile().role
+        && request.resource.data.authorName == myProfile().display_name
+        && request.resource.data.createdAt == request.time
+        // New posts are never hidden, pinned or official.
+        && request.resource.data.hidden == false
+        && request.resource.data.pinned == false
+        && request.resource.data.official == false
+        && validContent(request.resource.data)
+        // Slow-down: the same batch must stamp post_limits (which allows one post every 30 seconds).
+        && getAfter(/databases/$(database)/documents/post_limits/$(request.auth.uid)).data.last == request.time;
+
+      allow update: if (signedIn()
+          && resource.data.authorId == request.auth.uid
+          && onlyChanges(['type', 'body', 'place', 'editedAt'])
+          && request.resource.data.editedAt == request.time
+          && validContent(request.resource.data))
+        || (isAdmin()
+          && onlyChanges(['hidden', 'pinned', 'official', 'moderatedBy', 'moderatedAt'])
+          && request.resource.data.hidden is bool
+          && request.resource.data.pinned is bool
+          && request.resource.data.official is bool
+          && request.resource.data.moderatedBy == request.auth.uid
+          && request.resource.data.moderatedAt == request.time);
+
+      allow delete: if (signedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+    }
+
+    // One document per member holding the time of their last post.
+    match /post_limits/{uid} {
+      allow read: if isSelf(uid);
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time;
+      allow update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(30, 's');
+    }
+
+    // Reports: one per person per post (the id is postId_uid, and reports can't be overwritten).
+    match /reports/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn()
+        && id == request.resource.data.postId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['postId', 'reporterId', 'reason', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.reason in ['spam', 'offensive', 'misleading', 'other']
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId));
+    }
   }
 }
