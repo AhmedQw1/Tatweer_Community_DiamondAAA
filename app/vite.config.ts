@@ -27,7 +27,7 @@ export default defineConfig({
         id: '/',
         name: 'Al Dhafra',
         short_name: 'Al Dhafra',
-        description: 'Discover verified local vendors in Al Dhafra, check in, earn rewards and stay connected.',
+        description: 'Find farm shops, kitchens and makers in Al Dhafra, collect a stamp at each one, and spend your points locally.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -42,7 +42,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: 'Explore', url: '/explore', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
-          { name: 'Passport', url: '/passport', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+          { name: 'Darb', url: '/passport', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Account', url: '/login', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Vendor', url: '/vendor', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
         ],
