@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Landscape, PlaceArt } from '../components/Art'
 import { CategoryArt } from '../components/Illustrations'
 import Icon, { type IconName } from '../components/Icon'
+import HomeSearch from '../components/HomeSearch'
 import InstallPrompt from '../components/InstallPrompt'
 import StampRow from '../components/StampRow'
 import { AREAS, CATEGORIES, PLACES, type Place } from '../data/places'
@@ -79,11 +80,7 @@ export default function Home() {
               </Link>
             )}
           </div>
-          <Link to="/explore" className="hero-search">
-            <Icon name="search" size={22} />
-            <span>{t('home.searchHint')}</span>
-            <span className="go"><Icon name="arrow" size={18} className="flip" /></span>
-          </Link>
+          <HomeSearch places={places} />
         </div>
       </section>
 

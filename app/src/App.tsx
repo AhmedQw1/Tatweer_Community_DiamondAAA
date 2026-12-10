@@ -20,13 +20,19 @@ const Vendor = lazy(loaders.vendor)
 const Admin = lazy(loaders.admin)
 const Checkin = lazy(loaders.checkin)
 
-// Fetch the other screens once the browser is idle so navigating feels instant.
-const whenIdle = (fn: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn) : setTimeout(fn, 2000))
+// After the page has loaded and the browser is idle, fetch the tabs everyone sees so switching feels instant.
+// Vendor, admin and check-in screens are role or QR specific: they load when opened (the service worker
+// already keeps a copy for offline), so first-time visitors don't parse Leaflet and Firestore code they won't use.
+const PREFETCH = [loaders.explore, loaders.community, loaders.passport, loaders.login]
+function prefetchTabs() {
+  const run = () => PREFETCH.forEach((load) => load().catch(() => {}))
+  const idle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 2000))
+  if (document.readyState === 'complete') idle()
+  else window.addEventListener('load', idle, { once: true })
+}
 
 export default function App() {
-  useEffect(() => {
-    whenIdle(() => Object.values(loaders).forEach((load) => load()))
-  }, [])
+  useEffect(prefetchTabs, [])
 
   return (
     <Routes>

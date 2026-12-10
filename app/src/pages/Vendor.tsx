@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { addDoc, collection, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/db'
@@ -12,9 +12,11 @@ import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import ShopQr from '../components/ShopQr'
 import Stepper from '../components/Stepper'
-import LocationPicker from '../components/LocationPicker'
 import RoleSwitch from '../components/RoleSwitch'
 import { useShopVisits } from '../hooks/useShopQr'
+
+// Leaflet (~150 kB) is only fetched when a vendor reaches the map step.
+const LocationPicker = lazy(() => import('../components/LocationPicker'))
 
 const CATEGORIES = ['dates', 'camel_dairy', 'honey', 'sadu', 'food', 'experience', 'other']
 const ROUTES = ['uaepass', 'licence', 'food_permit', 'farm', 'programme', 'endorsement']
@@ -129,7 +131,9 @@ function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; 
         <Field label={t('vendor.village')} id="p-village">
           <input id="p-village" required value={f.village} onChange={set('village')} />
         </Field>
-        <LocationPicker value={pos} onChange={setPos} />
+        <Suspense fallback={<div className="skel loc-map" aria-busy="true" />}>
+          <LocationPicker value={pos} onChange={setPos} />
+        </Suspense>
         <Field label={t('vendor.story')} id="p-story">
           <textarea id="p-story" rows={4} value={f.story} onChange={set('story')} />
         </Field>
