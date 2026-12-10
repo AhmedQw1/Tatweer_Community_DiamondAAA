@@ -34,6 +34,6 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          projectId: tatweer-8ce97
           entryPoint: app
           channelId: live

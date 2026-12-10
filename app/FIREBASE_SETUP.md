@@ -75,7 +75,7 @@ You need [Node.js](https://nodejs.org) (version 24 or newer). Then, in a termina
 4. Make sure `app/.env.local` has your Firebase web config (copy `.env.example` and fill it in from **Project settings > General > Your apps**). Without it the site can't reach Firebase.
 5. `npm run build`
 6. `npx firebase-tools login` (first time only; a browser window opens to sign in with the Google account that owns the Firebase project).
-7. `npx firebase-tools deploy --only hosting,firestore:rules --project <your-project-id>`
+7. `npx firebase-tools deploy --only hosting,firestore:rules --project tatweer-8ce97`
 
 The last command prints the site address. It also publishes the security rules, so you don't need to paste them into the console.
 
