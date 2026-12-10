@@ -20,14 +20,16 @@ export default function Layout() {
     window.scrollTo(0, 0)
   }, [pathname])
 
+  // Each role only sees its own areas: visitors collect stamps, vendors run their shop, admins moderate.
+  const role = profile?.role
   const links: { to: string; icon: IconName; label: string; end?: boolean }[] = [
     { to: '/', icon: 'home', label: t('nav.home'), end: true },
     { to: '/explore', icon: 'map', label: t('nav.explore') },
     { to: '/community', icon: 'chat', label: t('nav.community') },
-    { to: '/passport', icon: 'passport', label: t('nav.passport') },
   ]
-  if (!user || profile?.role === 'vendor') links.push({ to: '/vendor', icon: 'store', label: t('nav.vendor') })
-  if (profile?.role === 'admin') links.push({ to: '/admin', icon: 'shield', label: t('nav.admin') })
+  if (!user || role === 'visitor' || role === 'host') links.push({ to: '/passport', icon: 'passport', label: t('nav.passport') })
+  if (role === 'vendor') links.push({ to: '/vendor', icon: 'store', label: t('nav.myShop') })
+  if (role === 'admin') links.push({ to: '/admin', icon: 'shield', label: t('nav.admin') })
   links.push({ to: '/login', icon: 'user', label: t('nav.account') })
 
   const items = (size: number) =>

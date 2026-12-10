@@ -5,7 +5,7 @@
     "skip": "Skip to content", "menu": "Main menu", "theme": "Toggle dark mode", "switchLang": "Switch language",
     "offline": "You're offline. Saved content is still available.", "soon": "Soon"
   },
-  "nav": { "home": "Home", "explore": "Explore", "passport": "Passport", "vendor": "Vendor", "admin": "Admin", "account": "Account", "community": "Board" },
+  "nav": { "home": "Home", "explore": "Explore", "passport": "Passport", "vendor": "Vendor", "admin": "Admin", "account": "Account", "community": "Board", "myShop": "My shop" },
   "home": {
     "eyebrow": "Liwa · Al Dhafra",
     "welcomeBack": "Welcome back, {{name}}",
@@ -40,6 +40,7 @@
     }
   },
   "passport": {
+    "signInText": "Sign in to collect stamps and points when you visit local places.", "notForVendors": "The passport is for visitors. Your shop's QR code and check-ins are on your dashboard.", "notForAdmins": "The passport is for visitors. As an admin, you review vendors and keep the app safe.", "placesCount_one": "{{count}} place", "placesCount_other": "{{count}} places", "visitedTitle": "Places you've visited", "noVisits": "No check-ins yet. Scan a vendor's QR code when you visit to get your first stamp.", "visits_one": "{{count}} visit", "visits_other": "{{count}} visits",
     "title": "Passport",
     "subtitle": "Collect stamps from every region and turn visits into rewards.",
     "preview": "Preview",
@@ -70,7 +71,7 @@
     "noResults": "No places match your filters.", "reset": "Clear filters",
     "sample": "Sample listings for the demo. Real vendors will appear here once they are verified.",
     "mapLabel": "Map of places in Al Dhafra",
-    "whatsapp": "Message on WhatsApp", "directions": "Directions", "share": "Share", "copied": "Link copied", "close": "Close", "checkIn": "Check-in opens soon",
+    "whatsapp": "Message on WhatsApp", "directions": "Directions", "share": "Share", "copied": "Link copied", "close": "Close", "checkIn": "Check in here",
     "saved": "Saved", "save": "Save place", "unsave": "Remove from saved",
     "areaFilter": "Region: {{name}}", "clearArea": "Clear region filter",
     "categories": { "food": "Food", "crafts": "Crafts", "heritage": "Heritage", "nature": "Nature", "stay": "Stay", "events": "Events" },
@@ -79,6 +80,7 @@
       "ruwais": "Ruwais", "jebel-dhanna": "Jebel Dhanna", "delma": "Delma", "sila": "Sila"
     }
   },
+  "checkin": {"scanTitle": "Scan to check in", "scanText": "Point your camera at the QR code at the shop.", "scanCta": "Scan a QR to check in", "startingCamera": "Starting camera…", "noCamera": "We couldn't open the camera. Allow camera access in your browser, or scan a photo of the code instead.", "fromPhoto": "Scan from a photo", "noCodeInPhoto": "No QR code found in that photo. Try a clearer one.", "notOurs": "That isn't an Al Dhafra check-in code.", "howPoints": "A first visit to a place earns {{first}} points. Coming back on another day earns {{again}}. One check-in per place per day.", "collecting": "Collecting your stamp…", "success": "Stamp collected at {{name}}!", "already": "You already checked in at {{name}} today. Come back tomorrow for more points.", "total": "You now have {{n}} points.", "seePlace": "See this place", "scanAgain": "Scan again", "signInFirst": "Sign in or create a visitor account to collect your stamp.", "visitorsOnly": "Check-ins are for visitor accounts.", "errors": {"not-found": "We couldn't find this shop.", "not-verified": "This shop isn't verified yet, so it can't give stamps.", "own-shop": "You can't check in at your own shop.", "invalid": "This QR code is no longer valid. Ask the shop for their current code.", "generic": "Something went wrong. Check your connection and try again."}},
   "install": {
     "title": "Install Al Dhafra",
     "text": "Add it to your home screen for faster, full-screen access, even offline.",
@@ -112,6 +114,7 @@
   },
   "roles": { "visitor": "Visitor", "vendor": "Vendor", "host": "Youth Host", "admin": "Admin" },
   "vendor": {
+    "edit": "Edit details", "cancel": "Cancel", "visitsTitle": "Visitors", "visitsToday": "Today", "visitsTotal": "All check-ins", "visitsPeople": "People", "liveOnMap": "Your shop is live on Explore and the map.", "noLocation": "Add your location so visitors can find you on the map.", "qrTitle": "Your check-in QR code", "qrText": "Show this on your phone or print it at your shop. Visitors scan it to collect a stamp and points.", "qrLocked": "Your QR code unlocks once our team verifies your shop.", "qrAlt": "Check-in QR code for {{name}}", "qrDownload": "Download", "qrPrint": "Print", "qrRenew": "New code", "qrRenewConfirm": "Make a new QR code? Your old printed or shared code will stop working.", "qrPrintHint": "Scan with the Al Dhafra app to collect your stamp.",
     "step": "Step {{n}} of 3", "optional": "(optional)",
     "steps": { "account": "Account", "profile": "Profile", "verify": "Verify" },
     "accountTitle": "Create your vendor account", "profileTitle": "Business profile", "verifyTitle": "Get verified",
@@ -140,6 +143,7 @@
     }
   },
   "admin": {
+    "title": "Admin", "tabRequests": "Requests", "tabModeration": "Reports", "tabVendors": "Vendors", "vendorsTitle": "All vendors", "liveCount": "{{n}} live of {{total}}", "noVendors": "No vendors yet.", "hide": "Remove verification",
     "queue": "Verification queue", "pending": "Pending", "allClear": "All caught up", "empty": "No pending requests.",
     "denied": "Admins only.", "goToAccount": "Go to account", "tier": "Verification level",
     "reason": "Reason (required for Needs info and Rejected)", "reasonRequired": "Please enter a reason.",

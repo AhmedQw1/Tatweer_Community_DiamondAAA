@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { addDoc, collection, doc, serverTimestamp, setDoc } from 'firebase/firestore'
+import { addDoc, collection, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/db'
 import { createAccount, friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
@@ -9,7 +9,9 @@ import { useMyRequests, type RequestStatus } from '../hooks/useRequests'
 import Field from '../components/Field'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
+import ShopQr from '../components/ShopQr'
 import Stepper from '../components/Stepper'
+import { useShopVisits } from '../hooks/useShopQr'
 
 const CATEGORIES = ['dates', 'camel_dairy', 'honey', 'sadu', 'food', 'experience', 'other']
 const ROUTES = ['uaepass', 'licence', 'food_permit', 'farm', 'programme', 'endorsement']
@@ -61,9 +63,16 @@ function AccountStep() {
   )
 }
 
-function ProfileStep({ uid }: { uid: string }) {
+function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; onDone?: () => void }) {
   const { t } = useTranslation()
-  const [f, setF] = useState({ name: '', category: 'dates', village: '', lat: '', lng: '', story: '', whatsapp: '' })
+  const [f, setF] = useState(() =>
+    initial
+      ? {
+          name: initial.name, category: initial.category, village: initial.village, lat: String(initial.lat ?? ''),
+          lng: String(initial.lng ?? ''), story: initial.story ?? '', whatsapp: initial.whatsapp ?? '',
+        }
+      : { name: '', category: 'dates', village: '', lat: '', lng: '', story: '', whatsapp: '' },
+  )
   const [busy, setBusy] = useState(false)
   const [locating, setLocating] = useState(false)
   const [error, setError] = useState('')
@@ -88,22 +97,26 @@ function ProfileStep({ uid }: { uid: string }) {
     e.preventDefault()
     setError('')
     setBusy(true)
+    const details = {
+      name: f.name.trim(), category: f.category, village: f.village.trim(),
+      lat: Number(f.lat), lng: Number(f.lng), story: f.story.trim(), whatsapp: f.whatsapp.trim(),
+    }
     try {
-      await setDoc(doc(db, 'vendors', uid), {
-        name: f.name, category: f.category, village: f.village,
-        lat: Number(f.lat), lng: Number(f.lng), story: f.story, whatsapp: f.whatsapp,
-        verification_tier: 'registered', createdAt: serverTimestamp(),
-      })
+      if (initial) {
+        // Editing never touches the verification level; the rules refuse that anyway.
+        await updateDoc(doc(db, 'vendors', uid), details)
+        setBusy(false)
+        onDone?.()
+      } else {
+        await setDoc(doc(db, 'vendors', uid), { ...details, verification_tier: 'registered', createdAt: serverTimestamp() })
+      }
     } catch (err) {
       setError(friendlyError(err, t))
       setBusy(false)
     }
   }
 
-  return (
-    <div className="stack">
-      <Stepper current={2} />
-      <h1 className="page-title">{t('vendor.profileTitle')}</h1>
+  const form = (
       <form onSubmit={submit} className="card form">
         <Field label={t('vendor.name')} id="p-name">
           <input id="p-name" required value={f.name} onChange={set('name')} />
@@ -139,7 +152,15 @@ function ProfileStep({ uid }: { uid: string }) {
         </Field>
         {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
         <button type="submit" className="btn block" disabled={busy}><Busy on={busy} /> {t('vendor.save')}</button>
+        {onDone && <button type="button" className="btn secondary block" onClick={onDone}>{t('vendor.cancel')}</button>}
       </form>
+  )
+  if (initial) return form
+  return (
+    <div className="stack">
+      <Stepper current={2} />
+      <h1 className="page-title">{t('vendor.profileTitle')}</h1>
+      {form}
     </div>
   )
 }
@@ -197,6 +218,9 @@ function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
   const tierIndex = TIERS.indexOf(tier)
   const pending = items.some((r) => r.status === 'pending')
   const canRequest = tier === 'registered' && !pending
+  const visits = useShopVisits(uid)
+  const [editing, setEditing] = useState(false)
+  const verified = tier === 'verified' || tier === 'producer'
 
   return (
     <div className="stack">
@@ -206,7 +230,26 @@ function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
           <h1 className="page-title">{vendor.name}</h1>
           <span className="muted">{vendor.village} · {t(`vendor.categories.${vendor.category}`)}</span>
         </div>
+        <button className="btn secondary sm" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>
+          {editing ? t('vendor.cancel') : t('vendor.edit')}
+        </button>
       </section>
+
+      {editing && <ProfileForm uid={uid} initial={vendor} onDone={() => setEditing(false)} />}
+
+      {verified && (
+        <section className="card">
+          <h2 className="section-title">{t('vendor.visitsTitle')}</h2>
+          <div className="stats">
+            <div className="stat"><b>{visits.loading ? '–' : visits.today}</b><small>{t('vendor.visitsToday')}</small></div>
+            <div className="stat"><b>{visits.loading ? '–' : visits.total}</b><small>{t('vendor.visitsTotal')}</small></div>
+            <div className="stat"><b>{visits.loading ? '–' : visits.people}</b><small>{t('vendor.visitsPeople')}</small></div>
+          </div>
+          <p className="muted">{t(vendor.lat && vendor.lng ? 'vendor.liveOnMap' : 'vendor.noLocation')}</p>
+        </section>
+      )}
+
+      <ShopQr uid={uid} name={vendor.name} verified={verified} />
 
       <section className="card">
         <ol className="tier-track" aria-label={t('vendor.levelLabel')}>
@@ -251,6 +294,6 @@ export default function Vendor() {
   if (!user) return <AccountStep />
   if (!profile) return <PageSkeleton />
   if (profile.role !== 'vendor') return <div className="empty"><Icon name="store" size={28} /><p>{t('vendor.notVendor')}</p></div>
-  if (!vendor) return <ProfileStep uid={user.uid} />
+  if (!vendor) return <ProfileForm uid={user.uid} />
   return <Dashboard uid={user.uid} vendor={vendor} />
 }

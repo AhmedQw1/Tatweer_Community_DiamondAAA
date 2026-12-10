@@ -1,11 +1,12 @@
-import type { CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Landscape, PlaceArt, Stamp } from '../components/Art'
 import Icon, { type IconName } from '../components/Icon'
 import InstallPrompt from '../components/InstallPrompt'
-import { AREAS, CATEGORIES, PLACES } from '../data/places'
+import { AREAS, CATEGORIES, PLACES, type Place } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
+import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import { fmtDay, fmtMonth } from '../lib/format'
 import '../styles/home.css'
 
@@ -16,15 +17,19 @@ const STEPS: { key: string; icon: IconName }[] = [
 ]
 const TIERS = ['registered', 'verified', 'producer'] as const
 
-// Computed once: the sample catalogue never changes while the app is open.
+// Events are still sample data, so they are computed once.
 const TODAY = new Date().toISOString().slice(0, 10)
-const FEATURED = PLACES.filter((p) => (p.tier === 'producer' || p.tier === 'verified') && p.category !== 'events')
-  .sort((a, b) => Number(b.tier === 'producer') - Number(a.tier === 'producer'))
-  .slice(0, 6)
 const UPCOMING = PLACES.filter((p) => p.date && p.date >= TODAY)
   .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
   .slice(0, 3)
-const AREA_COUNT = AREAS.map((id) => ({ id, count: PLACES.filter((p) => p.area === id).length }))
+
+// Featured places and region counts come from the same live list as Explore: verified vendors when there are any.
+function featured(places: Place[]) {
+  return places
+    .filter((p) => (p.tier === 'producer' || p.tier === 'verified') && p.category !== 'events')
+    .sort((a, b) => Number(b.tier === 'producer') - Number(a.tier === 'producer'))
+    .slice(0, 6)
+}
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 
@@ -43,6 +48,11 @@ export default function Home() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ar' ? 'ar' : 'en'
   const { user, profile, loading } = useAuth()
+  const { status: source, places } = useVendorPlaces()
+  const top = useMemo(() => featured(places), [places])
+  const areaCount = useMemo(() => AREAS.map((id) => ({ id, count: places.filter((p) => p.area === id).length })), [places])
+  const role = profile?.role
+  const isVisitor = !user || role === 'visitor' || role === 'host'
   const firstName = profile?.display_name?.trim().split(/\s+/)[0]
   const cta =
     profile?.role === 'vendor' ? { to: '/vendor', label: t('home.openDashboard') }
@@ -89,7 +99,7 @@ export default function Home() {
       <section>
         <SectionHead title={t('home.featuredTitle')} to="/explore" more={t('home.viewAll')} />
         <div className="rail">
-          {FEATURED.map((p) => (
+          {top.map((p) => (
             <Link key={p.id} to={`/explore?place=${p.id}`} className="fcard">
               <PlaceArt id={p.id} category={p.category} />
               <span className="fcard-body">
@@ -100,15 +110,15 @@ export default function Home() {
             </Link>
           ))}
         </div>
-        <p className="note"><Icon name="sparkles" size={16} /> {t('explore.sample')}</p>
+        {source === 'sample' && <p className="note"><Icon name="sparkles" size={16} /> {t('explore.sample')}</p>}
       </section>
 
-      <section>
+      {isVisitor && <section>
         <div className="pass-card">
           <div className="sadu-band" aria-hidden="true" />
           <div className="pass-body">
             <div className="pass-copy">
-              <span className="eyebrow"><Icon name="passport" size={14} /> {t('passport.preview')}</span>
+              <span className="eyebrow"><Icon name="passport" size={14} /> {t('passport.title')}</span>
               <h2>{t('home.passportTitle')}</h2>
               <p>{t('home.passportText')}</p>
               <Link to="/passport" className="btn light">{t('home.openPassport')} <Icon name="arrow" size={18} className="flip" /></Link>
@@ -120,7 +130,7 @@ export default function Home() {
             </ul>
           </div>
         </div>
-      </section>
+      </section>}
 
       {UPCOMING.length > 0 && (
         <section>
@@ -146,7 +156,7 @@ export default function Home() {
       <section>
         <SectionHead title={t('home.regionsTitle')} />
         <div className="regions">
-          {AREA_COUNT.map(({ id, count }) => (
+          {areaCount.map(({ id, count }) => (
             <Link key={id} to={`/explore?area=${id}`} className="region">
               {t(`explore.areas.${id}`)} <b>{count}</b>
             </Link>
@@ -185,7 +195,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="vendor-cta">
+      {!user && <section className="vendor-cta">
         <div className="sadu-band" aria-hidden="true" />
         <div className="vendor-cta-body">
           <span className="tile-ico"><Icon name="store" size={26} /></span>
@@ -195,7 +205,7 @@ export default function Home() {
           </div>
           <Link to="/vendor" className="btn">{t('home.vendorCta')} <Icon name="arrow" size={18} className="flip" /></Link>
         </div>
-      </section>
+      </section>}
 
       <footer className="site-footer">
         <div className="sadu-band thin" aria-hidden="true" />

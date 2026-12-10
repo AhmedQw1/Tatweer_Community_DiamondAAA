@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CATEGORY_ICON, type Place } from '../data/places'
 import { useSaved } from '../hooks/useSaved'
@@ -136,9 +137,11 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
             <Icon name="phone" size={18} /> {t('explore.whatsapp')}
           </a>
         )}
-        <button className="btn secondary block" disabled>
-          <Icon name="qr" size={18} /> {t('explore.checkIn')}
-        </button>
+        {place.id.startsWith('v-') && (
+          <Link className="btn secondary block" to="/checkin">
+            <Icon name="qr" size={18} /> {t('explore.checkIn')}
+          </Link>
+        )}
       </aside>
     </>
   )

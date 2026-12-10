@@ -1,0 +1,13 @@
+{
+  "name": "aldhafra-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Security rule tests, kept separate because the test library pins an older Firebase SDK.",
+  "scripts": {
+    "test": "npx firebase-tools emulators:exec --only firestore --project demo-aldhafra \"node rules.test.mjs\""
+  },
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
+  }
+}
