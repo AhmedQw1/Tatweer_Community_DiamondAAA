@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { PlaceArt } from '../components/Art'
 import Icon from '../components/Icon'
 import PlaceSheet from '../components/PlaceSheet'
-import { AREAS, CATEGORIES, PLACES, PLACE_BY_ID, type AreaId, type CategoryId } from '../data/places'
+import { AREAS, CATEGORIES, type AreaId, type CategoryId } from '../data/places'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSaved } from '../hooks/useSaved'
+import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import { fmtDate, fmtKm } from '../lib/format'
 import { distanceKm, normalize, type LatLng } from '../lib/geo'
 
@@ -37,6 +38,8 @@ export default function Explore() {
   const [loc, setLoc] = useState<Loc>({ status: 'idle' })
   const desktop = useMediaQuery('(min-width: 1200px)')
   const { saved, toggle } = useSaved()
+  const { status: source, places: PLACES } = useVendorPlaces()
+  const byId = useMemo(() => new Map(PLACES.map((p) => [p.id, p])), [PLACES])
 
   useEffect(() => {
     const id = 'requestIdleCallback' in window ? window.requestIdleCallback(() => loadMap()) : setTimeout(loadMap, 1500)
@@ -48,7 +51,7 @@ export default function Explore() {
 
   const coords = loc.status === 'on' ? loc.coords : null
   const placeId = params.get('place')
-  const selected = placeId ? PLACE_BY_ID.get(placeId) : undefined
+  const selected = placeId ? byId.get(placeId) : undefined
 
   const index = useMemo(
     () =>
@@ -58,9 +61,9 @@ export default function Explore() {
           normalize([p.name.en, p.name.ar, p.text.en, p.text.ar, t(`explore.areas.${p.area}`), t(`explore.categories.${p.category}`)].join(' ')),
         ]),
       ),
-    [t],
+    [t, PLACES],
   )
-  const distances = useMemo(() => (coords ? new Map(PLACES.map((p) => [p.id, distanceKm(coords, [p.lat, p.lng])])) : null), [coords])
+  const distances = useMemo(() => (coords ? new Map(PLACES.map((p) => [p.id, distanceKm(coords, [p.lat, p.lng])])) : null), [coords, PLACES])
 
   const filtered = useMemo(() => {
     const needle = normalize(q)
@@ -73,7 +76,7 @@ export default function Explore() {
         (!needle || (index.get(p.id) ?? '').includes(needle)),
     )
     return distances ? list.sort((a, b) => (distances.get(a.id) ?? 0) - (distances.get(b.id) ?? 0)) : list
-  }, [q, cat, area, onlySaved, saved, verified, index, distances])
+  }, [PLACES, q, cat, area, onlySaved, saved, verified, index, distances])
 
   const mapPlaces = useMemo(() => (selected && !filtered.includes(selected) ? [...filtered, selected] : filtered), [filtered, selected])
   const fit = useMemo<LatLng[]>(() => {
@@ -206,7 +209,7 @@ export default function Explore() {
               <button className="btn secondary sm" onClick={reset}>{t('explore.reset')}</button>
             </div>
           )}
-          <p className="note"><Icon name="sparkles" size={16} /> {t('explore.sample')}</p>
+          {source === 'sample' && <p className="note"><Icon name="sparkles" size={16} /> {t('explore.sample')}</p>}
         </div>
 
         <div className="map-wrap" role="region" aria-label={t('explore.mapLabel')}>

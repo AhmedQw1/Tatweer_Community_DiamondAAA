@@ -4,9 +4,13 @@ import type { TFunction } from 'i18next'
 import { auth } from './firebase'
 import { db } from './db'
 
-type NewAccount = { email: string; password: string; name: string; role: 'visitor' | 'vendor' | 'host'; lang: string }
+const SIGN_UP_ROLES = ['visitor', 'vendor', 'host'] as const
+type SignUpRole = (typeof SIGN_UP_ROLES)[number]
+type NewAccount = { email: string; password: string; name: string; role: SignUpRole; lang: string }
 
 export async function createAccount({ email, password, name, role, lang }: NewAccount) {
+  // Admin is never a sign-up choice. The Firestore rules enforce this too; this check just fails early.
+  if (!SIGN_UP_ROLES.includes(role)) throw Object.assign(new Error('Invalid role'), { code: 'permission-denied' })
   const cred = await createUserWithEmailAndPassword(auth, email, password)
   await setDoc(doc(db, 'users', cred.user.uid), {
     role, display_name: name, lang, createdAt: serverTimestamp(),

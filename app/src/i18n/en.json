@@ -70,7 +70,7 @@
     "noResults": "No places match your filters.", "reset": "Clear filters",
     "sample": "Sample listings for the demo. Real vendors will appear here once they are verified.",
     "mapLabel": "Map of places in Al Dhafra",
-    "directions": "Directions", "share": "Share", "copied": "Link copied", "close": "Close", "checkIn": "Check-in opens soon",
+    "whatsapp": "Message on WhatsApp", "directions": "Directions", "share": "Share", "copied": "Link copied", "close": "Close", "checkIn": "Check-in opens soon",
     "saved": "Saved", "save": "Save place", "unsave": "Remove from saved",
     "areaFilter": "Region: {{name}}", "clearArea": "Clear region filter",
     "categories": { "food": "Food", "crafts": "Crafts", "heritage": "Heritage", "nature": "Nature", "stay": "Stay", "events": "Events" },

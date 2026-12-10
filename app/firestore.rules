@@ -1,0 +1,89 @@
+rules_version = '2';
+
+// Security rules for the Al Dhafra app.
+// Publish these in the Firebase console (Firestore Database > Rules) or with
+// `npx firebase-tools deploy --only firestore:rules` from this folder.
+//
+// The big ideas:
+//  - Nobody can make themselves an admin. Admins are set by hand in the console.
+//  - Vendors can't verify themselves. Only an admin can change verification_tier.
+//  - Anyone, even signed out, can read vendors that an admin has verified.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isVendor() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'vendor';
+    }
+
+    // Only these fields changed between the old and new document.
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ---- User profiles -------------------------------------------------
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+
+      // Sign-up: you can only create your own profile, and only with a public role.
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['role', 'display_name', 'lang', 'createdAt'])
+        && request.resource.data.role in ['visitor', 'vendor', 'host'];
+
+      // You can change your name or language, never your role.
+      allow update: if (isSelf(uid) && onlyChanges(['display_name', 'lang']))
+        || isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    // ---- Vendor listings ----------------------------------------------
+    match /vendors/{uid} {
+      // Verified listings are public. Owners and admins can see unverified ones.
+      allow read: if resource.data.verification_tier in ['verified', 'producer']
+        || isSelf(uid)
+        || isAdmin();
+
+      // A vendor account creates its own listing, always starting unverified.
+      allow create: if isSelf(uid)
+        && isVendor()
+        && request.resource.data.verification_tier == 'registered';
+
+      // Owners can edit their details but not their verification level.
+      allow update: if (isSelf(uid)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verification_tier']))
+        || isAdmin();
+
+      allow delete: if isSelf(uid) || isAdmin();
+    }
+
+    // ---- Verification requests ----------------------------------------
+    match /verification_requests/{id} {
+      allow read: if (signedIn() && resource.data.vendorId == request.auth.uid) || isAdmin();
+
+      // A vendor asks to be verified. It always starts as pending, with no decision.
+      allow create: if signedIn()
+        && request.resource.data.vendorId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['vendorId', 'vendorName', 'route', 'reference_text', 'status', 'createdAt'])
+        && exists(/databases/$(database)/documents/vendors/$(request.auth.uid));
+
+      // Only admins decide.
+      allow update, delete: if isAdmin();
+    }
+  }
+}

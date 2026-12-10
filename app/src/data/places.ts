@@ -11,6 +11,7 @@ export interface Place {
   lng: number
   tier?: Tier
   date?: string
+  whatsapp?: string
   name: Text
   text: Text
 }
@@ -108,3 +109,11 @@ export const PLACES: Place[] = ROWS.map(([id, category, area, lat, lng, tier, en
   .map(({ p }) => p)
 
 export const PLACE_BY_ID = new Map(PLACES.map((p) => [p.id, p]))
+
+// Rough centre of each area, used to place a vendor in an area from its map pin.
+export const AREA_CENTERS = Object.fromEntries(
+  AREAS.map((id) => {
+    const pts = PLACES.filter((p) => p.area === id)
+    return [id, [pts.reduce((s, p) => s + p.lat, 0) / pts.length, pts.reduce((s, p) => s + p.lng, 0) / pts.length]]
+  }),
+) as Record<AreaId, [number, number]>
