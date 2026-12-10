@@ -1,13 +1,16 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Landscape, Stamp } from '../components/Art'
 import Icon, { type IconName } from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
-import { AREAS, type AreaId } from '../data/places'
+import { AREAS } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
 import { useCheckins } from '../hooks/useCheckins'
+import { REWARD_COST, useRedemptions, type RewardKey } from '../hooks/useRedemptions'
+import RewardTicket from '../components/RewardTicket'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
+import { stampAreas } from '../lib/passport'
 import { pointsFor, POINTS_FIRST_VISIT, POINTS_RETURN_VISIT } from '../lib/checkin'
 import '../styles/passport.css'
 
@@ -16,10 +19,10 @@ const LEVELS = [
   { key: 'explorer', from: 100 },
   { key: 'ambassador', from: 300 },
 ] as const
-const REWARDS: { key: 'coffee' | 'craft' | 'stay'; icon: IconName; cost: number }[] = [
-  { key: 'coffee', icon: 'coffee', cost: 100 },
-  { key: 'craft', icon: 'crafts', cost: 200 },
-  { key: 'stay', icon: 'tent', cost: 500 },
+const REWARDS: { key: RewardKey; icon: IconName; cost: number }[] = [
+  { key: 'coffee', icon: 'coffee', cost: REWARD_COST.coffee },
+  { key: 'craft', icon: 'crafts', cost: REWARD_COST.craft },
+  { key: 'stay', icon: 'tent', cost: REWARD_COST.stay },
 ]
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
@@ -39,8 +42,9 @@ export default function Passport() {
   const { user, profile, loading } = useAuth()
   const { items, loading: checkinsLoading } = useCheckins(user?.uid)
   const { places } = useVendorPlaces()
+  const { items: used, loading: usedLoading } = useRedemptions(user?.uid)
+  const [showing, setShowing] = useState<(typeof REWARDS)[number] | null>(null)
 
-  const areaOf = useMemo(() => new Map(places.map((p) => [p.id, p.area])), [places])
   const visited = useMemo(() => {
     const byVendor = new Map<string, { name: string; count: number; last: number }>()
     for (const c of items) {
@@ -50,17 +54,17 @@ export default function Passport() {
     }
     return [...byVendor.entries()].map(([id, v]) => ({ id, ...v }))
   }, [items])
-  const areas = useMemo(
-    () => new Set(visited.map((v) => areaOf.get(`v-${v.id}`)).filter((a): a is AreaId => !!a)),
-    [visited, areaOf],
-  )
+  const areas = useMemo(() => stampAreas(items, places), [items, places])
 
-  if (loading || (user && (!profile || checkinsLoading))) return <PageSkeleton />
+  if (loading || (user && (!profile || checkinsLoading || usedLoading))) return <PageSkeleton />
   if (!user) return <Gate text={t('passport.signInText')} to="/login?next=%2Fpassport" cta={t('auth.signIn')} />
   if (profile?.role === 'vendor') return <Gate text={t('passport.notForVendors')} to="/vendor" cta={t('home.openDashboard')} />
   if (profile?.role === 'admin') return <Gate text={t('passport.notForAdmins')} to="/admin" cta={t('home.reviewRequests')} />
 
+  // Levels follow every point ever earned; rewards spend from what is left.
   const points = pointsFor(items)
+  const spent = used.reduce((sum, r) => sum + r.cost, 0)
+  const balance = Math.max(0, points - spent)
   const levelIdx = LEVELS.reduce((acc, l, i) => (points >= l.from ? i : acc), 0)
   const level = LEVELS[levelIdx]
   const next = LEVELS[levelIdx + 1]
@@ -140,27 +144,46 @@ export default function Passport() {
       </section>
 
       <section>
-        <div className="sec-head"><h2>{t('passport.rewardsTitle')}</h2></div>
+        <div className="sec-head">
+          <h2>{t('passport.rewardsTitle')}</h2>
+          <span className="muted">{t('passport.redeem.balance', { n: balance })}</span>
+        </div>
+        <p className="note"><Icon name="sparkles" size={16} /> <span>{t('passport.redeem.how')}</span></p>
         <ul className="rewards">
           {REWARDS.map((r, i) => {
-            const ready = points >= r.cost
+            const ready = balance >= r.cost
             return (
               <li key={r.key} className={`reward reveal${ready ? ' ready' : ''}`} style={stagger(i)}>
                 <span className="reward-ico"><Icon name={r.icon} size={24} /></span>
                 <div className="grow">
                   <strong>{t(`passport.rewards.${r.key}.title`)}</strong>
                   <small className="block-text muted">{t(`passport.rewards.${r.key}.text`)}</small>
-                  <div className="meter slim" aria-hidden="true"><span style={{ width: `${Math.min(100, (points / r.cost) * 100)}%` }} /></div>
+                  <div className="meter slim" aria-hidden="true"><span style={{ width: `${Math.min(100, (balance / r.cost) * 100)}%` }} /></div>
                 </div>
-                <span className={`badge ${ready ? 'verified' : ''}`}>
-                  <Icon name={ready ? 'check' : 'lock'} size={13} />
-                  {ready ? t('passport.ready') : t('passport.pts', { n: r.cost })}
-                </span>
+                {ready ? (
+                  <button type="button" className="btn sm" onClick={() => setShowing(r)}>
+                    <Icon name="gift" size={15} /> {t('passport.redeem.use')}
+                  </button>
+                ) : (
+                  <span className="badge">
+                    <Icon name="lock" size={13} /> {t('passport.pts', { n: r.cost })}
+                  </span>
+                )}
               </li>
             )
           })}
         </ul>
       </section>
+
+      {showing && user && (
+        <RewardTicket
+          uid={user.uid}
+          name={profile?.display_name || user.email || ''}
+          reward={showing.key}
+          icon={showing.icon}
+          onClose={() => setShowing(null)}
+        />
+      )}
     </div>
   )
 }

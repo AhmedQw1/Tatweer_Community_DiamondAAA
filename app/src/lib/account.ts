@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next'
 import { auth } from './firebase'
 import { db } from './db'
 
-const SIGN_UP_ROLES = ['visitor', 'vendor', 'host'] as const
+const SIGN_UP_ROLES = ['visitor', 'vendor'] as const
 type SignUpRole = (typeof SIGN_UP_ROLES)[number]
 type NewAccount = { email: string; password: string; name: string; role: SignUpRole; lang: string }
 

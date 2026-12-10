@@ -9,14 +9,35 @@ import { useTheme } from '../hooks/useTheme'
 import Field from '../components/Field'
 import Icon, { type IconName } from '../components/Icon'
 import Logo from '../components/Logo'
+import RoleSwitch from '../components/RoleSwitch'
+import { useVendor } from '../hooks/useVendor'
 
 type Mode = 'in' | 'up' | 'forgot'
-type SignUpRole = 'visitor' | 'vendor' | 'host'
+type SignUpRole = 'visitor' | 'vendor'
 const ROLES: { key: SignUpRole; icon: IconName }[] = [
   { key: 'visitor', icon: 'pin' },
   { key: 'vendor', icon: 'store' },
-  { key: 'host', icon: 'users' },
 ]
+
+/** Account type, with a way to fix a wrong choice made at sign-up. */
+function AccountType({ uid, role }: { uid: string; role: string }) {
+  const { t } = useTranslation()
+  const { vendor, loading } = useVendor(role === 'vendor' ? uid : undefined)
+  if (role === 'admin' || loading) return null
+  return (
+    <section className="card role-switch">
+      <h2 className="section-title">{t('account.typeTitle')}</h2>
+      {role === 'vendor' && vendor ? (
+        <p className="muted">{t('account.switchHasShop')}</p>
+      ) : (
+        <>
+          <p className="muted">{t('account.typeText')}</p>
+          <RoleSwitch uid={uid} to={role === 'vendor' ? 'visitor' : 'vendor'} />
+        </>
+      )}
+    </section>
+  )
+}
 
 function AccountView() {
   const { t, i18n } = useTranslation()
@@ -49,6 +70,8 @@ function AccountView() {
           <Icon name="chevron" className="flip" />
         </Link>
       )}
+
+      {user && profile && <AccountType uid={user.uid} role={profile.role} />}
 
       <section className="card list">
         <button className="row-link" onClick={() => i18n.changeLanguage(isAr ? 'en' : 'ar')}>

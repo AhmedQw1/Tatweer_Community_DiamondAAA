@@ -6,6 +6,7 @@ rules_version = '2';
 //
 // The big ideas:
 //  - Nobody can make themselves an admin. Admins are set by hand in the console.
+//    People can switch themselves between visitor and vendor, until they have a shop listing.
 //  - Vendors can't verify themselves. Only an admin can change verification_tier.
 //  - Anyone, even signed out, can read vendors that an admin has verified.
 //  - Visitors can't fake stamps or points: a check-in needs the shop's secret QR code,
@@ -41,13 +42,21 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin();
 
-      // Sign-up: you can only create your own profile, and only with a public role.
+      // Sign-up: you can only create your own profile, and only as a visitor or a vendor.
       allow create: if isSelf(uid)
         && request.resource.data.keys().hasOnly(['role', 'display_name', 'lang', 'createdAt'])
-        && request.resource.data.role in ['visitor', 'vendor', 'host'];
+        && request.resource.data.role in ['visitor', 'vendor'];
 
-      // You can change your name or language, never your role.
+      // You can change your name or language.
+      // You can also fix a wrong sign-up choice by switching between visitor and vendor, but never to admin,
+      // never away from admin, and never once you have a shop listing (so a live shop can't lose its owner).
+      // 'host' is an old sign-up option that now works exactly like visitor.
       allow update: if (isSelf(uid) && onlyChanges(['display_name', 'lang']))
+        || (isSelf(uid)
+          && onlyChanges(['role'])
+          && resource.data.role in ['visitor', 'vendor', 'host']
+          && request.resource.data.role in ['visitor', 'vendor']
+          && !exists(/databases/$(database)/documents/vendors/$(uid)))
         || isAdmin();
 
       allow delete: if isAdmin();
@@ -59,6 +68,21 @@ service cloud.firestore {
         allow read: if isSelf(uid) || isAdmin();
         allow create: if isSelf(uid) && validCheckin(uid, checkinId, request.resource.data);
         // Check-ins can't be edited or deleted, even by their owner.
+        allow update, delete: if false;
+      }
+
+      // ---- Used rewards ------------------------------------------------
+      // Written when the vendor confirms a reward on the visitor's phone. Each one spends its cost from
+      // the visitor's points. Only the real cost of each reward is accepted, and they can't be undone.
+      match /redemptions/{redemptionId} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow create: if isSelf(uid) && isVisitor()
+          && request.resource.data.keys().hasOnly(['reward', 'cost', 'createdAt'])
+          && request.resource.data.keys().hasAll(['reward', 'cost', 'createdAt'])
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.reward == 'coffee' && request.resource.data.cost == 100)
+            || (request.resource.data.reward == 'craft' && request.resource.data.cost == 200)
+            || (request.resource.data.reward == 'stay' && request.resource.data.cost == 500));
         allow update, delete: if false;
       }
     }

@@ -1,14 +1,18 @@
-import { useMemo, type CSSProperties } from 'react'
+import { lazy, Suspense, useMemo, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Landscape, PlaceArt, Stamp } from '../components/Art'
+import { Landscape, PlaceArt } from '../components/Art'
 import Icon, { type IconName } from '../components/Icon'
 import InstallPrompt from '../components/InstallPrompt'
+import StampRow from '../components/StampRow'
 import { AREAS, CATEGORIES, PLACES, type Place } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import { fmtDay, fmtMonth } from '../lib/format'
 import '../styles/home.css'
+
+const HomeStamps = lazy(() => import('../components/HomeStamps'))
+const NO_STAMPS: ReadonlySet<string> = new Set()
 
 const STEPS: { key: string; icon: IconName }[] = [
   { key: 'discover', icon: 'pin' },
@@ -123,11 +127,13 @@ export default function Home() {
               <p>{t('home.passportText')}</p>
               <Link to="/passport" className="btn light">{t('home.openPassport')} <Icon name="arrow" size={18} className="flip" /></Link>
             </div>
-            <ul className="pass-stamps" aria-label={t('home.stampsCount', { n: 0 })}>
-              {AREAS.map((a, i) => (
-                <li key={a}><Stamp n={i + 1} earned={false} /></li>
-              ))}
-            </ul>
+            {user ? (
+              <Suspense fallback={<StampRow earned={NO_STAMPS} label={t('home.stampsCount', { n: 0 })} />}>
+                <HomeStamps uid={user.uid} places={places} />
+              </Suspense>
+            ) : (
+              <StampRow earned={NO_STAMPS} label={t('home.stampsCount', { n: 0 })} />
+            )}
           </div>
         </div>
       </section>}
