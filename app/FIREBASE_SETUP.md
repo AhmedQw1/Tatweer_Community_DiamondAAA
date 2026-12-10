@@ -89,3 +89,5 @@ The workflow in `.github/workflows/deploy.yml` does steps 5 to 7 for you. Set it
 4. **Run it once now.** Open the **Actions** tab, choose **Deploy to Firebase Hosting**, and click **Run workflow**. After that it runs on every push to `main`.
 
 The automatic deploy only updates the site. When `firestore.rules` changes, publish the rules by hand (step 7 above, or paste them in the console).
+
+If the deploy step fails with a permission error: open [Google Cloud IAM](https://console.cloud.google.com/iam-admin/iam), pick your project, click the pencil next to the `firebase-adminsdk-...` account, and add the roles **Firebase Hosting Admin** and **API Keys Viewer**. Then run the workflow again.
