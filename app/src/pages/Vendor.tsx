@@ -5,12 +5,14 @@ import { db } from '../lib/db'
 import { createAccount, friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
 import { useVendor, type Tier, type Vendor } from '../hooks/useVendor'
-import { useMyRequests, type RequestStatus } from '../hooks/useRequests'
+import { useMyRequests, type RequestStatus, type VerificationRequest } from '../hooks/useRequests'
 import Field from '../components/Field'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import ShopQr from '../components/ShopQr'
 import Stepper from '../components/Stepper'
+import LocationPicker from '../components/LocationPicker'
+import RoleSwitch from '../components/RoleSwitch'
 import { useShopVisits } from '../hooks/useShopQr'
 
 const CATEGORIES = ['dates', 'camel_dairy', 'honey', 'sadu', 'food', 'experience', 'other']
@@ -68,38 +70,31 @@ function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; 
   const [f, setF] = useState(() =>
     initial
       ? {
-          name: initial.name, category: initial.category, village: initial.village, lat: String(initial.lat ?? ''),
-          lng: String(initial.lng ?? ''), story: initial.story ?? '', whatsapp: initial.whatsapp ?? '',
+          name: initial.name, category: initial.category, village: initial.village,
+          story: initial.story ?? '', whatsapp: initial.whatsapp ?? '',
         }
-      : { name: '', category: 'dates', village: '', lat: '', lng: '', story: '', whatsapp: '' },
+      : { name: '', category: 'dates', village: '', story: '', whatsapp: '' },
+  )
+  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(() =>
+    initial && Number.isFinite(Number(initial.lat)) && Number.isFinite(Number(initial.lng)) && (initial.lat || initial.lng)
+      ? { lat: Number(initial.lat), lng: Number(initial.lng) }
+      : null,
   )
   const [busy, setBusy] = useState(false)
-  const [locating, setLocating] = useState(false)
   const [error, setError] = useState('')
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
-
-  function locate() {
-    setError('')
-    setLocating(true)
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setF((s) => ({ ...s, lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) }))
-        setLocating(false)
-      },
-      () => {
-        setError(t('vendor.locationDenied'))
-        setLocating(false)
-      },
-    )
-  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError('')
+    if (!pos) {
+      setError(t('vendor.pinMissing'))
+      return
+    }
     setBusy(true)
     const details = {
       name: f.name.trim(), category: f.category, village: f.village.trim(),
-      lat: Number(f.lat), lng: Number(f.lng), story: f.story.trim(), whatsapp: f.whatsapp.trim(),
+      lat: pos.lat, lng: pos.lng, story: f.story.trim(), whatsapp: f.whatsapp.trim(),
     }
     try {
       if (initial) {
@@ -133,17 +128,7 @@ function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; 
         <Field label={t('vendor.village')} id="p-village">
           <input id="p-village" required value={f.village} onChange={set('village')} />
         </Field>
-        <div className="two">
-          <Field label={t('vendor.lat')} id="p-lat">
-            <input id="p-lat" required type="number" step="any" inputMode="decimal" value={f.lat} onChange={set('lat')} />
-          </Field>
-          <Field label={t('vendor.lng')} id="p-lng">
-            <input id="p-lng" required type="number" step="any" inputMode="decimal" value={f.lng} onChange={set('lng')} />
-          </Field>
-        </div>
-        <button type="button" className="btn secondary" onClick={locate} disabled={locating}>
-          <Busy on={locating} /> <Icon name="pin" size={18} /> {locating ? t('vendor.locating') : t('vendor.useLocation')}
-        </button>
+        <LocationPicker value={pos} onChange={setPos} />
         <Field label={t('vendor.story')} id="p-story">
           <textarea id="p-story" rows={4} value={f.story} onChange={set('story')} />
         </Field>
@@ -191,7 +176,7 @@ function VerifyStep({ uid, vendorName }: { uid: string; vendorName: string }) {
 
   return (
     <form onSubmit={submit} className="card form">
-      <h2 className="section-title">{t('vendor.verifyTitle')} <span className="muted">{t('vendor.optional')}</span></h2>
+      <h2 className="section-title">{t('vendor.verifyTitle')} <span className="muted">{t('vendor.required')}</span></h2>
       <p className="muted">{t('vendor.verifyText')}</p>
       <Field label={t('vendor.route')} id="r-route">
         <select id="r-route" value={route} onChange={(e) => setRoute(e.target.value)}>
@@ -207,6 +192,27 @@ function VerifyStep({ uid, vendorName }: { uid: string; vendorName: string }) {
   )
 }
 
+/** Tells an unverified vendor plainly that they are not live yet, and what happens next. */
+function GoLive({ pending, latest }: { pending: boolean; latest?: VerificationRequest }) {
+  const { t } = useTranslation()
+  const sentBack = !pending && latest && (latest.status === 'needs_info' || latest.status === 'rejected')
+  const step = pending ? 2 : 1
+  return (
+    <section className={`card go-live${pending ? ' waiting' : ''}`} role="status">
+      <h2 className="section-title">
+        <Icon name={pending ? 'clock' : 'alert'} size={20} /> {pending ? t('vendor.goLive.waitingTitle') : t('vendor.goLive.notLiveTitle')}
+      </h2>
+      <p>{pending ? t('vendor.goLive.waitingText') : sentBack ? t('vendor.goLive.sentBackText') : t('vendor.goLive.notLiveText')}</p>
+      {sentBack && latest?.reason && <p className="muted">{t('vendor.reasonLabel')}: {latest.reason}</p>}
+      <ol>
+        {(['send', 'review', 'live'] as const).map((k, i) => (
+          <li key={k} className={i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''}>{t(`vendor.goLive.steps.${k}`)}</li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 const STATUS_ICON: Record<RequestStatus, 'clock' | 'check' | 'alert'> = {
   pending: 'clock', verified: 'check', needs_info: 'alert', rejected: 'alert',
 }
@@ -216,7 +222,9 @@ function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
   const { items } = useMyRequests(uid)
   const tier = vendor.verification_tier
   const tierIndex = TIERS.indexOf(tier)
-  const pending = items.some((r) => r.status === 'pending')
+  // Once verified, a leftover open request no longer matters to the vendor.
+  const pending = tier === 'registered' && items.some((r) => r.status === 'pending')
+  const latest = items[0]
   const canRequest = tier === 'registered' && !pending
   const visits = useShopVisits(uid)
   const [editing, setEditing] = useState(false)
@@ -236,6 +244,8 @@ function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
       </section>
 
       {editing && <ProfileForm uid={uid} initial={vendor} onDone={() => setEditing(false)} />}
+
+      {!verified && <GoLive pending={pending} latest={latest} />}
 
       {verified && (
         <section className="card">
@@ -266,9 +276,6 @@ function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
         </p>
       </section>
 
-      {pending && (
-        <div className="alert info" role="status"><Icon name="clock" size={18} /> {t('vendor.underReview')}</div>
-      )}
       {canRequest && <VerifyStep uid={uid} vendorName={vendor.name} />}
 
       {items.length > 0 && <h2 className="section-title">{t('vendor.requests')}</h2>}
@@ -293,7 +300,16 @@ export default function Vendor() {
   if (loading || vendorLoading) return <PageSkeleton />
   if (!user) return <AccountStep />
   if (!profile) return <PageSkeleton />
-  if (profile.role !== 'vendor') return <div className="empty"><Icon name="store" size={28} /><p>{t('vendor.notVendor')}</p></div>
+  if (profile.role === 'admin') return <div className="empty"><Icon name="store" size={28} /><p>{t('vendor.notVendorAdmin')}</p></div>
+  if (profile.role !== 'vendor') {
+    return (
+      <div className="empty">
+        <Icon name="store" size={28} />
+        <p>{t('vendor.notVendor')}</p>
+        <RoleSwitch to="vendor" uid={user.uid} />
+      </div>
+    )
+  }
   if (!vendor) return <ProfileForm uid={user.uid} />
   return <Dashboard uid={user.uid} vendor={vendor} />
 }

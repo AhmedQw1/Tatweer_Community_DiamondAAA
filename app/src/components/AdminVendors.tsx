@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { collection, doc, onSnapshot, updateDoc } from 'firebase/firestore'
+import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/db'
 import { friendlyError } from '../lib/account'
 import type { Tier, Vendor } from '../hooks/useVendor'
@@ -9,7 +9,7 @@ import Icon from './Icon'
 type Row = Vendor & { id: string }
 
 /** Every vendor listing, so an admin can take down a verified shop that breaks the rules, or restore it. */
-export default function AdminVendors() {
+export default function AdminVendors({ adminId }: { adminId: string }) {
   const { t } = useTranslation()
   const [rows, setRows] = useState<Row[] | null>(null)
   const [busy, setBusy] = useState('')
@@ -29,7 +29,14 @@ export default function AdminVendors() {
     setBusy(id)
     setError('')
     try {
-      await updateDoc(doc(db, 'vendors', id), { verification_tier: tier })
+      const batch = writeBatch(db)
+      batch.update(doc(db, 'vendors', id), { verification_tier: tier })
+      // Approving here also closes the vendor's open requests, so their dashboard stops saying "under review".
+      if (tier !== 'registered') {
+        const open = await getDocs(query(collection(db, 'verification_requests'), where('vendorId', '==', id), where('status', '==', 'pending')))
+        open.forEach((r) => batch.update(r.ref, { status: 'verified', reason: '', reviewerId: adminId, decidedAt: serverTimestamp() }))
+      }
+      await batch.commit()
     } catch (err) {
       setError(friendlyError(err, t))
     } finally {

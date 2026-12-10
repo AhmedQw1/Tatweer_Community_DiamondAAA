@@ -2,23 +2,41 @@
   "appName": "Al Dhafra",
   "tagline": "From visitors to opportunity",
   "common": {
-    "skip": "Skip to content", "menu": "Main menu", "theme": "Toggle dark mode", "switchLang": "Switch language",
-    "offline": "You're offline. Saved content is still available.", "soon": "Soon"
+    "skip": "Skip to content",
+    "menu": "Main menu",
+    "theme": "Toggle dark mode",
+    "switchLang": "Switch language",
+    "offline": "You're offline. Saved content is still available.",
+    "soon": "Soon"
   },
-  "nav": { "home": "Home", "explore": "Explore", "passport": "Passport", "vendor": "Vendor", "admin": "Admin", "account": "Account", "community": "Board", "myShop": "My shop" },
+  "nav": {
+    "home": "Home",
+    "explore": "Explore",
+    "passport": "Passport",
+    "vendor": "Vendor",
+    "admin": "Admin",
+    "account": "Account",
+    "community": "Board",
+    "myShop": "My shop"
+  },
   "home": {
     "eyebrow": "Liwa · Al Dhafra",
     "welcomeBack": "Welcome back, {{name}}",
     "heroTitle": "Discover Al Dhafra the local way",
     "heroText": "Meet verified local vendors, check in at the places you visit, and earn rewards that keep you connected long after the season.",
-    "join": "Join now", "browse": "Explore places",
-    "openDashboard": "Open dashboard", "reviewRequests": "Review requests", "myAccount": "My account",
+    "join": "Join now",
+    "browse": "Explore places",
+    "openDashboard": "Open dashboard",
+    "reviewRequests": "Review requests",
+    "myAccount": "My account",
     "searchHint": "Search places, vendors, events",
     "categoriesTitle": "Browse by interest",
-    "featuredTitle": "Local favourites", "viewAll": "See all",
+    "featuredTitle": "Local favourites",
+    "viewAll": "See all",
     "passportTitle": "Your Al Dhafra passport",
     "passportText": "Collect a stamp in each of the 8 regions as you check in. Every stamp earns points toward local rewards.",
-    "stampsCount": "{{n}} of 8 stamps", "openPassport": "Open passport",
+    "stampsCount": "{{n}} of 8 stamps",
+    "openPassport": "Open passport",
     "eventsTitle": "Happening soon",
     "regionsTitle": "Explore by region",
     "vendorTitle": "Run a business in Al Dhafra?",
@@ -27,76 +45,202 @@
     "footer": "Built for the Tatweer Hackathon, Community track.",
     "howTitle": "How it works",
     "steps": {
-      "discover": { "title": "Discover", "text": "Browse verified places and vendors on the map." },
-      "checkin": { "title": "Check in", "text": "Scan the vendor's QR code when you visit." },
-      "reward": { "title": "Earn rewards", "text": "Collect points, level up your badge and redeem local perks." }
+      "discover": {
+        "title": "Discover",
+        "text": "Browse verified places and vendors on the map."
+      },
+      "checkin": {
+        "title": "Check in",
+        "text": "Scan the vendor's QR code when you visit."
+      },
+      "reward": {
+        "title": "Earn rewards",
+        "text": "Collect points, level up your badge and redeem local perks."
+      }
     },
     "trustTitle": "Trust you can see",
     "trustText": "Every vendor carries a badge, so you always know who you are supporting.",
     "tiers": {
-      "registered": { "name": "Registered", "text": "A local business that has signed up." },
-      "verified": { "name": "Verified", "text": "Documents checked by our review team." },
-      "producer": { "name": "Al Dhafra Producer", "text": "Verified and made in the region." }
+      "registered": {
+        "name": "Registered",
+        "text": "A local business that has signed up."
+      },
+      "verified": {
+        "name": "Verified",
+        "text": "Documents checked by our review team."
+      },
+      "producer": {
+        "name": "Al Dhafra Producer",
+        "text": "Verified and made in the region."
+      }
     }
   },
   "passport": {
-    "signInText": "Sign in to collect stamps and points when you visit local places.", "notForVendors": "The passport is for visitors. Your shop's QR code and check-ins are on your dashboard.", "notForAdmins": "The passport is for visitors. As an admin, you review vendors and keep the app safe.", "placesCount_one": "{{count}} place", "placesCount_other": "{{count}} places", "visitedTitle": "Places you've visited", "noVisits": "No check-ins yet. Scan a vendor's QR code when you visit to get your first stamp.", "visits_one": "{{count}} visit", "visits_other": "{{count}} visits",
+    "signInText": "Sign in to collect stamps and points when you visit local places.",
+    "notForVendors": "The passport is for visitors. Your shop's QR code and check-ins are on your dashboard.",
+    "notForAdmins": "The passport is for visitors. As an admin, you review vendors and keep the app safe.",
+    "placesCount_one": "{{count}} place",
+    "placesCount_other": "{{count}} places",
+    "visitedTitle": "Places you've visited",
+    "noVisits": "No check-ins yet. Scan a vendor's QR code when you visit to get your first stamp.",
+    "visits_one": "{{count}} visit",
+    "visits_other": "{{count}} visits",
     "title": "Passport",
     "subtitle": "Collect stamps from every region and turn visits into rewards.",
     "preview": "Preview",
     "previewNote": "Check-in and rewards connect when the backend launches. Tap below to see how a passport with progress will look.",
-    "demoOn": "Show sample progress", "demoOff": "Hide sample progress",
-    "level": "Level", "points": "points",
-    "levels": { "wanderer": "Wanderer", "explorer": "Explorer", "ambassador": "Ambassador" },
-    "toNext": "{{n}} points to {{level}}", "maxLevel": "Top level reached",
-    "stampsTitle": "Region stamps", "stampsHint": "{{n}} of 8 collected",
-    "locked": "Not collected", "collected": "Collected",
-    "rewardsTitle": "Rewards", "ready": "Ready", "pts": "{{n}} pts",
+    "demoOn": "Show sample progress",
+    "demoOff": "Hide sample progress",
+    "level": "Level",
+    "points": "points",
+    "levels": {
+      "wanderer": "Wanderer",
+      "explorer": "Explorer",
+      "ambassador": "Ambassador"
+    },
+    "toNext": "{{n}} points to {{level}}",
+    "maxLevel": "Top level reached",
+    "stampsTitle": "Region stamps",
+    "stampsHint": "{{n}} of 8 collected",
+    "locked": "Not collected",
+    "collected": "Collected",
+    "rewardsTitle": "Rewards",
+    "ready": "Ready",
+    "pts": "{{n}} pts",
     "rewards": {
-      "coffee": { "title": "Arabic coffee on the house", "text": "At a participating verified café" },
-      "craft": { "title": "10% off local crafts", "text": "At a participating verified workshop" },
-      "stay": { "title": "Desert camp night discount", "text": "At a participating verified camp" }
+      "coffee": {
+        "title": "Arabic coffee on the house",
+        "text": "At a participating verified café"
+      },
+      "craft": {
+        "title": "10% off local crafts",
+        "text": "At a participating verified workshop"
+      },
+      "stay": {
+        "title": "Desert camp night discount",
+        "text": "At a participating verified camp"
+      }
+    },
+    "redeem": {
+      "use": "Use reward",
+      "balance": "{{n}} points to spend",
+      "how": "Rewards are given by participating verified vendors. When you're at the shop, tap Use reward and show your screen to the vendor.",
+      "live": "Live reward pass",
+      "forVendor": "Vendor: check the clock is moving, give the reward, then tap the button below.",
+      "given": "Vendor: reward given",
+      "notNow": "Not now",
+      "doneTitle": "Enjoy!",
+      "doneText": "The points for this reward have been used. Keep visiting places to earn more."
     }
   },
   "explore": {
     "title": "Explore Al Dhafra",
     "subtitle": "Local vendors, heritage, nature and events.",
     "search": "Search places, vendors, events",
-    "filters": "Filter by category", "view": "Switch view",
-    "all": "All", "list": "List", "map": "Map",
-    "verifiedOnly": "Verified only", "nearMe": "Near me", "locating": "Locating…",
+    "filters": "Filter by category",
+    "view": "Switch view",
+    "all": "All",
+    "list": "List",
+    "map": "Map",
+    "verifiedOnly": "Verified only",
+    "nearMe": "Near me",
+    "locating": "Locating…",
     "locationDenied": "We couldn't get your location. Check your browser's location permission and try again.",
-    "results_one": "{{count}} place", "results_other": "{{count}} places",
+    "results_one": "{{count}} place",
+    "results_other": "{{count}} places",
     "km": "{{n}} km",
-    "noResults": "No places match your filters.", "reset": "Clear filters",
+    "noResults": "No places match your filters.",
+    "reset": "Clear filters",
     "sample": "Sample listings for the demo. Real vendors will appear here once they are verified.",
     "mapLabel": "Map of places in Al Dhafra",
-    "whatsapp": "Message on WhatsApp", "directions": "Directions", "share": "Share", "copied": "Link copied", "close": "Close", "checkIn": "Check in here",
-    "saved": "Saved", "save": "Save place", "unsave": "Remove from saved",
-    "areaFilter": "Region: {{name}}", "clearArea": "Clear region filter",
-    "categories": { "food": "Food", "crafts": "Crafts", "heritage": "Heritage", "nature": "Nature", "stay": "Stay", "events": "Events" },
+    "whatsapp": "Message on WhatsApp",
+    "directions": "Directions",
+    "share": "Share",
+    "copied": "Link copied",
+    "close": "Close",
+    "checkIn": "Check in here",
+    "saved": "Saved",
+    "save": "Save place",
+    "unsave": "Remove from saved",
+    "areaFilter": "Region: {{name}}",
+    "clearArea": "Clear region filter",
+    "categories": {
+      "food": "Food",
+      "crafts": "Crafts",
+      "heritage": "Heritage",
+      "nature": "Nature",
+      "stay": "Stay",
+      "events": "Events"
+    },
     "areas": {
-      "liwa": "Liwa", "madinat-zayed": "Madinat Zayed", "ghayathi": "Ghayathi", "mirfa": "Mirfa",
-      "ruwais": "Ruwais", "jebel-dhanna": "Jebel Dhanna", "delma": "Delma", "sila": "Sila"
+      "liwa": "Liwa",
+      "madinat-zayed": "Madinat Zayed",
+      "ghayathi": "Ghayathi",
+      "mirfa": "Mirfa",
+      "ruwais": "Ruwais",
+      "jebel-dhanna": "Jebel Dhanna",
+      "delma": "Delma",
+      "sila": "Sila"
     }
   },
-  "checkin": {"scanTitle": "Scan to check in", "scanText": "Point your camera at the QR code at the shop.", "scanCta": "Scan a QR to check in", "startingCamera": "Starting camera…", "noCamera": "We couldn't open the camera. Allow camera access in your browser, or scan a photo of the code instead.", "fromPhoto": "Scan from a photo", "noCodeInPhoto": "No QR code found in that photo. Try a clearer one.", "notOurs": "That isn't an Al Dhafra check-in code.", "howPoints": "A first visit to a place earns {{first}} points. Coming back on another day earns {{again}}. One check-in per place per day.", "collecting": "Collecting your stamp…", "success": "Stamp collected at {{name}}!", "already": "You already checked in at {{name}} today. Come back tomorrow for more points.", "total": "You now have {{n}} points.", "seePlace": "See this place", "scanAgain": "Scan again", "signInFirst": "Sign in or create a visitor account to collect your stamp.", "visitorsOnly": "Check-ins are for visitor accounts.", "errors": {"not-found": "We couldn't find this shop.", "not-verified": "This shop isn't verified yet, so it can't give stamps.", "own-shop": "You can't check in at your own shop.", "invalid": "This QR code is no longer valid. Ask the shop for their current code.", "generic": "Something went wrong. Check your connection and try again."}},
+  "checkin": {
+    "scanTitle": "Scan to check in",
+    "scanText": "Point your camera at the QR code at the shop.",
+    "scanCta": "Scan a QR to check in",
+    "startingCamera": "Starting camera…",
+    "noCamera": "We couldn't open the camera. Allow camera access in your browser, or scan a photo of the code instead.",
+    "fromPhoto": "Scan from a photo",
+    "noCodeInPhoto": "No QR code found in that photo. Try a clearer one.",
+    "notOurs": "That isn't an Al Dhafra check-in code.",
+    "howPoints": "A first visit to a place earns {{first}} points. Coming back on another day earns {{again}}. One check-in per place per day.",
+    "collecting": "Collecting your stamp…",
+    "success": "Stamp collected at {{name}}!",
+    "already": "You already checked in at {{name}} today. Come back tomorrow for more points.",
+    "total": "You now have {{n}} points.",
+    "seePlace": "See this place",
+    "scanAgain": "Scan again",
+    "signInFirst": "Sign in or create a visitor account to collect your stamp.",
+    "visitorsOnly": "Check-ins are for visitor accounts.",
+    "errors": {
+      "not-found": "We couldn't find this shop.",
+      "not-verified": "This shop isn't verified yet, so it can't give stamps.",
+      "own-shop": "You can't check in at your own shop.",
+      "invalid": "This QR code is no longer valid. Ask the shop for their current code.",
+      "generic": "Something went wrong. Check your connection and try again."
+    }
+  },
   "install": {
     "title": "Install Al Dhafra",
     "text": "Add it to your home screen for faster, full-screen access, even offline.",
-    "button": "Install", "iosText": "Tap Share, then “Add to Home Screen”.", "dismiss": "Not now"
+    "button": "Install",
+    "iosText": "Tap Share, then “Add to Home Screen”.",
+    "dismiss": "Not now"
   },
   "auth": {
-    "signInTitle": "Welcome back", "signInText": "Sign in to continue your Al Dhafra journey.",
-    "signUpTitle": "Join Al Dhafra", "signUpText": "Create an account to start earning rewards.",
-    "forgotTitle": "Reset your password", "forgotText": "Enter your email and we'll send you a reset link.",
-    "signIn": "Sign in", "signUp": "Create account", "email": "Email", "password": "Password",
-    "showPassword": "Show password", "hidePassword": "Hide password",
-    "name": "Display name", "role": "I am a",
-    "roleDesc": { "visitor": "Explore and earn rewards", "vendor": "Sell and get verified", "host": "Welcome guests" },
-    "forgot": "Forgot password?", "backToSignIn": "Back to sign in",
-    "sendReset": "Send reset link", "resetSent": "Check your email for the reset link.",
-    "signOut": "Sign out", "age": "I confirm I am 18 or older"
+    "signInTitle": "Welcome back",
+    "signInText": "Sign in to continue your Al Dhafra journey.",
+    "signUpTitle": "Join Al Dhafra",
+    "signUpText": "Create an account to start earning rewards.",
+    "forgotTitle": "Reset your password",
+    "forgotText": "Enter your email and we'll send you a reset link.",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "name": "Display name",
+    "role": "I am a",
+    "roleDesc": {
+      "visitor": "Explore and earn rewards",
+      "vendor": "Sell and get verified"
+    },
+    "forgot": "Forgot password?",
+    "backToSignIn": "Back to sign in",
+    "sendReset": "Send reset link",
+    "resetSent": "Check your email for the reset link.",
+    "signOut": "Sign out",
+    "age": "I confirm I am 18 or older"
   },
   "errors": {
     "invalidCredential": "Wrong email or password.",
@@ -109,45 +253,152 @@
     "generic": "Something went wrong. Please try again."
   },
   "account": {
-    "title": "Your account", "language": "Language", "theme": "Appearance", "dark": "Dark", "light": "Light",
-    "vendorArea": "Vendor dashboard", "adminArea": "Admin review queue"
+    "title": "Your account",
+    "language": "Language",
+    "theme": "Appearance",
+    "dark": "Dark",
+    "light": "Light",
+    "vendorArea": "Vendor dashboard",
+    "adminArea": "Admin review queue",
+    "typeTitle": "Account type",
+    "typeText": "Picked the wrong type when you signed up? You can switch between visitor and vendor.",
+    "switchHasShop": "Your account has a shop listing, so it stays a vendor account. To change it, contact the Al Dhafra team.",
+    "switchTo": {
+      "visitor": "Switch to a visitor account",
+      "vendor": "Switch to a vendor account"
+    },
+    "switchConfirm": {
+      "visitor": "Your account will become a visitor account, so you can collect passport stamps and rewards.",
+      "vendor": "Your account will become a vendor account. Next you'll add your shop details and ask to be verified. Passport stamps are for visitors only."
+    },
+    "switchYes": "Yes, switch"
   },
-  "roles": { "visitor": "Visitor", "vendor": "Vendor", "host": "Youth Host", "admin": "Admin" },
+  "roles": {
+    "visitor": "Visitor",
+    "vendor": "Vendor",
+    "host": "Visitor",
+    "admin": "Admin"
+  },
   "vendor": {
-    "edit": "Edit details", "cancel": "Cancel", "visitsTitle": "Visitors", "visitsToday": "Today", "visitsTotal": "All check-ins", "visitsPeople": "People", "liveOnMap": "Your shop is live on Explore and the map.", "noLocation": "Add your location so visitors can find you on the map.", "qrTitle": "Your check-in QR code", "qrText": "Show this on your phone or print it at your shop. Visitors scan it to collect a stamp and points.", "qrLocked": "Your QR code unlocks once our team verifies your shop.", "qrAlt": "Check-in QR code for {{name}}", "qrDownload": "Download", "qrPrint": "Print", "qrRenew": "New code", "qrRenewConfirm": "Make a new QR code? Your old printed or shared code will stop working.", "qrPrintHint": "Scan with the Al Dhafra app to collect your stamp.",
-    "step": "Step {{n}} of 3", "optional": "(optional)",
-    "steps": { "account": "Account", "profile": "Profile", "verify": "Verify" },
-    "accountTitle": "Create your vendor account", "profileTitle": "Business profile", "verifyTitle": "Get verified",
-    "verifyText": "Share an official reference and our team will review it for your badge.",
-    "name": "Business name", "category": "Category", "village": "Village or farm",
-    "lat": "Latitude", "lng": "Longitude", "useLocation": "Use my location", "locating": "Locating…",
-    "locationDenied": "Couldn't get your location. Enter the coordinates manually.",
-    "story": "Your story", "whatsapp": "WhatsApp number", "save": "Save profile",
-    "notVendor": "This page is for vendor accounts. Sign out and create a vendor account.",
+    "edit": "Edit details",
+    "cancel": "Cancel",
+    "visitsTitle": "Visitors",
+    "visitsToday": "Today",
+    "visitsTotal": "All check-ins",
+    "visitsPeople": "People",
+    "liveOnMap": "Your shop is live on Explore and the map.",
+    "noLocation": "Add your location so visitors can find you on the map.",
+    "qrTitle": "Your check-in QR code",
+    "qrText": "Show this on your phone or print it at your shop. Visitors scan it to collect a stamp and points.",
+    "qrLocked": "Your QR code unlocks once our team verifies your shop.",
+    "qrAlt": "Check-in QR code for {{name}}",
+    "qrDownload": "Download",
+    "qrPrint": "Print",
+    "qrRenew": "New code",
+    "qrRenewConfirm": "Make a new QR code? Your old printed or shared code will stop working.",
+    "qrPrintHint": "Scan with the Al Dhafra app to collect your stamp.",
+    "step": "Step {{n}} of 3",
+    "steps": {
+      "account": "Account",
+      "profile": "Profile",
+      "verify": "Verify"
+    },
+    "accountTitle": "Create your vendor account",
+    "profileTitle": "Business profile",
+    "verifyTitle": "Get verified",
+    "verifyText": "Your shop appears on the map and gets its check-in QR code only after our team checks one official reference.",
+    "name": "Business name",
+    "category": "Category",
+    "village": "Village or farm",
+    "useLocation": "Use my current location",
+    "locating": "Locating…",
+    "locationDenied": "We couldn't get your location. Check your phone's location permission, or tap your shop on the map instead.",
+    "story": "Your story",
+    "whatsapp": "WhatsApp number",
+    "save": "Save profile",
+    "notVendor": "This page is for vendor accounts. Picked the wrong account type when you signed up? Switch below.",
     "levelLabel": "Verification level",
-    "tiers": { "registered": "Registered", "verified": "Verified", "producer": "Producer" },
-    "notVerified": "Not yet verified", "verified": "Verified", "producer": "Verified Al Dhafra Producer",
+    "tiers": {
+      "registered": "Registered",
+      "verified": "Verified",
+      "producer": "Producer"
+    },
+    "notVerified": "Not yet verified",
+    "verified": "Verified",
+    "producer": "Verified Al Dhafra Producer",
     "producedIn": "Produced in {{village}}",
-    "underReview": "Your request is under review.",
-    "route": "Verification route", "reference": "Licence, permit or reference number", "submitRequest": "Request verification",
-    "requests": "Verification requests", "reasonLabel": "Reason",
-    "status": { "pending": "Pending", "verified": "Verified", "needs_info": "Needs more info", "rejected": "Rejected" },
+    "route": "Verification route",
+    "reference": "Licence, permit or reference number",
+    "submitRequest": "Request verification",
+    "requests": "Verification requests",
+    "reasonLabel": "Reason",
+    "status": {
+      "pending": "Pending",
+      "verified": "Verified",
+      "needs_info": "Needs more info",
+      "rejected": "Rejected"
+    },
     "routes": {
-      "uaepass": "UAE PASS (pending integration)", "licence": "Trade licence", "food_permit": "Food permit",
-      "farm": "Farm registration or festival participation", "programme": "Programme membership (Sougha, Ma'an, ADSS)",
+      "uaepass": "UAE PASS (pending integration)",
+      "licence": "Trade licence",
+      "food_permit": "Food permit",
+      "farm": "Farm registration or festival participation",
+      "programme": "Programme membership (Sougha, Ma'an, ADSS)",
       "endorsement": "Community endorsement"
     },
     "categories": {
-      "dates": "Dates", "camel_dairy": "Camel dairy", "honey": "Honey", "sadu": "Sadu weaving",
-      "food": "Home food", "experience": "Experience", "other": "Other"
+      "dates": "Dates",
+      "camel_dairy": "Camel dairy",
+      "honey": "Honey",
+      "sadu": "Sadu weaving",
+      "food": "Home food",
+      "experience": "Experience",
+      "other": "Other"
+    },
+    "required": "(needed to go live)",
+    "location": "Shop location",
+    "locationHelp": "Standing at your shop? Tap the button. Otherwise, tap your farm or shop on the map. You can drag the pin to adjust it.",
+    "mapStyle": "Map style",
+    "satellite": "Satellite",
+    "street": "Map",
+    "pinSet": "Location set. Drag the pin if it needs adjusting.",
+    "pinMissing": "Tap the map to place your shop.",
+    "notVendorAdmin": "This page is for vendor accounts. Admins review vendors in the Admin area.",
+    "goLive": {
+      "notLiveTitle": "Your shop is not on the map yet",
+      "notLiveText": "Visitors can't see your shop and you don't have a check-in QR code until our team verifies you. Send a verification request below.",
+      "sentBackText": "Our team looked at your last request and needs something more. Read the reason, then send a new request below.",
+      "waitingTitle": "Waiting for review",
+      "waitingText": "Your request has been sent. Your shop is not on the map yet. This page updates by itself as soon as our team decides.",
+      "steps": {
+        "send": "Send a verification request",
+        "review": "Our team reviews it",
+        "live": "You appear on the map and get your QR code"
+      }
     }
   },
   "admin": {
-    "title": "Admin", "tabRequests": "Requests", "tabModeration": "Reports", "tabVendors": "Vendors", "vendorsTitle": "All vendors", "liveCount": "{{n}} live of {{total}}", "noVendors": "No vendors yet.", "hide": "Remove verification",
-    "queue": "Verification queue", "pending": "Pending", "allClear": "All caught up", "empty": "No pending requests.",
-    "denied": "Admins only.", "goToAccount": "Go to account", "tier": "Verification level",
-    "reason": "Reason (required for Needs info and Rejected)", "reasonRequired": "Please enter a reason.",
-    "approve": "Verify", "needsInfo": "Needs info", "reject": "Reject", "reference": "Reference"
+    "title": "Admin",
+    "tabRequests": "Requests",
+    "tabModeration": "Reports",
+    "tabVendors": "Vendors",
+    "vendorsTitle": "All vendors",
+    "liveCount": "{{n}} live of {{total}}",
+    "noVendors": "No vendors yet.",
+    "hide": "Remove verification",
+    "queue": "Verification queue",
+    "pending": "Pending",
+    "allClear": "All caught up",
+    "empty": "No pending requests.",
+    "denied": "Admins only.",
+    "goToAccount": "Go to account",
+    "tier": "Verification level",
+    "reason": "Reason (required for Needs info and Rejected)",
+    "reasonRequired": "Please enter a reason.",
+    "approve": "Verify",
+    "needsInfo": "Needs info",
+    "reject": "Reject",
+    "reference": "Reference"
   },
   "community": {
     "title": "Community board",

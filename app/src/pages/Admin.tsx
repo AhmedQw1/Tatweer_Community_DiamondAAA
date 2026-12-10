@@ -108,7 +108,7 @@ export default function Admin() {
         <button role="tab" type="button" aria-selected={tab === 'vendors'} onClick={() => setTab('vendors')}>{t('admin.tabVendors')}</button>
         <button role="tab" type="button" aria-selected={tab === 'moderation'} onClick={() => setTab('moderation')}>{t('admin.tabModeration')}</button>
       </div>
-      {tab === 'vendors' && <AdminVendors />}
+      {tab === 'vendors' && <AdminVendors adminId={user.uid} />}
       {tab === 'requests' && items.length === 0 && (
         <div className="empty">
           <Icon name="check" size={28} />

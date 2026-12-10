@@ -1,7 +1,7 @@
 // Security rule tests. Run with: npm run test:rules (needs Java for the Firestore emulator).
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc, getDocs, collection, query, where, writeBatch, serverTimestamp, deleteDoc } from 'firebase/firestore'
+import { doc, getDoc, setDoc, updateDoc, getDocs, collection, query, where, writeBatch, serverTimestamp, deleteDoc, addDoc } from 'firebase/firestore'
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-aldhafra',
@@ -80,6 +80,42 @@ await t('admin revokes', assertSucceeds(updateDoc(doc(boss, 'vendors/vend'), { v
 const after = await getDocs(query(collection(anon, 'vendors'), where('verification_tier', 'in', ['verified', 'producer'])))
 await t('revoked vendor gone from Explore', after.size === 0 ? Promise.resolve() : Promise.reject(new Error(String(after.size))))
 await t('vendor edits own details', assertSucceeds(updateDoc(doc(vend, 'vendors/vend'), { story: 'hi', lat: 23.2 })))
+
+// Account type: fixing a wrong sign-up choice, never self-promotion
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore()
+  await setDoc(doc(db, 'users/newv'), { role: 'vendor', display_name: 'New' })
+  await setDoc(doc(db, 'users/oldhost'), { role: 'host', display_name: 'H' })
+})
+const newv = env.authenticatedContext('newv').firestore()
+const oldhost = env.authenticatedContext('oldhost').firestore()
+const bob = env.authenticatedContext('bob').firestore()
+await t('sign up as visitor', assertSucceeds(setDoc(doc(bob, 'users/bob'), { role: 'visitor', display_name: 'Bob', lang: 'en', createdAt: serverTimestamp() })))
+await t('cannot sign up as admin', assertFails(setDoc(doc(env.authenticatedContext('eve').firestore(), 'users/eve'), { role: 'admin', display_name: 'E' })))
+await t('cannot sign up as youth host any more', assertFails(setDoc(doc(env.authenticatedContext('hal').firestore(), 'users/hal'), { role: 'host', display_name: 'H' })))
+await t('visitor switches to vendor', assertSucceeds(updateDoc(doc(bob, 'users/bob'), { role: 'vendor' })))
+await t('vendor without a shop switches to visitor', assertSucceeds(updateDoc(doc(newv, 'users/newv'), { role: 'visitor' })))
+await t('old youth host switches to vendor', assertSucceeds(updateDoc(doc(oldhost, 'users/oldhost'), { role: 'vendor' })))
+await t('visitor cannot make self admin', assertFails(updateDoc(doc(alice, 'users/alice'), { role: 'admin' })))
+await t('cannot switch role and rename in one go', assertFails(updateDoc(doc(alice, 'users/alice'), { role: 'vendor', display_name: 'x' })))
+await t('vendor with a shop cannot switch to visitor', assertFails(updateDoc(doc(vend, 'users/vend'), { role: 'visitor' })))
+await t('cannot switch another user', assertFails(updateDoc(doc(alice, 'users/bob'), { role: 'visitor' })))
+await t('admin changes a role', assertSucceeds(updateDoc(doc(boss, 'users/newv'), { role: 'vendor' })))
+
+// Rewards
+await t('visitor uses a reward at its real cost', assertSucceeds(addDoc(collection(alice, 'users/alice/redemptions'), { reward: 'coffee', cost: 100, createdAt: serverTimestamp() })))
+await t('reward with a fake cost refused', assertFails(addDoc(collection(alice, 'users/alice/redemptions'), { reward: 'stay', cost: 1, createdAt: serverTimestamp() })))
+await t('unknown reward refused', assertFails(addDoc(collection(alice, 'users/alice/redemptions'), { reward: 'car', cost: 100, createdAt: serverTimestamp() })))
+await t('vendor cannot use rewards', assertFails(addDoc(collection(vend, 'users/vend/redemptions'), { reward: 'coffee', cost: 100, createdAt: serverTimestamp() })))
+await t('cannot use reward for someone else', assertFails(addDoc(collection(vend, 'users/alice/redemptions'), { reward: 'coffee', cost: 100, createdAt: serverTimestamp() })))
+const used = await getDocs(collection(alice, 'users/alice/redemptions'))
+await t('used reward cannot be deleted', assertFails(deleteDoc(used.docs[0].ref)))
+
+// Admin approves from the Vendors tab and closes the open request in the same batch
+await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'verification_requests/r1'), { vendorId: 'vend2', vendorName: 'Unverified', route: 'licence', reference_text: 'x', status: 'pending' }))
+const openReqs = await getDocs(query(collection(boss, 'verification_requests'), where('vendorId', '==', 'vend2'), where('status', '==', 'pending')))
+await t('admin finds the open request', openReqs.size === 1 ? Promise.resolve() : Promise.reject(new Error(String(openReqs.size))))
+await t('admin approves vendor and closes request together', assertSucceeds((() => { const b = writeBatch(boss); b.update(doc(boss, 'vendors/vend2'), { verification_tier: 'verified' }); openReqs.forEach((r) => b.update(r.ref, { status: 'verified', reason: '', reviewerId: 'boss', decidedAt: serverTimestamp() })); return b.commit() })()))
 
 console.log(`\n${pass} passed, ${fail} failed`)
 await env.cleanup()

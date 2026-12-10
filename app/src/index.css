@@ -474,7 +474,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* ============ Larger screens ============ */
 @media (min-width: 480px) {
   .decisions { grid-template-columns: repeat(3, 1fr); }
-  .roles { grid-template-columns: repeat(3, 1fr); }
+  .roles { grid-template-columns: repeat(2, 1fr); }
   .role-card { grid-template-columns: 1fr; justify-items: start; row-gap: 2px; padding: 14px; }
   .role-card svg { grid-row: auto; margin-bottom: 6px; }
 }
@@ -525,3 +525,39 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
     max-height: calc(100dvh - 140px);
   }
 }
+
+/* Vendor location picker: tap the map or use the phone's location. */
+.loc-picker { display: grid; gap: 10px; }
+.loc-picker > p { margin: 0; font-size: 0.88rem; }
+.loc-map { position: relative; height: 300px; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); isolation: isolate; direction: ltr; }
+.loc-map .map { cursor: crosshair; }
+.loc-layers { position: absolute; z-index: 500; inset-block-end: 10px; inset-inline-start: 10px; box-shadow: var(--shadow); }
+.loc-layers button { padding: 6px 12px; font-size: 0.8rem; }
+[data-theme='dark'] .loc-map.satellite .leaflet-tile-pane { filter: none; }
+.loc-status { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.88rem; font-weight: 600; }
+.loc-status.ok { color: var(--ok); }
+
+/* Vendor status: where they are in the path to going live. */
+.go-live { display: grid; gap: 10px; border-inline-start: 5px solid var(--accent); }
+.go-live.waiting { border-inline-start-color: var(--warn, #d49a3a); }
+.go-live.live { border-inline-start-color: var(--ok); }
+.go-live h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.go-live ol { display: grid; gap: 6px; margin: 0; padding-inline-start: 20px; }
+.go-live li.done { color: var(--muted); text-decoration: line-through; }
+.go-live li.now { font-weight: 700; }
+
+/* Switching account type. */
+.role-switch { display: grid; gap: 10px; }
+.role-switch .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Reward ticket shown to the vendor. */
+.ticket-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(8, 16, 12, 0.6); animation: fade 0.2s ease-out; }
+.ticket { position: relative; display: grid; gap: 12px; width: min(420px, 100%); padding: 0 0 20px; border-radius: 28px; overflow: hidden; background: var(--surface); color: var(--text); box-shadow: var(--shadow); text-align: center; }
+.ticket > :not(.sadu-band) { margin-inline: 20px; }
+.ticket .reward-ico { margin: 8px auto 0; width: 72px; height: 72px; background: var(--ok-soft); color: var(--ok); }
+.ticket h2 { margin: 0; font-size: 1.5rem; }
+.ticket-clock { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.ticket-live { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; color: var(--ok); }
+.ticket-live::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); animation: blink 1s infinite alternate; }
+@keyframes blink { to { opacity: 0.2; } }
+.ticket .actions { display: grid; gap: 8px; }
