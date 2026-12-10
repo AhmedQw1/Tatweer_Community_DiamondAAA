@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CATEGORY_ICON, type Place } from '../data/places'
+import { type Place } from '../data/places'
+import { CategoryArt } from './Illustrations'
 import { useSaved } from '../hooks/useSaved'
 import { fmtDate, fmtKm } from '../lib/format'
 import Icon from './Icon'
@@ -82,7 +83,7 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
           onPointerCancel={onDragEnd}
         />
         <div className="sheet-head">
-          <span className={`cat-ico c-${place.category}`}><Icon name={CATEGORY_ICON[place.category]} size={22} /></span>
+          <span className={`cat-ico c-${place.category}`}><CategoryArt id={place.category} /></span>
           <div className="grow">
             <h2 id="place-title">{place.name[lang]}</h2>
             <span className="muted">

@@ -1,10 +1,11 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Landscape, Stamp } from '../components/Art'
-import Icon, { type IconName } from '../components/Icon'
+import { Landscape } from '../components/Art'
+import { CategoryArt, EmptyArt, LevelArt, RegionStamp } from '../components/Illustrations'
+import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
-import { AREAS } from '../data/places'
+import { AREAS, type CategoryId } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
 import { useCheckins } from '../hooks/useCheckins'
 import { REWARD_COST, useRedemptions, type RewardKey } from '../hooks/useRedemptions'
@@ -19,10 +20,10 @@ const LEVELS = [
   { key: 'explorer', from: 100 },
   { key: 'ambassador', from: 300 },
 ] as const
-const REWARDS: { key: RewardKey; icon: IconName; cost: number }[] = [
-  { key: 'coffee', icon: 'coffee', cost: REWARD_COST.coffee },
-  { key: 'craft', icon: 'crafts', cost: REWARD_COST.craft },
-  { key: 'stay', icon: 'tent', cost: REWARD_COST.stay },
+const REWARDS: { key: RewardKey; art: CategoryId; cost: number }[] = [
+  { key: 'coffee', art: 'food', cost: REWARD_COST.coffee },
+  { key: 'craft', art: 'crafts', cost: REWARD_COST.craft },
+  { key: 'stay', art: 'stay', cost: REWARD_COST.stay },
 ]
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
@@ -30,7 +31,7 @@ const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 function Gate({ text, to, cta }: { text: string; to: string; cta: string }) {
   return (
     <div className="empty">
-      <Icon name="passport" size={28} />
+      <EmptyArt kind="darb" className="empty-art" />
       <p>{text}</p>
       <Link to={to} className="btn">{cta}</Link>
     </div>
@@ -84,7 +85,10 @@ export default function Passport() {
             <span className="eyebrow"><Icon name="star" size={14} /> {t('passport.level')}</span>
             <span className="eyebrow">{t('passport.placesCount', { count: visited.length })}</span>
           </div>
-          <h2>{t(`passport.levels.${level.key}`)}</h2>
+          <div className="pp-level">
+            <h2>{t(`passport.levels.${level.key}`)}</h2>
+            <span className="pp-level-art"><LevelArt level={level.key} /></span>
+          </div>
           <div className="pp-points">
             <b>{points}</b> <span>{t('passport.points')}</span>
           </div>
@@ -98,6 +102,16 @@ export default function Passport() {
           </div>
         </div>
       </section>
+
+      <ol className="pp-ladder" aria-label={t('passport.level')}>
+        {LEVELS.map((l, i) => (
+          <li key={l.key} className={i < levelIdx ? 'done' : i === levelIdx ? 'now' : 'later'} aria-current={i === levelIdx ? 'step' : undefined}>
+            <span className="pp-ladder-art"><LevelArt level={l.key} /></span>
+            <strong>{t(`passport.levels.${l.key}`)}</strong>
+            <small className="muted">{t('passport.pts', { n: l.from })}</small>
+          </li>
+        ))}
+      </ol>
 
       <Link to="/checkin" className="btn block pp-scan">
         <Icon name="qr" size={20} /> {t('checkin.scanCta')}
@@ -114,7 +128,7 @@ export default function Passport() {
             const got = areas.has(a)
             return (
               <li key={a} className="stamp-cell reveal" style={stagger(i)}>
-                <Stamp n={i + 1} earned={got} />
+                <RegionStamp area={a} earned={got} />
                 <span>{t(`explore.areas.${a}`)}</span>
                 <small className={got ? 'got' : 'muted'}>{got ? t('passport.collected') : t('passport.locked')}</small>
               </li>
@@ -126,7 +140,7 @@ export default function Passport() {
       <section>
         <div className="sec-head"><h2>{t('passport.visitedTitle')}</h2></div>
         {visited.length === 0 ? (
-          <div className="empty"><Icon name="pin" size={24} /><p>{t('passport.noVisits')}</p></div>
+          <div className="empty"><EmptyArt kind="footprints" className="empty-art" /><p>{t('passport.noVisits')}</p></div>
         ) : (
           <ul className="rewards">
             {visited.map((v) => (
@@ -154,7 +168,7 @@ export default function Passport() {
             const ready = balance >= r.cost
             return (
               <li key={r.key} className={`reward reveal${ready ? ' ready' : ''}`} style={stagger(i)}>
-                <span className="reward-ico"><Icon name={r.icon} size={24} /></span>
+                <span className="reward-ico"><CategoryArt id={r.art} /></span>
                 <div className="grow">
                   <strong>{t(`passport.rewards.${r.key}.title`)}</strong>
                   <small className="block-text muted">{t(`passport.rewards.${r.key}.text`)}</small>
@@ -180,7 +194,7 @@ export default function Passport() {
           uid={user.uid}
           name={profile?.display_name || user.email || ''}
           reward={showing.key}
-          icon={showing.icon}
+          art={showing.art}
           onClose={() => setShowing(null)}
         />
       )}

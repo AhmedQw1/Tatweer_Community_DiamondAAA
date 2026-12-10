@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import Composer from '../components/community/Composer'
@@ -61,7 +62,7 @@ export default function Community() {
         <div className="alert" role="alert"><Icon name="alert" size={18} /> {t('community.loadError')}</div>
       ) : shown.length === 0 ? (
         <div className="empty">
-          <Icon name="chat" size={28} />
+          <EmptyArt kind={posts.length ? 'search' : 'majlis'} className="empty-art" />
           <p>{posts.length ? t('community.noMatch') : t('community.emptyTitle')}</p>
           <span className="muted">{t('community.emptyText')}</span>
         </div>

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Stamp } from '../components/Art'
+import { EmptyArt, RegionStamp } from '../components/Illustrations'
+import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import { useAuth } from '../hooks/useAuth'
@@ -106,6 +108,8 @@ function Collect({ uid, vendorId, code }: { uid: string; vendorId: string; code:
   const { t } = useTranslation()
   const [result, setResult] = useState<Result>({ state: 'working' })
   const { items } = useCheckins(uid)
+  const { places } = useVendorPlaces()
+  const area = places.find((p) => p.id === `v-${vendorId}`)?.area
   const started = useRef(false)
 
   useEffect(() => {
@@ -140,7 +144,7 @@ function Collect({ uid, vendorId, code }: { uid: string; vendorId: string; code:
   return (
     <div className="checkin-done stack">
       <div className="checkin-stamp">
-        <Stamp n={new Set(items.map((c) => c.vendorId)).size || 1} earned />
+        {area ? <RegionStamp area={area} earned /> : <Stamp n={new Set(items.map((c) => c.vendorId)).size || 1} earned />}
       </div>
       <h1 className="page-title">{result.state === 'ok' ? t('checkin.success', { name: result.vendorName }) : t('checkin.already', { name: result.vendorName })}</h1>
       {result.state === 'ok' && <p className="checkin-points">+{earned} {t('passport.points')}</p>}
@@ -163,7 +167,7 @@ export default function Checkin() {
     const next = `/checkin${v && c ? `?v=${encodeURIComponent(v)}&c=${encodeURIComponent(c)}` : ''}`
     return (
       <div className="empty checkin">
-        <Icon name="qr" size={32} />
+        <EmptyArt kind="scan" className="empty-art" />
         <p>{t('checkin.signInFirst')}</p>
         <Link to={`/login?next=${encodeURIComponent(next)}`} className="btn">{t('auth.signIn')}</Link>
       </div>
@@ -173,7 +177,7 @@ export default function Checkin() {
   if (profile.role === 'vendor' || profile.role === 'admin') {
     return (
       <div className="empty checkin">
-        <Icon name="qr" size={32} />
+        <EmptyArt kind="scan" className="empty-art" />
         <p>{t('checkin.visitorsOnly')}</p>
         <Link to="/" className="btn secondary">{t('nav.home')}</Link>
       </div>

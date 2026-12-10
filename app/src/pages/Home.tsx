@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Landscape, PlaceArt } from '../components/Art'
+import { CategoryArt } from '../components/Illustrations'
 import Icon, { type IconName } from '../components/Icon'
 import InstallPrompt from '../components/InstallPrompt'
 import StampRow from '../components/StampRow'
@@ -93,7 +94,7 @@ export default function Home() {
         <div className="cats">
           {CATEGORIES.map((c, i) => (
             <Link key={c.id} to={`/explore?cat=${c.id}`} className="cat reveal" style={stagger(i)}>
-              <span className={`cat-tile c-${c.id}`}><Icon name={c.icon} size={30} /></span>
+              <span className={`cat-tile c-${c.id}`}><CategoryArt id={c.id} /></span>
               <span>{t(`explore.categories.${c.id}`)}</span>
             </Link>
           ))}

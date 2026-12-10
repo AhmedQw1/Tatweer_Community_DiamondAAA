@@ -7,6 +7,7 @@ import { friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
 import { usePendingRequests, type VerificationRequest } from '../hooks/useRequests'
 import AdminVendors from '../components/AdminVendors'
+import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import ModerationQueue from '../components/community/ModerationQueue'
@@ -90,7 +91,7 @@ export default function Admin() {
   if (!user || !isAdmin) {
     return (
       <div className="empty">
-        <Icon name="shield" size={28} />
+        <EmptyArt kind="door" className="empty-art" />
         <p>{t('admin.denied')}</p>
         <Link to="/login" className="btn secondary">{t('admin.goToAccount')}</Link>
       </div>
@@ -111,7 +112,7 @@ export default function Admin() {
       {tab === 'vendors' && <AdminVendors adminId={user.uid} />}
       {tab === 'requests' && items.length === 0 && (
         <div className="empty">
-          <Icon name="check" size={28} />
+          <EmptyArt kind="done" className="empty-art" />
           <p>{t('admin.allClear')}</p>
           <span className="muted">{t('admin.empty')}</span>
         </div>

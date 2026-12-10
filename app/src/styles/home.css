@@ -26,9 +26,8 @@ html[lang='ar'] .hero h1 { line-height: 1.3; }
 .cat { flex: none; scroll-snap-align: start; display: grid; justify-items: center; gap: 8px; width: 82px; color: var(--text); text-decoration: none; font-size: 0.82rem; font-weight: 600; text-align: center; transition: transform 0.2s; }
 .cat:active { transform: scale(0.94); }
 .cat-tile {
-  display: grid; place-items: center; width: 74px; height: 74px; border-radius: 28px; border-end-start-radius: 10px; color: #fff;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c));
-  box-shadow: 0 14px 22px -12px color-mix(in srgb, var(--c) 75%, transparent);
+  display: grid; width: 74px; height: 74px; border-radius: 26px; --ill-r: 26px;
+  box-shadow: 0 14px 22px -12px rgba(20, 60, 40, 0.55);
 }
 
 /* ---- Featured places ---- */
@@ -52,6 +51,7 @@ html[lang='ar'] .hero h1 { line-height: 1.3; }
 .pass-copy p { max-width: 44ch; color: rgba(255, 255, 255, 0.82); }
 .pass-stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .pass-stamps .stamp { color: rgba(255, 255, 255, 0.5); }
+.pass-stamps .ill-stamp:not(.earned) { opacity: 0.5; }
 
 /* ---- Events ---- */
 .events { display: grid; gap: 10px; }
@@ -114,7 +114,8 @@ html[lang='ar'] .hero h1 { line-height: 1.3; }
   .hero p { font-size: 1.1rem; }
   .cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin: 0; padding: 0; overflow: visible; }
   .cat { width: auto; font-size: 0.95rem; }
-  .cat-tile { width: 100%; height: 104px; border-radius: 34px; border-end-start-radius: 12px; }
+  .cat-tile { width: 100%; height: 104px; border-radius: 34px; --ill-r: 34px; }
+  .cat-tile .ill { aspect-ratio: auto; }
   .rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; overflow: visible; }
   .fcard { width: auto; }
   .pass-body { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; padding: 44px 48px; }

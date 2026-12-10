@@ -1,6 +1,6 @@
 import { useId } from 'react'
-import { CATEGORY_ICON, type CategoryId } from '../data/places'
-import Icon from './Icon'
+import type { CategoryId } from '../data/places'
+import { PlaceScene } from './Illustrations'
 
 // A palm crown: six curved leaves drawn from the origin (the top of the trunk).
 const CROWN = [-85, -58, -30, 0, 30, 58, 85]
@@ -61,20 +61,11 @@ const hash = (s: string) => {
   return (h >>> 0) / 4294967295
 }
 
-/** Generated cover for a place: a coloured desert scene with the category glyph. Swap for a real photo later. */
+/** Illustrated cover for a place: its category scene, a little different per place. Swap for a real photo later. */
 export function PlaceArt({ id, category, className = '' }: { id: string; category: CategoryId; className?: string }) {
-  const a = hash(id)
-  const b = hash(`${id}~`)
-  const y1 = 50 + a * 14
-  const y2 = 66 + b * 10
   return (
     <div className={`art c-${category} ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <circle cx={22 + b * 116} cy={22 + a * 12} r={13 + b * 7} className="art-sun" />
-        <path d={`M0 ${y1}C40 ${y1 - 18} 80 ${y1 + 8} 120 ${y1 - 8}S150 ${y1 - 12} 160 ${y1 - 4}V90H0Z`} className="art-r1" />
-        <path d={`M0 ${y2}C30 ${y2 - 10} 70 ${y2 + 6} 110 ${y2 - 4}S145 ${y2 - 6} 160 ${y2}V90H0Z`} className="art-r2" />
-      </svg>
-      <span className="art-glyph"><Icon name={CATEGORY_ICON[category]} size={30} /></span>
+      <PlaceScene id={category} seed={hash(id)} />
     </div>
   )
 }

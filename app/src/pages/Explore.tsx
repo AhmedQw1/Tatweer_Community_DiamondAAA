@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type CSSProp
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PlaceArt } from '../components/Art'
+import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PlaceSheet from '../components/PlaceSheet'
 import { AREAS, CATEGORIES, type AreaId, type CategoryId } from '../data/places'
@@ -204,7 +205,7 @@ export default function Explore() {
             </ul>
           ) : (
             <div className="empty">
-              <Icon name="search" size={28} />
+              <EmptyArt kind="search" className="empty-art" />
               <p>{t('explore.noResults')}</p>
               <button className="btn secondary sm" onClick={reset}>{t('explore.reset')}</button>
             </div>

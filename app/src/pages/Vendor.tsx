@@ -7,6 +7,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useVendor, type Tier, type Vendor } from '../hooks/useVendor'
 import { useMyRequests, type RequestStatus, type VerificationRequest } from '../hooks/useRequests'
 import Field from '../components/Field'
+import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import ShopQr from '../components/ShopQr'
@@ -300,11 +301,11 @@ export default function Vendor() {
   if (loading || vendorLoading) return <PageSkeleton />
   if (!user) return <AccountStep />
   if (!profile) return <PageSkeleton />
-  if (profile.role === 'admin') return <div className="empty"><Icon name="store" size={28} /><p>{t('vendor.notVendorAdmin')}</p></div>
+  if (profile.role === 'admin') return <div className="empty"><EmptyArt kind="stall" className="empty-art" /><p>{t('vendor.notVendorAdmin')}</p></div>
   if (profile.role !== 'vendor') {
     return (
       <div className="empty">
-        <Icon name="store" size={28} />
+        <EmptyArt kind="stall" className="empty-art" />
         <p>{t('vendor.notVendor')}</p>
         <RoleSwitch to="vendor" uid={user.uid} />
       </div>
