@@ -31,6 +31,8 @@ Al Dhafra is a mobile-first web app that fixes both sides:
 
 Built for **Tatweer Hackathon Edition 2, Track 2: Community**.
 
+Full documentation of every screen, flow, data model and rule: [docs/app-documentation.md](docs/app-documentation.md).
+
 ## Features
 
 - **Trust tiers.** Registered, Verified, and Made in Al Dhafra (verified, and grown or made in the region), shown as a badge on every listing.
