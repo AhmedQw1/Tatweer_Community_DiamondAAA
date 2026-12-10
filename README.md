@@ -25,23 +25,24 @@ Visitors come to Al Dhafra for a season and leave. The people who make the regio
 
 Al Dhafra is a mobile-first web app that fixes both sides:
 
-- **Visitors** browse a map of local places, see a trust badge on every vendor, and collect passport stamps and points as they visit.
+- **Visitors** browse a map of local places, see a trust badge on every vendor, and collect stamps in their Darb (their stamp trail) and points as they visit.
 - **Vendors** register in three steps, get reviewed by an admin, and appear on the map with a verified badge.
-- **Admins** review requests and decide: verify, ask for more information, or reject. They can also remove a shop from the map and moderate the community board.
+- **Admins** review requests and decide: verify, ask for more information, or reject. They can also remove a shop from the map and moderate the Majlis, the community board.
 
 Built for **Tatweer Hackathon Edition 2, Track 2: Community**.
 
 ## Features
 
-- **Trust tiers.** Registered, Verified, and Al Dhafra Producer (verified and made in the region), shown as a badge on every listing.
+- **Trust tiers.** Registered, Verified, and Made in Al Dhafra (verified, and grown or made in the region), shown as a badge on every listing.
 - **Explore.** Search, category and region filters, "near me" sorting, list and map views side by side on desktop, and a details sheet you can swipe away on phones.
 - **Saved places.** Heart any place and filter to your saved list. Stored on the device.
 - **QR check-in.** Every verified shop gets its own QR code (download or print). Visitors scan it with the app's camera to collect a stamp and points: 50 for a first visit, 10 for a return visit on another day, one check-in per place per day, using the server's clock.
-- **Passport.** Eight region stamps, three levels (Wanderer, Explorer, Ambassador), and rewards that are used in the shop: the visitor shows a live reward pass (with a ticking clock) and the vendor confirms it on the visitor's phone, which spends the points.
+- **Darb (the stamp trail).** Eight region stamps, three levels (Guest, Friend, Family), and rewards that are used in the shop: the visitor shows a reward ticket (with a ticking clock) and the vendor confirms it on the visitor's phone, which spends the points.
 - **Vendor flow.** Create an account, add the shop (set the location with "Use my current location" or by tapping a satellite map), and request verification. A clear status shows the vendor they are not on the map until they are verified. Vendors see their visitor counts.
-- **Community board.** Updates, offers, events, questions and tips, with reporting and admin moderation.
+- **Majlis (community board).** News, offers, events, questions and tips, with reporting and admin moderation.
 - **Arabic and English.** Full RTL layout, with one typeface (Readex Pro) designed for both scripts.
 - **Installable and offline-aware.** Works as a PWA, caches fonts and visited map tiles, and shows an offline notice.
+- **Plain, local wording.** All copy follows [the voice guide](docs/voice-guide.md).
 - **Light and dark themes.** A desert "Dunes and Sadu" look, with a dark night variant.
 
 ## Status

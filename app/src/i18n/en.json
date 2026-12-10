@@ -1,105 +1,105 @@
 {
   "appName": "Al Dhafra",
-  "tagline": "From visitors to opportunity",
+  "tagline": "Know who you're buying from",
   "common": {
     "skip": "Skip to content",
     "menu": "Main menu",
     "theme": "Toggle dark mode",
     "switchLang": "Switch language",
-    "offline": "You're offline. Saved content is still available.",
+    "offline": "No signal. Pages you've already opened still work.",
     "soon": "Soon"
   },
   "nav": {
     "home": "Home",
     "explore": "Explore",
-    "passport": "Passport",
+    "passport": "Darb",
     "vendor": "Vendor",
     "admin": "Admin",
     "account": "Account",
-    "community": "Board",
+    "community": "Majlis",
     "myShop": "My shop"
   },
   "home": {
     "eyebrow": "Liwa · Al Dhafra",
     "welcomeBack": "Welcome back, {{name}}",
-    "heroTitle": "Discover Al Dhafra the local way",
-    "heroText": "Meet verified local vendors, check in at the places you visit, and earn rewards that keep you connected long after the season.",
+    "heroTitle": "Visit the farms and family shops of Al Dhafra",
+    "heroText": "Scan the code at each shop to collect a stamp. Collect enough and the shops give something back, like Arabic coffee on the house.",
     "join": "Join now",
     "browse": "Explore places",
     "openDashboard": "Open dashboard",
     "reviewRequests": "Review requests",
     "myAccount": "My account",
     "searchHint": "Search places, vendors, events",
-    "categoriesTitle": "Browse by interest",
-    "featuredTitle": "Local favourites",
+    "categoriesTitle": "What are you looking for?",
+    "featuredTitle": "Worth the drive",
     "viewAll": "See all",
-    "passportTitle": "Your Al Dhafra passport",
-    "passportText": "Collect a stamp in each of the 8 regions as you check in. Every stamp earns points toward local rewards.",
+    "passportTitle": "Eight regions, eight stamps",
+    "passportText": "Scan the code when you visit a shop or farm. Each region gives you a stamp, and every visit adds points you can spend at local shops.",
     "stampsCount": "{{n}} of 8 stamps",
-    "openPassport": "Open passport",
+    "openPassport": "Open your Darb",
     "eventsTitle": "Happening soon",
-    "regionsTitle": "Explore by region",
+    "regionsTitle": "Pick a region",
     "vendorTitle": "Run a business in Al Dhafra?",
-    "vendorText": "Get verified, appear on the map and welcome visitors who come back.",
-    "vendorCta": "Become a vendor",
+    "vendorText": "Sell dates, honey, crafts or home food? Once our team has checked your papers, you're on the map and visitors can scan your code.",
+    "vendorCta": "List your shop",
     "footer": "Built for the Tatweer Hackathon, Community track.",
     "howTitle": "How it works",
     "steps": {
       "discover": {
-        "title": "Discover",
-        "text": "Browse verified places and vendors on the map."
+        "title": "Find a place",
+        "text": "Pick a farm, kitchen or workshop on the map."
       },
       "checkin": {
-        "title": "Check in",
-        "text": "Scan the vendor's QR code when you visit."
+        "title": "Scan the code",
+        "text": "Every verified shop has a QR code at the counter. Scan it when you visit."
       },
       "reward": {
-        "title": "Earn rewards",
-        "text": "Collect points, level up your badge and redeem local perks."
+        "title": "Spend your points",
+        "text": "Use them for coffee, money off crafts or a night at a desert camp."
       }
     },
-    "trustTitle": "Trust you can see",
-    "trustText": "Every vendor carries a badge, so you always know who you are supporting.",
+    "trustTitle": "How we check shops",
+    "trustText": "Every shop shows one of three badges, so you know what our team has checked.",
     "tiers": {
       "registered": {
         "name": "Registered",
-        "text": "A local business that has signed up."
+        "text": "Signed up, but we haven't checked their papers yet."
       },
       "verified": {
         "name": "Verified",
-        "text": "Documents checked by our review team."
+        "text": "Our team has checked their licence or permit."
       },
       "producer": {
-        "name": "Al Dhafra Producer",
-        "text": "Verified and made in the region."
+        "name": "Made in Al Dhafra",
+        "text": "Verified, and they grow or make it here."
       }
     }
   },
   "passport": {
-    "signInText": "Sign in to collect stamps and points when you visit local places.",
-    "notForVendors": "The passport is for visitors. Your shop's QR code and check-ins are on your dashboard.",
-    "notForAdmins": "The passport is for visitors. As an admin, you review vendors and keep the app safe.",
+    "signInText": "Sign in to collect stamps and points when you visit.",
+    "notForVendors": "The Darb is for visitors. Your shop's QR code and visits are on your dashboard.",
+    "notForAdmins": "The Darb is for visitors. As an admin, you check vendors and handle reports.",
     "placesCount_one": "{{count}} place",
     "placesCount_other": "{{count}} places",
     "visitedTitle": "Places you've visited",
-    "noVisits": "No check-ins yet. Scan a vendor's QR code when you visit to get your first stamp.",
+    "noVisits": "No stamps yet. Scan the QR code at any shop to get your first one.",
     "visits_one": "{{count}} visit",
     "visits_other": "{{count}} visits",
-    "title": "Passport",
-    "subtitle": "Collect stamps from every region and turn visits into rewards.",
+    "title": "Darb",
+    "subtitle": "Your trail across Al Dhafra: one stamp for each of the 8 regions, and points for every visit.",
     "preview": "Preview",
-    "previewNote": "Check-in and rewards connect when the backend launches. Tap below to see how a passport with progress will look.",
+    "previewNote": "Stamps and rewards go live with the backend. Tap below to see what a Darb looks like after a few visits.",
     "demoOn": "Show sample progress",
     "demoOff": "Hide sample progress",
     "level": "Level",
     "points": "points",
     "levels": {
-      "wanderer": "Wanderer",
-      "explorer": "Explorer",
-      "ambassador": "Ambassador"
+      "wanderer": "Guest",
+      "explorer": "Friend",
+      "ambassador": "Family"
     },
     "toNext": "{{n}} points to {{level}}",
-    "maxLevel": "Top level reached",
+    "maxLevel": "You're family now",
     "stampsTitle": "Region stamps",
     "stampsHint": "{{n}} of 8 collected",
     "locked": "Not collected",
@@ -117,25 +117,25 @@
         "text": "At a participating verified workshop"
       },
       "stay": {
-        "title": "Desert camp night discount",
+        "title": "Money off a night at a desert camp",
         "text": "At a participating verified camp"
       }
     },
     "redeem": {
       "use": "Use reward",
       "balance": "{{n}} points to spend",
-      "how": "Rewards are given by participating verified vendors. When you're at the shop, tap Use reward and show your screen to the vendor.",
-      "live": "Live reward pass",
-      "forVendor": "Vendor: check the clock is moving, give the reward, then tap the button below.",
-      "given": "Vendor: reward given",
+      "how": "Shops that take part give the rewards. At the counter, tap Use reward and show your screen.",
+      "live": "Reward ticket",
+      "forVendor": "For the shop: check the clock is ticking, hand over the reward, then tap the button below.",
+      "given": "Shop: reward handed over",
       "notNow": "Not now",
       "doneTitle": "Enjoy!",
-      "doneText": "The points for this reward have been used. Keep visiting places to earn more."
+      "doneText": "We've taken the points for this reward. Keep visiting to earn more."
     }
   },
   "explore": {
     "title": "Explore Al Dhafra",
-    "subtitle": "Local vendors, heritage, nature and events.",
+    "subtitle": "Farm shops, kitchens, forts, beaches and what's on this season.",
     "search": "Search places, vendors, events",
     "filters": "Filter by category",
     "view": "Switch view",
@@ -151,7 +151,7 @@
     "km": "{{n}} km",
     "noResults": "No places match your filters.",
     "reset": "Clear filters",
-    "sample": "Sample listings for the demo. Real vendors will appear here once they are verified.",
+    "sample": "These are sample listings for the demo. Real shops show up here once our team has checked them.",
     "mapLabel": "Map of places in Al Dhafra",
     "whatsapp": "Message on WhatsApp",
     "directions": "Directions",
@@ -211,16 +211,16 @@
   },
   "install": {
     "title": "Install Al Dhafra",
-    "text": "Add it to your home screen for faster, full-screen access, even offline.",
+    "text": "Add it to your home screen. It opens faster, and pages you've opened still work when the signal drops in the desert.",
     "button": "Install",
     "iosText": "Tap Share, then “Add to Home Screen”.",
     "dismiss": "Not now"
   },
   "auth": {
     "signInTitle": "Welcome back",
-    "signInText": "Sign in to continue your Al Dhafra journey.",
+    "signInText": "Sign in to see your stamps and points.",
     "signUpTitle": "Join Al Dhafra",
-    "signUpText": "Create an account to start earning rewards.",
+    "signUpText": "It takes a minute. After that, every visit counts.",
     "forgotTitle": "Reset your password",
     "forgotText": "Enter your email and we'll send you a reset link.",
     "signIn": "Sign in",
@@ -232,8 +232,8 @@
     "name": "Display name",
     "role": "I am a",
     "roleDesc": {
-      "visitor": "Explore and earn rewards",
-      "vendor": "Sell and get verified"
+      "visitor": "Collect stamps at places you visit",
+      "vendor": "List your shop and get checked"
     },
     "forgot": "Forgot password?",
     "backToSignIn": "Back to sign in",
@@ -268,8 +268,8 @@
       "vendor": "Switch to a vendor account"
     },
     "switchConfirm": {
-      "visitor": "Your account will become a visitor account, so you can collect passport stamps and rewards.",
-      "vendor": "Your account will become a vendor account. Next you'll add your shop details and ask to be verified. Passport stamps are for visitors only."
+      "visitor": "Your account will become a visitor account, so you can collect Darb stamps and rewards.",
+      "vendor": "Your account will become a vendor account. Next you'll add your shop details and ask to be verified. Darb stamps are for visitors only."
     },
     "switchYes": "Yes, switch"
   },
@@ -290,7 +290,7 @@
     "noLocation": "Add your location so visitors can find you on the map.",
     "qrTitle": "Your check-in QR code",
     "qrText": "Show this on your phone or print it at your shop. Visitors scan it to collect a stamp and points.",
-    "qrLocked": "Your QR code unlocks once our team verifies your shop.",
+    "qrLocked": "You'll get your QR code once our team has checked your shop.",
     "qrAlt": "Check-in QR code for {{name}}",
     "qrDownload": "Download",
     "qrPrint": "Print",
@@ -313,7 +313,7 @@
     "useLocation": "Use my current location",
     "locating": "Locating…",
     "locationDenied": "We couldn't get your location. Check your phone's location permission, or tap your shop on the map instead.",
-    "story": "Your story",
+    "story": "About you and your shop",
     "whatsapp": "WhatsApp number",
     "save": "Save profile",
     "notVendor": "This page is for vendor accounts. Picked the wrong account type when you signed up? Switch below.",
@@ -321,12 +321,12 @@
     "tiers": {
       "registered": "Registered",
       "verified": "Verified",
-      "producer": "Producer"
+      "producer": "Made locally"
     },
     "notVerified": "Not yet verified",
     "verified": "Verified",
-    "producer": "Verified Al Dhafra Producer",
-    "producedIn": "Produced in {{village}}",
+    "producer": "Verified · Made in Al Dhafra",
+    "producedIn": "From {{village}}",
     "route": "Verification route",
     "reference": "Licence, permit or reference number",
     "submitRequest": "Request verification",
@@ -352,7 +352,7 @@
       "honey": "Honey",
       "sadu": "Sadu weaving",
       "food": "Home food",
-      "experience": "Experience",
+      "experience": "Tours and activities",
       "other": "Other"
     },
     "required": "(needed to go live)",
@@ -401,22 +401,22 @@
     "reference": "Reference"
   },
   "community": {
-    "title": "Community board",
-    "subtitle": "News, offers and questions from visitors, vendors and the Al Dhafra team.",
-    "composeTitle": "Share with the community",
+    "title": "The Majlis",
+    "subtitle": "News, offers and questions from people around Al Dhafra.",
+    "composeTitle": "Post in the Majlis",
     "typeLabel": "Post type",
     "bodyLabel": "Your post",
     "placeLabel": "Link a place (optional)",
     "noPlace": "No linked place",
     "types": {
-      "update": "Update",
+      "update": "News",
       "offer": "Offer",
       "event": "Event",
       "question": "Question",
       "tip": "Tip"
     },
     "typesPlural": {
-      "update": "Updates",
+      "update": "News",
       "offer": "Offers",
       "event": "Events",
       "question": "Questions",
@@ -434,15 +434,15 @@
     "cancel": "Cancel",
     "posted": "Posted. Thanks for sharing.",
     "cooldown": "You're posting quickly. Please wait {{n}} seconds and try again.",
-    "guidelines": "Keep it kind, local and true. Anyone can report a post, and the Al Dhafra team reviews reports.",
-    "signInToPost": "Sign in to post updates, offers and questions.",
+    "guidelines": "Be polite and only post what you know is true. Anyone can report a post, and our team looks at every report.",
+    "signInToPost": "Sign in to post in the Majlis.",
     "filterLabel": "Filter posts",
     "notices": "Official notices",
     "officialRole": "Official",
     "officialNotice": "Official notice",
     "pinned": "Pinned",
     "hiddenLabel": "Hidden",
-    "someone": "Community member",
+    "someone": "Member",
     "edited": "edited",
     "edit": "Edit",
     "delete": "Delete",
@@ -464,12 +464,12 @@
     "unhide": "Unhide",
     "emptyTitle": "No posts yet",
     "noMatch": "No posts in this category",
-    "emptyText": "Be the first to share something with Al Dhafra.",
-    "loadError": "We couldn't load the board. Check your connection and try again.",
+    "emptyText": "Ask a question or share something you saw today.",
+    "loadError": "We couldn't load the Majlis. Check your connection and try again.",
     "modTitle": "Reported posts",
     "modEmpty": "No reports",
     "modHint": "Posts people report will appear here.",
-    "openBoard": "Open board",
+    "openBoard": "Open the Majlis",
     "keep": "Keep post",
     "dismiss": "Dismiss",
     "postGone": "This post has already been deleted.",
