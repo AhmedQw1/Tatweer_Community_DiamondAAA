@@ -62,3 +62,32 @@ The camera only works on a secure (https) address or on localhost. To put the ap
 ## Testing locally with the emulators
 
 You can run everything on your computer without touching the real project: add `VITE_USE_EMULATORS=true` to `.env.local`, run `npx firebase-tools emulators:start --only firestore,auth --project demo-aldhafra` in one terminal and `npm run dev` in another.
+
+## Updating the live site
+
+### By hand, from your computer
+
+You need [Node.js](https://nodejs.org) (version 24 or newer). Then, in a terminal:
+
+1. `git pull` in your copy of the repository, to get the latest `main`.
+2. `cd app`
+3. `npm install`
+4. Make sure `app/.env.local` has your Firebase web config (copy `.env.example` and fill it in from **Project settings > General > Your apps**). Without it the site can't reach Firebase.
+5. `npm run build`
+6. `npx firebase-tools login` (first time only; a browser window opens to sign in with the Google account that owns the Firebase project).
+7. `npx firebase-tools deploy --only hosting,firestore:rules --project tatweer-8ce97`
+
+The last command prints the site address. It also publishes the security rules, so you don't need to paste them into the console.
+
+### Automatically, on every merge to main
+
+The workflow in `.github/workflows/deploy.yml` does steps 5 to 7 for you. Set it up once:
+
+1. **Get a key for GitHub.** In the Firebase console, open **Project settings > Service accounts**, click **Generate new private key**, then **Generate key**. A `.json` file downloads. Treat it like a password.
+2. **Give the key to GitHub.** In the GitHub repository, open **Settings > Secrets and variables > Actions**. On the **Secrets** tab click **New repository secret**. Name: `FIREBASE_SERVICE_ACCOUNT`. Value: open the `.json` file in a text editor, copy everything, paste. Click **Add secret**. You can then delete the file.
+3. **Add the web config.** On the same page, open the **Variables** tab and add six variables with the same names and values as in your `.env.local`: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`.
+4. **Run it once now.** Open the **Actions** tab, choose **Deploy to Firebase Hosting**, and click **Run workflow**. After that it runs on every push to `main`.
+
+The automatic deploy only updates the site. When `firestore.rules` changes, publish the rules by hand (step 7 above, or paste them in the console).
+
+If the deploy step fails with a permission error: open [Google Cloud IAM](https://console.cloud.google.com/iam-admin/iam), pick your project, click the pencil next to the `firebase-adminsdk-...` account, and add the roles **Firebase Hosting Admin** and **API Keys Viewer**. Then run the workflow again.
