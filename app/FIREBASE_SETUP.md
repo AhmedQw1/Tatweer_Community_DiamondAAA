@@ -11,15 +11,16 @@ Do these once per Firebase project. Everything happens in the [Firebase console]
 
 What the rules do:
 
-- Nobody can sign up as an admin, and nobody can change their own role later.
+- Nobody can sign up as an admin or make themselves one. People can switch their own account between visitor and vendor (to fix a wrong sign-up choice), but not once they have a shop listing; an admin can change any role.
 - A vendor's listing always starts as `registered`. Only an admin can raise it to `verified` or `producer`.
 - Anyone, even signed out, can read verified vendors. Unverified listings are only visible to their owner and admins.
 - Vendors can send a verification request for themselves only; only admins can approve, reject or ask for more info.
 - People can read only their own profile.
 - Check-ins can't be faked: each needs the shop's secret QR code, the date comes from Google's clock (not the phone), only one check-in per place per day, and nobody can edit or delete one. Points are never stored, the app adds them up from the check-ins.
 - A shop's secret QR code is only visible to that shop and admins.
+- Using a reward records it under the visitor's account at the reward's real cost (100, 200 or 500 points), and it can't be undone.
 
-**If you published the rules before, publish them again now.** Check-in, the vendor QR code and the visitor counter all need the new rules; without them a scan fails with "no longer valid".
+**Whenever `firestore.rules` changes, publish it again.** The automatic deploy only updates the website, not the rules. The latest change (December 2026) added account-type switching and rewards; without it those show "You don't have permission".
 
 Prefer the command line? From the `app` folder: `npx firebase-tools login`, then `npx firebase-tools deploy --only firestore:rules --project <your-project-id>`.
 
@@ -27,7 +28,7 @@ Prefer the command line? From the `app` folder: `npx firebase-tools login`, then
 
 The app can no longer create admins, so you set one by hand:
 
-1. Sign up in the app with the account that should be admin (pick any role, such as Visitor).
+1. Sign up in the app with the account that should be admin (pick Visitor).
 2. In the console, open **Build > Authentication > Users** and copy that account's **User UID**.
 3. Open **Firestore Database > Data > users**, then the document whose ID is that UID.
 4. Click the `role` field, change its value to `admin`, and click **Update**.
@@ -39,7 +40,7 @@ That admin can then approve vendors. To add more admins later, repeat steps 2 to
 
 1. Sign up in the app as a **Vendor** and fill in the shop profile.
 2. On the vendor page, send a verification request.
-3. Sign in as the admin, open `/admin`, and click **Approve**.
+3. Sign in as the admin, open `/admin`, and click **Verify** (on the **Requests** tab, or on the shop in the **Vendors** tab).
 4. Open Explore. The vendor now appears in the list and on the map.
 
 Until at least one vendor is verified, Explore shows the demo listings and the "sample listings" note. As soon as one is verified, the made-up shops disappear and only real vendors are listed, next to the public landmarks and nature spots.
@@ -57,7 +58,13 @@ Visitors can also scan the QR with their normal phone camera: it opens the app o
 
 If a QR code leaks (for example someone posts a photo of it), the vendor taps **New code**. The old code stops working at once.
 
-The camera only works on a secure (https) address or on localhost. To put the app online for testers, from the `app` folder run `npm run build`, then `npx firebase-tools deploy --only hosting --project <your-project-id>`. The address is shown at the end, like `https://<your-project-id>.web.app`.
+The camera only works on a secure (https) address or on localhost. The live app at https://tatweer-8ce97.web.app is https, so it works there.
+
+## 5. Try a reward
+
+1. As the visitor, collect at least 100 points (for example two different shops, or one shop on several days).
+2. Open **Passport > Rewards** and tap **Use reward**. A live pass with a ticking clock opens.
+3. The vendor checks the clock is moving, gives the reward, and taps **Vendor: reward given**. The points are spent.
 
 ## Testing locally with the emulators
 

@@ -54,6 +54,7 @@ Built for **Tatweer Hackathon Edition 2, Track 2: Community**.
 | Explore and map | Working. Shows verified vendors live from Firestore, plus public heritage and nature spots |
 | QR check-in, stamps and points | **Working.** Checked by the security rules (secret code, server date, one per place per day) |
 | Rewards | Working: live reward pass shown to the vendor, points spent when the vendor confirms |
+| Events ("Happening soon") | Demo data for now |
 | Community board | Working, with reporting and moderation |
 | Security rules | In [`app/firestore.rules`](app/firestore.rules), with automated tests (`npm run test:rules`) |
 
@@ -113,12 +114,14 @@ Run these from `app/`.
 
 ```
 app/
+├─ firestore.rules  Security rules (publish in the Firebase console when they change)
+├─ tests/          Security rule tests (npm run test:rules)
 ├─ src/
-│  ├─ pages/        Home, Explore, Passport, Login, Vendor, Admin (all but Home are lazy-loaded)
-│  ├─ components/   Layout, PlacesMap, PlaceSheet, Art (illustrations), Icon, ...
-│  ├─ hooks/        Auth, theme, install prompt, saved places, vendor and request streams
-│  ├─ lib/          Firebase setup, geo and formatting helpers
-│  ├─ data/         Sample places, categories and regions
+│  ├─ pages/        Home, Explore, Passport, Checkin, Community, Login, Vendor, Admin (all but Home are lazy-loaded)
+│  ├─ components/   Layout, PlacesMap, LocationPicker, ShopQr, RewardTicket, community/, Art, Icon, ...
+│  ├─ hooks/        Auth, check-ins, rewards, vendor and request streams, board, theme, saved places
+│  ├─ lib/          Firebase setup, check-in, community, vendors, geo and formatting helpers
+│  ├─ data/         Demo places and events (shown until real vendors are verified), categories, regions
 │  ├─ i18n/         en.json and ar.json
 │  └─ styles/       Per-page CSS (global design tokens live in index.css)
 └─ vite.config.ts   PWA manifest, service worker and caching rules
@@ -135,9 +138,14 @@ app/
 - [x] Commit Firestore security rules to the repo, with tests
 - [x] QR check-in, stamps and points
 - [x] Deploy to Firebase Hosting
+- [x] Rewards that can be used at the shop
+- [x] Vendors set their location on a map, and can fix a wrong account type
 - [ ] Rotating QR codes, so a photo of a shop's code stops working (needs Cloud Functions)
-- [ ] Youth host features (guiding visitors, hosting events)
+- [ ] Re-check a verified shop when its name or details change
+- [ ] Real events added by vendors and the team, instead of demo events
 - [ ] Vendor names and stories in both Arabic and English
+- [ ] Email verification at sign-up
+- [ ] Youth host role (guiding visitors, hosting events)
 - [ ] Real photos for places
 
 ## Author
