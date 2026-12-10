@@ -126,6 +126,16 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
             <Icon name={copied ? 'check' : 'share'} size={18} /> {copied ? t('explore.copied') : t('explore.share')}
           </button>
         </div>
+        {place.whatsapp && (
+          <a
+            className="btn secondary block"
+            href={`https://wa.me/${place.whatsapp.replace(/[^0-9]/g, '')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="phone" size={18} /> {t('explore.whatsapp')}
+          </a>
+        )}
         <button className="btn secondary block" disabled>
           <Icon name="qr" size={18} /> {t('explore.checkIn')}
         </button>
