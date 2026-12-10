@@ -1,11 +1,16 @@
-import { useState, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Landscape, Stamp } from '../components/Art'
 import Icon, { type IconName } from '../components/Icon'
-import { AREAS } from '../data/places'
+import PageSkeleton from '../components/PageSkeleton'
+import { AREAS, type AreaId } from '../data/places'
+import { useAuth } from '../hooks/useAuth'
+import { useCheckins } from '../hooks/useCheckins'
+import { useVendorPlaces } from '../hooks/useVendorPlaces'
+import { pointsFor, POINTS_FIRST_VISIT, POINTS_RETURN_VISIT } from '../lib/checkin'
 import '../styles/passport.css'
 
-// Preview data: the real values will come from the points ledger once check-in is connected.
 const LEVELS = [
   { key: 'wanderer', from: 0 },
   { key: 'explorer', from: 100 },
@@ -16,16 +21,46 @@ const REWARDS: { key: 'coffee' | 'craft' | 'stay'; icon: IconName; cost: number 
   { key: 'craft', icon: 'crafts', cost: 200 },
   { key: 'stay', icon: 'tent', cost: 500 },
 ]
-const SAMPLE = { points: 240, stamps: 3 }
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 
+function Gate({ text, to, cta }: { text: string; to: string; cta: string }) {
+  return (
+    <div className="empty">
+      <Icon name="passport" size={28} />
+      <p>{text}</p>
+      <Link to={to} className="btn">{cta}</Link>
+    </div>
+  )
+}
+
 export default function Passport() {
   const { t } = useTranslation()
-  const [demo, setDemo] = useState(false)
-  const points = demo ? SAMPLE.points : 0
-  const stamps = demo ? SAMPLE.stamps : 0
+  const { user, profile, loading } = useAuth()
+  const { items, loading: checkinsLoading } = useCheckins(user?.uid)
+  const { places } = useVendorPlaces()
 
+  const areaOf = useMemo(() => new Map(places.map((p) => [p.id, p.area])), [places])
+  const visited = useMemo(() => {
+    const byVendor = new Map<string, { name: string; count: number; last: number }>()
+    for (const c of items) {
+      const v = byVendor.get(c.vendorId)
+      if (v) v.count += 1
+      else byVendor.set(c.vendorId, { name: c.vendorName, count: 1, last: c.day })
+    }
+    return [...byVendor.entries()].map(([id, v]) => ({ id, ...v }))
+  }, [items])
+  const areas = useMemo(
+    () => new Set(visited.map((v) => areaOf.get(`v-${v.id}`)).filter((a): a is AreaId => !!a)),
+    [visited, areaOf],
+  )
+
+  if (loading || (user && (!profile || checkinsLoading))) return <PageSkeleton />
+  if (!user) return <Gate text={t('passport.signInText')} to="/login?next=%2Fpassport" cta={t('auth.signIn')} />
+  if (profile?.role === 'vendor') return <Gate text={t('passport.notForVendors')} to="/vendor" cta={t('home.openDashboard')} />
+  if (profile?.role === 'admin') return <Gate text={t('passport.notForAdmins')} to="/admin" cta={t('home.reviewRequests')} />
+
+  const points = pointsFor(items)
   const levelIdx = LEVELS.reduce((acc, l, i) => (points >= l.from ? i : acc), 0)
   const level = LEVELS[levelIdx]
   const next = LEVELS[levelIdx + 1]
@@ -43,7 +78,7 @@ export default function Passport() {
         <div className="pp-card-body">
           <div className="between">
             <span className="eyebrow"><Icon name="star" size={14} /> {t('passport.level')}</span>
-            <span className="eyebrow">{t('passport.preview')}</span>
+            <span className="eyebrow">{t('passport.placesCount', { count: visited.length })}</span>
           </div>
           <h2>{t(`passport.levels.${level.key}`)}</h2>
           <div className="pp-points">
@@ -60,32 +95,49 @@ export default function Passport() {
         </div>
       </section>
 
-      <div className="note pp-note">
-        <Icon name="sparkles" size={16} /> <span>{t('passport.previewNote')}</span>
-      </div>
-      <button className="btn secondary pp-demo" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
-        <Icon name={demo ? 'x' : 'sparkles'} size={18} /> {demo ? t('passport.demoOff') : t('passport.demoOn')}
-      </button>
+      <Link to="/checkin" className="btn block pp-scan">
+        <Icon name="qr" size={20} /> {t('checkin.scanCta')}
+      </Link>
+      <p className="note pp-note"><Icon name="sparkles" size={16} /> <span>{t('checkin.howPoints', { first: POINTS_FIRST_VISIT, again: POINTS_RETURN_VISIT })}</span></p>
 
       <section>
         <div className="sec-head">
           <h2>{t('passport.stampsTitle')}</h2>
-          <span className="muted">{t('passport.stampsHint', { n: stamps })}</span>
+          <span className="muted">{t('passport.stampsHint', { n: areas.size })}</span>
         </div>
         <ul className="stamps">
-          {AREAS.map((a, i) => (
-            <li key={a} className="stamp-cell reveal" style={stagger(i)}>
-              <Stamp key={`${a}-${stamps > i}`} n={i + 1} earned={i < stamps} />
-              <span>{t(`explore.areas.${a}`)}</span>
-              <small className={i < stamps ? 'got' : 'muted'}>{i < stamps ? t('passport.collected') : t('passport.locked')}</small>
-            </li>
-          ))}
+          {AREAS.map((a, i) => {
+            const got = areas.has(a)
+            return (
+              <li key={a} className="stamp-cell reveal" style={stagger(i)}>
+                <Stamp n={i + 1} earned={got} />
+                <span>{t(`explore.areas.${a}`)}</span>
+                <small className={got ? 'got' : 'muted'}>{got ? t('passport.collected') : t('passport.locked')}</small>
+              </li>
+            )
+          })}
         </ul>
       </section>
 
-      <button className="btn block pp-scan" disabled>
-        <Icon name="qr" size={20} /> {t('explore.checkIn')}
-      </button>
+      <section>
+        <div className="sec-head"><h2>{t('passport.visitedTitle')}</h2></div>
+        {visited.length === 0 ? (
+          <div className="empty"><Icon name="pin" size={24} /><p>{t('passport.noVisits')}</p></div>
+        ) : (
+          <ul className="rewards">
+            {visited.map((v) => (
+              <li key={v.id} className="reward ready">
+                <span className="reward-ico"><Icon name="check" size={22} /></span>
+                <div className="grow">
+                  <strong>{v.name}</strong>
+                  <small className="block-text muted">{t('passport.visits', { count: v.count })}</small>
+                </div>
+                <Link className="badge verified" to={`/explore?place=v-${v.id}`}><Icon name="map" size={13} /> {t('explore.map')}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section>
         <div className="sec-head"><h2>{t('passport.rewardsTitle')}</h2></div>

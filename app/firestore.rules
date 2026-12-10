@@ -8,6 +8,8 @@ rules_version = '2';
 //  - Nobody can make themselves an admin. Admins are set by hand in the console.
 //  - Vendors can't verify themselves. Only an admin can change verification_tier.
 //  - Anyone, even signed out, can read vendors that an admin has verified.
+//  - Visitors can't fake stamps or points: a check-in needs the shop's secret QR code,
+//    today's date from the server clock, and only one per place per day.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -49,6 +51,42 @@ service cloud.firestore {
         || isAdmin();
 
       allow delete: if isAdmin();
+
+      // ---- Passport check-ins ------------------------------------------
+      // One document per place per day, named "<vendorId>_<day>", so a second scan the same day is refused.
+      // Points are never stored; the app adds them up from these documents.
+      match /checkins/{checkinId} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow create: if isSelf(uid) && validCheckin(uid, checkinId, request.resource.data);
+        // Check-ins can't be edited or deleted, even by their owner.
+        allow update, delete: if false;
+      }
+    }
+
+    // Day number in UAE time (UTC+4), from the server clock so a phone can't fake the date.
+    function uaeDay() {
+      return (request.time.toMillis() + 14400000) / 86400000;
+    }
+
+    function isVisitor() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['visitor', 'host'];
+    }
+
+    function validCheckin(uid, checkinId, d) {
+      let vendor = get(/databases/$(database)/documents/vendors/$(d.vendorId)).data;
+      let secret = get(/databases/$(database)/documents/vendor_secrets/$(d.vendorId)).data;
+      return isVisitor()
+        && d.keys().hasOnly(['vendorId', 'vendorName', 'day', 'code', 'createdAt'])
+        && d.keys().hasAll(['vendorId', 'vendorName', 'day', 'code', 'createdAt'])
+        && d.vendorId is string && d.vendorId != uid
+        && d.day is int && d.day == uaeDay()
+        && checkinId == d.vendorId + '_' + string(d.day)
+        && d.createdAt == request.time
+        && vendor.verification_tier in ['verified', 'producer']
+        && d.vendorName == vendor.name
+        // The code only comes from the vendor's current QR, so you have to be at the shop to scan it.
+        && d.code == secret.code;
     }
 
     // ---- Vendor listings ----------------------------------------------
@@ -69,6 +107,32 @@ service cloud.firestore {
         || isAdmin();
 
       allow delete: if isSelf(uid) || isAdmin();
+
+      // ---- Visits: the vendor's view of check-ins ----------------------
+      // Written by the visitor in the same batch as their check-in, and only then.
+      match /visits/{visitId} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['visitor', 'day', 'createdAt'])
+          && request.resource.data.visitor == request.auth.uid
+          && request.resource.data.day is int
+          && visitId == request.auth.uid + '_' + string(request.resource.data.day)
+          && request.resource.data.createdAt == request.time
+          && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/checkins/$(uid + '_' + string(request.resource.data.day)))
+          && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/checkins/$(uid + '_' + string(request.resource.data.day)));
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- Vendor check-in codes ------------------------------------------
+    // The secret inside each shop's QR. Only the shop owner (and admins) can see it.
+    match /vendor_secrets/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update: if isSelf(uid) && isVendor()
+        && request.resource.data.keys().hasOnly(['code', 'updatedAt'])
+        && request.resource.data.code is string
+        && request.resource.data.code.size() >= 16;
+      allow delete: if false;
     }
 
     // ---- Verification requests ----------------------------------------

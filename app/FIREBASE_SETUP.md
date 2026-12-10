@@ -16,6 +16,10 @@ What the rules do:
 - Anyone, even signed out, can read verified vendors. Unverified listings are only visible to their owner and admins.
 - Vendors can send a verification request for themselves only; only admins can approve, reject or ask for more info.
 - People can read only their own profile.
+- Check-ins can't be faked: each needs the shop's secret QR code, the date comes from Google's clock (not the phone), only one check-in per place per day, and nobody can edit or delete one. Points are never stored, the app adds them up from the check-ins.
+- A shop's secret QR code is only visible to that shop and admins.
+
+**If you published the rules before, publish them again now.** Check-in, the vendor QR code and the visitor counter all need the new rules; without them a scan fails with "no longer valid".
 
 Prefer the command line? From the `app` folder: `npx firebase-tools login`, then `npx firebase-tools deploy --only firestore:rules --project <your-project-id>`.
 
@@ -38,4 +42,23 @@ That admin can then approve vendors. To add more admins later, repeat steps 2 to
 3. Sign in as the admin, open `/admin`, and click **Approve**.
 4. Open Explore. The vendor now appears in the list and on the map.
 
-Until at least one vendor is verified, Explore shows the demo listings and the "sample listings" note.
+Until at least one vendor is verified, Explore shows the demo listings and the "sample listings" note. As soon as one is verified, the made-up shops disappear and only real vendors are listed, next to the public landmarks and nature spots.
+
+An admin can also open **Admin > Vendors** and click **Remove verification** to take a shop off Explore again.
+
+## 4. Try a check-in
+
+1. Sign in as the verified vendor and open **My shop**. The QR code is on that page. Show it on screen, click **Download**, or **Print** it.
+2. On another phone, sign up as a **Visitor**, open **Passport** and tap **Scan a QR to check in**. Allow the camera.
+3. Point it at the QR. The visitor gets a stamp and 50 points; the vendor's **Visitors** counter goes up straight away.
+4. Scanning the same shop again the same day says "already checked in". Coming back another day gives 10 points.
+
+Visitors can also scan the QR with their normal phone camera: it opens the app on the check-in page, and if they're signed out they sign in and land back on it.
+
+If a QR code leaks (for example someone posts a photo of it), the vendor taps **New code**. The old code stops working at once.
+
+The camera only works on a secure (https) address or on localhost. To put the app online for testers, from the `app` folder run `npm run build`, then `npx firebase-tools deploy --only hosting --project <your-project-id>`. The address is shown at the end, like `https://<your-project-id>.web.app`.
+
+## Testing locally with the emulators
+
+You can run everything on your computer without touching the real project: add `VITE_USE_EMULATORS=true` to `.env.local`, run `npx firebase-tools emulators:start --only firestore,auth --project demo-aldhafra` in one terminal and `npm run dev` in another.

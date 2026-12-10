@@ -1,0 +1,32 @@
+.checkin { max-width: 520px; margin-inline: auto; width: 100%; }
+.qr-frame {
+  position: relative; overflow: hidden; min-height: 280px; border-radius: 28px; background: #0b1b14; box-shadow: var(--shadow);
+}
+.qr-frame #qr-reader { width: 100%; border: 0 !important; }
+.qr-frame video { display: block; }
+.qr-status {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px;
+  color: #fff; text-align: center;
+}
+.spinner.lg { width: 36px; height: 36px; border-width: 4px; }
+
+.checkin-done { max-width: 420px; margin-inline: auto; text-align: center; justify-items: center; }
+.checkin-stamp { width: 160px; animation: stamp-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2); }
+.checkin-points { font-size: 2rem; font-weight: 700; color: var(--clay); margin: 0; }
+@keyframes stamp-in { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Vendor QR card */
+.shop-qr { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.shop-qr img { width: min(280px, 100%); aspect-ratio: 1; border-radius: 16px; background: #fff; padding: 10px; }
+.shop-qr .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { display: grid; gap: 2px; padding: 14px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
+.stat b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--muted); }
+
+.print-sheet { display: none; }
+@media print {
+  body.printing-qr .app { display: none !important; }
+  body.printing-qr .print-sheet { display: grid !important; place-items: center; gap: 16px; padding: 40px; text-align: center; color: #000; }
+  .print-sheet img { width: 70mm; height: 70mm; }
+}

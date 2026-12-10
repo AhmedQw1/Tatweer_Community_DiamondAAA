@@ -6,6 +6,7 @@ import { db } from '../lib/db'
 import { friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
 import { usePendingRequests, type VerificationRequest } from '../hooks/useRequests'
+import AdminVendors from '../components/AdminVendors'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 
@@ -82,6 +83,7 @@ export default function Admin() {
   const { user, profile, loading } = useAuth()
   const isAdmin = profile?.role === 'admin'
   const { items, loading: queueLoading } = usePendingRequests(isAdmin)
+  const [tab, setTab] = useState<'requests' | 'vendors'>('requests')
 
   if (loading || queueLoading) return <PageSkeleton />
   if (!user || !isAdmin) {
@@ -97,17 +99,22 @@ export default function Admin() {
   return (
     <div className="stack">
       <div className="between">
-        <h1 className="page-title">{t('admin.queue')}</h1>
+        <h1 className="page-title">{t('admin.title')}</h1>
         <span className="badge pending">{t('admin.pending')}: {items.length}</span>
       </div>
-      {items.length === 0 && (
+      <div className="segmented" role="tablist">
+        <button role="tab" type="button" aria-selected={tab === 'requests'} onClick={() => setTab('requests')}>{t('admin.tabRequests')}</button>
+        <button role="tab" type="button" aria-selected={tab === 'vendors'} onClick={() => setTab('vendors')}>{t('admin.tabVendors')}</button>
+      </div>
+      {tab === 'vendors' && <AdminVendors />}
+      {tab === 'requests' && items.length === 0 && (
         <div className="empty">
           <Icon name="check" size={28} />
           <p>{t('admin.allClear')}</p>
           <span className="muted">{t('admin.empty')}</span>
         </div>
       )}
-      {items.map((r) => <ReviewCard key={r.id} r={r} reviewerId={user.uid} />)}
+      {tab === 'requests' && items.map((r) => <ReviewCard key={r.id} r={r} reviewerId={user.uid} />)}
     </div>
   )
 }

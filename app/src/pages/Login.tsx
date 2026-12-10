@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth } from '../lib/firebase'
@@ -80,7 +80,12 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
+  const [params] = useSearchParams()
+  // Pages like check-in send people here and expect them back afterwards. Only same-site paths are allowed.
+  const next = params.get('next')
+  const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null
 
+  if (user && safeNext) return <Navigate to={safeNext} replace />
   if (user) return <AccountView />
 
   function switchMode(next: Mode) {
