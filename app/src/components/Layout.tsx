@@ -25,6 +25,7 @@ export default function Layout() {
   const links: { to: string; icon: IconName; label: string; end?: boolean }[] = [
     { to: '/', icon: 'home', label: t('nav.home'), end: true },
     { to: '/explore', icon: 'map', label: t('nav.explore') },
+    { to: '/community', icon: 'chat', label: t('nav.community') },
   ]
   if (!user || role === 'visitor' || role === 'host') links.push({ to: '/passport', icon: 'passport', label: t('nav.passport') })
   if (role === 'vendor') links.push({ to: '/vendor', icon: 'store', label: t('nav.myShop') })

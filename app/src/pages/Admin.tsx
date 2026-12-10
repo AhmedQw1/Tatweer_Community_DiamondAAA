@@ -9,6 +9,7 @@ import { usePendingRequests, type VerificationRequest } from '../hooks/useReques
 import AdminVendors from '../components/AdminVendors'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
+import ModerationQueue from '../components/community/ModerationQueue'
 
 type Tier = 'verified' | 'producer'
 
@@ -83,7 +84,7 @@ export default function Admin() {
   const { user, profile, loading } = useAuth()
   const isAdmin = profile?.role === 'admin'
   const { items, loading: queueLoading } = usePendingRequests(isAdmin)
-  const [tab, setTab] = useState<'requests' | 'vendors'>('requests')
+  const [tab, setTab] = useState<'requests' | 'vendors' | 'moderation'>('requests')
 
   if (loading || queueLoading) return <PageSkeleton />
   if (!user || !isAdmin) {
@@ -105,6 +106,7 @@ export default function Admin() {
       <div className="segmented" role="tablist">
         <button role="tab" type="button" aria-selected={tab === 'requests'} onClick={() => setTab('requests')}>{t('admin.tabRequests')}</button>
         <button role="tab" type="button" aria-selected={tab === 'vendors'} onClick={() => setTab('vendors')}>{t('admin.tabVendors')}</button>
+        <button role="tab" type="button" aria-selected={tab === 'moderation'} onClick={() => setTab('moderation')}>{t('admin.tabModeration')}</button>
       </div>
       {tab === 'vendors' && <AdminVendors />}
       {tab === 'requests' && items.length === 0 && (
@@ -115,6 +117,7 @@ export default function Admin() {
         </div>
       )}
       {tab === 'requests' && items.map((r) => <ReviewCard key={r.id} r={r} reviewerId={user.uid} />)}
+      {tab === 'moderation' && <ModerationQueue adminId={user.uid} />}
     </div>
   )
 }
