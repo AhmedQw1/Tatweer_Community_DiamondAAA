@@ -3,14 +3,16 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { friendlyError } from '../lib/account'
 import { redeem, type RewardKey } from '../hooks/useRedemptions'
-import Icon, { type IconName } from './Icon'
+import Icon from './Icon'
+import { CategoryArt } from './Illustrations'
+import type { CategoryId } from '../data/places'
 
 /**
  * Full-screen "show this to the vendor" ticket. The clock ticks every second so a screenshot is easy to spot.
  * The vendor taps "Reward given" on the visitor's phone, which spends the points so the same reward can't be shown twice.
  */
-export default function RewardTicket({ uid, name, reward, icon, onClose }: {
-  uid: string; name: string; reward: RewardKey; icon: IconName; onClose: () => void
+export default function RewardTicket({ uid, name, reward, art, onClose }: {
+  uid: string; name: string; reward: RewardKey; art: CategoryId; onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
   const [now, setNow] = useState(() => new Date())
@@ -58,7 +60,7 @@ export default function RewardTicket({ uid, name, reward, icon, onClose }: {
         ) : (
           <>
             <span className="ticket-live">{t('passport.redeem.live')}</span>
-            <span className="reward-ico"><Icon name={icon} size={36} /></span>
+            <span className="reward-ico art-ico"><CategoryArt id={art} /></span>
             <h2 id="ticket-title">{t(`passport.rewards.${reward}.title`)}</h2>
             <strong>{name}</strong>
             <div className="ticket-clock" dir="ltr">{time}</div>

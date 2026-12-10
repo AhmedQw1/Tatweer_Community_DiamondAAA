@@ -22,9 +22,19 @@
 
 .pp-note { margin-top: -10px; }
 
+/* Current level drawn on the card, and the Guest > Friend > Family ladder under it. */
+.pp-level { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pp-level-art { flex: none; width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 10px 22px -8px rgba(0, 0, 0, 0.5); }
+.pp-ladder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: -6px 0 0; padding: 0; list-style: none; counter-reset: lvl; }
+.pp-ladder li { position: relative; display: grid; justify-items: center; gap: 2px; padding: 12px 6px 10px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); text-align: center; font-size: 0.85rem; }
+.pp-ladder-art { width: 64px; height: 64px; margin-bottom: 4px; --ill-r: 22px; }
+.pp-ladder li.later .pp-ladder-art { filter: grayscale(1); opacity: 0.45; }
+.pp-ladder li.now { box-shadow: 0 0 0 2px var(--brand), var(--shadow); }
+.pp-ladder li.done strong::after { content: ' ✓'; color: var(--ok); }
+
 .stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; margin: 0; padding: 0; list-style: none; }
 .stamp-cell { display: grid; justify-items: center; gap: 2px; text-align: center; font-size: 0.78rem; font-weight: 600; line-height: 1.3; }
-.stamp-cell .stamp { max-width: 84px; margin-bottom: 4px; }
+.stamp-cell .stamp, .stamp-cell .ill-stamp { max-width: 84px; margin-bottom: 4px; }
 .stamp-cell small { font-weight: 500; }
 .stamp-cell .got { color: var(--clay); font-weight: 700; }
 
@@ -36,7 +46,8 @@
   transition: border-color 0.3s;
 }
 .reward.ready { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
-.reward-ico { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 18px 18px 18px 7px; background: var(--accent-soft); color: var(--accent-ink); }
+.reward-ico { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 18px 18px 18px 7px; background: var(--accent-soft); color: var(--accent-ink); --ill-r: 16px; }
+.reward:not(.ready) .reward-ico .ill { filter: saturate(0.55); opacity: 0.8; }
 .reward.ready .reward-ico { background: var(--ok-soft); color: var(--ok); }
 .reward .badge { align-self: flex-start; }
 
@@ -49,5 +60,5 @@
   .pp > section:nth-of-type(3) { grid-column: 8 / -1; }
   .pp > section:nth-of-type(4) { grid-column: 1 / -1; }
   .pp-scan { grid-column: 1 / -1; max-width: 420px; }
-  .stamp-cell .stamp { max-width: 96px; }
+  .stamp-cell .stamp, .stamp-cell .ill-stamp { max-width: 96px; }
 }

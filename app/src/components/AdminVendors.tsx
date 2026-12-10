@@ -4,6 +4,7 @@ import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, where, wr
 import { db } from '../lib/db'
 import { friendlyError } from '../lib/account'
 import type { Tier, Vendor } from '../hooks/useVendor'
+import { EmptyArt } from './Illustrations'
 import Icon from './Icon'
 
 type Row = Vendor & { id: string }
@@ -54,7 +55,7 @@ export default function AdminVendors({ adminId }: { adminId: string }) {
         <span className="badge verified">{t('admin.liveCount', { n: live, total: rows.length })}</span>
       </div>
       {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
-      {rows.length === 0 && <div className="empty"><Icon name="store" size={24} /><p>{t('admin.noVendors')}</p></div>}
+      {rows.length === 0 && <div className="empty"><EmptyArt kind="stall" className="empty-art" /><p>{t('admin.noVendors')}</p></div>}
       {rows.map((r) => {
         const isLive = r.verification_tier !== 'registered'
         return (

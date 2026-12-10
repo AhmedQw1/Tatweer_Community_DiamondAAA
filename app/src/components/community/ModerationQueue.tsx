@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { EmptyArt } from '../Illustrations'
 import Icon from '../Icon'
 import { friendlyError } from '../../lib/account'
 import { loadPost, resolveReports, timeAgo, type Post, type Report } from '../../lib/community'
@@ -102,7 +103,7 @@ export default function ModerationQueue({ adminId }: { adminId: string }) {
         <div className="skel" style={{ height: 80 }} />
       ) : groups.length === 0 ? (
         <div className="empty">
-          <Icon name="check" size={28} />
+          <EmptyArt kind="done" className="empty-art" />
           <p>{t('community.modEmpty')}</p>
           <span className="muted">{t('community.modHint')}</span>
         </div>
