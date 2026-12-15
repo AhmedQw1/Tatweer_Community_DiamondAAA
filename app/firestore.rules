@@ -10,7 +10,8 @@ rules_version = '2';
 //  - Vendors can't verify themselves. Only an admin can change verification_tier.
 //  - Anyone, even signed out, can read vendors that an admin has verified.
 //  - Visitors can't fake stamps or points: a check-in needs the shop's secret QR code,
-//    today's date from the server clock, and only one per place per day.
+//    today's date from the server clock, and only one per place per day. The Etihad Rail bonus
+//    is one per day and needs a check-in at that shop today.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -80,9 +81,29 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['reward', 'cost', 'createdAt'])
           && request.resource.data.keys().hasAll(['reward', 'cost', 'createdAt'])
           && request.resource.data.createdAt == request.time
+          // Kept in step with REWARD_COST in src/lib/rewards.ts.
           && ((request.resource.data.reward == 'coffee' && request.resource.data.cost == 100)
-            || (request.resource.data.reward == 'craft' && request.resource.data.cost == 200)
+            || (request.resource.data.reward == 'craft' && request.resource.data.cost == 150)
+            || (request.resource.data.reward == 'dates' && request.resource.data.cost == 250)
             || (request.resource.data.reward == 'stay' && request.resource.data.cost == 500));
+        allow update, delete: if false;
+      }
+
+      // ---- Etihad Rail bonus -------------------------------------------
+      // Written when the shop where the visitor just checked in has looked at their train ticket and tapped
+      // the button on the visitor's phone. One per day (the document is named after the day), only for today
+      // by the server clock, and only at a shop where the visitor has a check-in today. Can't be undone.
+      match /rail/{railDay} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow create: if isSelf(uid) && isVisitor()
+          && request.resource.data.keys().hasOnly(['vendorId', 'day', 'createdAt'])
+          && request.resource.data.keys().hasAll(['vendorId', 'day', 'createdAt'])
+          && request.resource.data.vendorId is string
+          && request.resource.data.day is int
+          && request.resource.data.day == uaeDay()
+          && railDay == string(request.resource.data.day)
+          && request.resource.data.createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(uid)/checkins/$(request.resource.data.vendorId + '_' + string(request.resource.data.day)));
         allow update, delete: if false;
       }
     }

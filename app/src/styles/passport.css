@@ -22,6 +22,13 @@
 
 .pp-note { margin-top: -10px; }
 
+/* Under the rewards title: how close the next reward is, and when the oldest points run out. */
+.pp-goal, .pp-expiry { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 600; }
+.pp-goal svg, .pp-expiry svg { flex: none; margin-top: 2px; }
+.pp-goal { background: var(--brand-soft); color: var(--brand-strong); }
+.pp-expiry { background: var(--surface-2, var(--surface)); color: var(--muted); font-weight: 500; }
+.pp-expiry.warn { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+
 /* Current level drawn on the card, and the Guest > Friend > Family ladder under it. */
 .pp-level { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pp-level-art { flex: none; width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 10px 22px -8px rgba(0, 0, 0, 0.5); }
@@ -56,9 +63,10 @@
   .pp-top, .pp-note { grid-column: 1 / -1; }
   .pp-card { grid-column: 1 / -1; }
   .pp-card-body { padding: 36px 40px 28px; min-height: 340px; max-width: 560px; }
-  .pp > section:nth-of-type(2) { grid-column: 1 / 8; }
-  .pp > section:nth-of-type(3) { grid-column: 8 / -1; }
-  .pp > section:nth-of-type(4) { grid-column: 1 / -1; }
+  .pp > section:nth-of-type(2) { grid-column: 1 / -1; }
+  .pp > section:nth-of-type(3) { grid-column: 1 / 8; }
+  .pp > section:nth-of-type(4) { grid-column: 8 / -1; }
+  .pp > section:nth-of-type(5) { grid-column: 1 / -1; }
   .pp-scan { grid-column: 1 / -1; max-width: 420px; }
   .stamp-cell .stamp, .stamp-cell .ill-stamp { max-width: 96px; }
 }
