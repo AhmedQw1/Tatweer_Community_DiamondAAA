@@ -53,6 +53,9 @@ const PATHS = {
   train: 'M7 3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 10h16M8.5 13.5h.01M15.5 13.5h.01M8 17l-3 4M16 17l3 4',
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1v1h6v-1c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3z',
   pinTop: 'M12 17v4M8 3h8l-1 6 3 4H6l3-4z',
+  car: 'M5 16V11l2-5h10l2 5v5M3 16h18v3h-3v-1H6v1H3zM5 11h14M7.5 13.5h.01M16.5 13.5h.01',
+  bus: 'M6 3h12a2 2 0 0 1 2 2v12H4V5a2 2 0 0 1 2-2zM4 11h16M4 7h16M7.5 14h.01M16.5 14h.01M6 17v3M18 17v3',
+  taxi: 'M9 3h6l1 3M5 16v-5l2-5h10l2 5v5M3 16h18v3h-3v-1H6v1H3zM5 11h14',
 }
 
 export type IconName = keyof typeof PATHS

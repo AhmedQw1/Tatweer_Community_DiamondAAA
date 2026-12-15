@@ -1,0 +1,70 @@
+/* ============ Getting here (trip planner) ============ */
+.trip { max-width: 760px; margin-inline: auto; }
+
+.trip-hero { position: relative; overflow: hidden; border-radius: 30px; color: #fff; background: linear-gradient(155deg, #1a4132, #0e231a 75%); box-shadow: var(--shadow); }
+.trip-hero-body { display: grid; gap: 12px; justify-items: start; padding: 22px 22px 24px; }
+.trip-hero h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); font-weight: 700; line-height: 1.15; }
+.trip-hero p { color: rgba(255, 255, 255, 0.88); max-width: 52ch; }
+
+/* The line diagram: Dubai > Abu Dhabi > Madinat Zayed > Liwa */
+.rail-line { width: 100%; margin-top: 6px; }
+.rail-line ol { display: flex; list-style: none; margin: 0; padding: 0; }
+.rail-line li { position: relative; flex: 1; display: grid; justify-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.8); }
+.rail-line li::before { content: ''; position: absolute; top: 6px; inset-inline-start: -50%; width: 100%; height: 3px; background: rgba(255, 255, 255, 0.35); }
+.rail-line li:first-child::before { display: none; }
+.rail-line li.dhafra { color: #fff; }
+.rail-line li.dhafra::before { background: var(--accent); }
+.rail-dot { position: relative; z-index: 1; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 3px solid #1a4132; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6); }
+.rail-line li.dhafra .rail-dot { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.rail-soon { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.75) !important; }
+
+.trip-origin { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .trip-origin { grid-template-columns: 1fr auto; align-items: center; } }
+.trip-count { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 50px; padding: 0 6px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.trip-count output { font-size: 1.1rem; font-weight: 700; }
+.trip-count .icon-btn { font-size: 1.3rem; font-weight: 700; }
+
+/* Season and festival notes */
+.trip-season { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius-sm); }
+.trip-season svg { flex: none; margin-top: 2px; }
+.trip-season p { margin-top: 2px; font-size: 0.92rem; }
+.trip-season.s-best { background: var(--ok-soft); color: var(--ok); }
+.trip-season.s-warm { background: var(--accent-soft); color: var(--accent-ink); }
+.trip-season.s-hot { background: var(--danger-soft); color: var(--danger); }
+.trip-season.s-festival { background: var(--info-soft); color: var(--info); }
+
+/* Option cards */
+.trip-opt { display: grid; gap: 12px; }
+.trip-opt.best { border: 2px solid var(--brand); }
+.trip-opt.off { box-shadow: none; background: var(--surface-2); }
+.trip-opt header { display: flex; gap: 12px; align-items: flex-start; }
+.trip-opt h3 { font-size: 1.1rem; font-weight: 700; }
+.trip-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); }
+.trip-ico.m-drive, .trip-ico.m-taxi { background: var(--accent-soft); color: var(--accent-ink); }
+.trip-ico.m-bus { background: var(--info-soft); color: var(--info); }
+.trip-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.badge.t-recommended { background: var(--brand); color: var(--on-brand); }
+.badge.t-fastest { background: var(--info-soft); color: var(--info); }
+.badge.t-cheapest { background: var(--ok-soft); color: var(--ok); }
+.badge.t-est { background: var(--warn-soft); color: var(--warn); }
+.trip-nums { text-align: end; white-space: nowrap; }
+.trip-nums strong { display: block; font-size: 1.15rem; font-weight: 800; }
+.trip-nums small { color: var(--muted); font-size: 0.85rem; }
+.trip-why { font-weight: 600; }
+.trip-steps { display: grid; gap: 6px; margin: 0; padding-inline-start: 20px; font-size: 0.93rem; }
+.trip-cost-note { font-size: 0.82rem; }
+.trip-opt .btn { justify-self: start; }
+
+/* Train times */
+.trip-times { display: grid; gap: 16px; }
+@media (min-width: 640px) { .trip-times { grid-template-columns: 1fr 1fr; } }
+.trip-times h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+.trip-times ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.trip-times li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 0.88rem; }
+.trip-times .leg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.trip-times .leg svg { color: var(--muted); }
+
+.trip-tips { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; font-size: 0.93rem; }
+.trip-sources summary { cursor: pointer; font-weight: 700; }
+.trip-sources ul { display: grid; gap: 6px; margin: 10px 0 0; padding-inline-start: 20px; font-size: 0.88rem; }
+.trip-sources a { color: var(--brand); overflow-wrap: anywhere; }

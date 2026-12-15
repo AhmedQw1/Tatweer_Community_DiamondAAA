@@ -87,6 +87,17 @@ export default function Home() {
       <InstallPrompt />
 
       <section>
+        <Link to="/getting-here" className="train-card reveal">
+          <span className="tile-ico"><Icon name="train" size={26} /></span>
+          <span className="grow">
+            <strong>{t('home.trainTitle')}</strong>
+            <small>{t('home.trainText')}</small>
+          </span>
+          <span className="btn sm">{t('home.trainCta')} <Icon name="arrow" size={16} className="flip" /></span>
+        </Link>
+      </section>
+
+      <section>
         <SectionHead title={t('home.categoriesTitle')} />
         <div className="cats">
           {CATEGORIES.map((c, i) => (

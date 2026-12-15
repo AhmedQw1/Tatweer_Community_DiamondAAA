@@ -17,7 +17,8 @@
     "admin": "Admin",
     "account": "Account",
     "community": "Majlis",
-    "myShop": "My shop"
+    "myShop": "My shop",
+    "gettingHere": "Getting here"
   },
   "home": {
     "eyebrow": "Liwa · Al Dhafra",
@@ -78,7 +79,10 @@
     "searchNone": "Nothing matches that yet.",
     "searchAll_one": "See it in Explore",
     "searchAll_other": "See all {{count}} in Explore",
-    "searchExplore": "Browse everything in Explore"
+    "searchExplore": "Browse everything in Explore",
+    "trainTitle": "Take the train to Liwa",
+    "trainText": "Etihad Rail now stops at Madinat Zayed and Liwa, about 1 h 20 min from Abu Dhabi. See the best way to get here from your city, with prices.",
+    "trainCta": "Plan your trip"
   },
   "passport": {
     "signInText": "Sign in to collect stamps and points when you visit.",
@@ -576,5 +580,145 @@
     "checked": "Shop: ticket checked",
     "doneTitle": "+{{n}} points!",
     "doneText": "Thanks for travelling by train. Your rail bonus is in your Darb."
+  },
+  "travel": {
+    "eyebrow": "New: Etihad Rail to Liwa",
+    "title": "Getting to Al Dhafra",
+    "intro": "Trains now run from Abu Dhabi to Madinat Zayed and Liwa. Tell us where you're starting and we'll show you the easiest way to get here, what it costs and how long it takes.",
+    "lineLabel": "Etihad Rail stops on the way to Al Dhafra",
+    "soon": "{{names}}: stations expected to open in early January 2027",
+    "soonMaybeOpen": "{{names}}: these stations may be open by now. Check the Etihad Rail app.",
+    "formTitle": "Plan your trip",
+    "from": "Starting from",
+    "useLocation": "Use my location",
+    "geo": {
+      "privacy": "Your location stays on your phone. We only use it to pick the nearest city.",
+      "found": "Closest starting point: {{place}}",
+      "denied": "We couldn't get your location. Pick your city from the list instead.",
+      "none": "This browser can't share your location. Pick your city from the list."
+    },
+    "to": "Going to",
+    "date": "Date",
+    "people": "People",
+    "fewer": "Fewer people",
+    "more": "More people",
+    "trip": "Trip",
+    "kind": {
+      "day": "Day trip",
+      "stay": "Staying over",
+      "oneway": "One way"
+    },
+    "car": "Car",
+    "noCar": "No car",
+    "haveCar": "I have a car",
+    "season": {
+      "best": {
+        "title": "Good time to visit",
+        "text": "November to March is the cool season and the best time for the dunes, farms and festivals. Days are warm and nights can get cold in the desert, so bring a jacket."
+      },
+      "warm": {
+        "title": "Getting warm",
+        "text": "Days can pass 35°C. Plan outdoor visits for early morning and late afternoon, and carry plenty of water."
+      },
+      "hot": {
+        "title": "Very hot season",
+        "text": "From May to September it often passes 45°C in Liwa. Most visitors come in winter. If you come now, stay indoors at midday, carry lots of water and never go into the dunes alone."
+      }
+    },
+    "festival": {
+      "title": "Liwa International Festival is on",
+      "text": "From {{from}} to {{to}} at Moreeb Dune. Entry to the main grounds is free. Etihad Rail runs four trains each way between Abu Dhabi and Liwa until 3 January."
+    },
+    "resultsTitle": "{{from}} to {{to}}",
+    "mode": {
+      "train": "Etihad Rail",
+      "drive": "Drive",
+      "bus": "Bus",
+      "taxi": "Taxi all the way"
+    },
+    "tag": {
+      "recommended": "Best for you",
+      "fastest": "Fastest",
+      "cheapest": "Cheapest",
+      "estimate": "Estimate",
+      "needsCar": "Needs a car"
+    },
+    "why": {
+      "train": "No long desert drive. You sit back for most of the way and arrive close to the oasis.",
+      "drive": "With a car, driving costs the least and you can stop where you like on the way.",
+      "bus": "The cheapest way without a car, if you don't mind a longer ride.",
+      "taxi": "The only door-to-door option here without a car. Agree the price before you set off."
+    },
+    "blocked": {
+      "notOpen": "The {{station}} station hasn't opened to passengers yet. Until it does, drive or take a taxi.",
+      "local": "You're already close by, so the train won't save you time. Drive or take a taxi."
+    },
+    "step": {
+      "access": {
+        "metro": "Take the metro to {{station}} station (about {{time}})",
+        "taxi": "Taxi to {{station}} station (about {{time}})",
+        "drive": "Drive to {{station}} station (about {{time}}). Parking is available."
+      },
+      "train": "Train {{from}} to {{to}}, {{time}}, from {{fare}} each",
+      "lastMile": {
+        "town": "Taxi from the station to where you're going (about {{time}}, around {{fare}})",
+        "moreeb": "Taxi from Liwa station to Moreeb Dune (about {{time}}, around {{fare}} each way)"
+      },
+      "drive": "About {{km}} km, about {{time}} without stops",
+      "bus": "Bus {{line}} from {{from}} to {{to}}, about {{time}}, around {{fare}} each",
+      "taxi": "About {{km}} km, about {{time}}"
+    },
+    "busStop": {
+      "dubai": "Ibn Battuta bus station",
+      "abu-dhabi": "Abu Dhabi central bus station",
+      "madinat-zayed": "Madinat Zayed",
+      "liwa": "Mezairaa (Liwa)"
+    },
+    "costFor": {
+      "oneway_one": "Total for 1 person, one way.",
+      "oneway_other": "Total for {{count}} people, one way.",
+      "return_one": "Total for 1 person, there and back.",
+      "return_other": "Total for {{count}} people, there and back.",
+      "trainFrom": "Train fares are the lowest Comfort price and go up as seats sell.",
+      "fuel": "Fuel only, at December 2026 prices.",
+      "taxi": "Metered price. For long trips drivers often agree a fixed price instead."
+    },
+    "book": "Book on Etihad Rail",
+    "aed": "AED {{n}}",
+    "durH": "{{h}} h",
+    "durM": "{{m}} min",
+    "durHM": "{{h}} h {{m}} min",
+    "timesTitle": "Trains on {{date}}",
+    "period": {
+      "festival": "Festival timetable: four trains each way between Abu Dhabi and Liwa, every day until 3 January 2027.",
+      "regular": "Normal timetable: about one train each way a day. Etihad Rail may add more, so check the app."
+    },
+    "dayTrip": {
+      "fits": "A day trip works: catch the {{dep}} train and the {{back}} train back, and you get about {{hours}} hours there.",
+      "short": "That's not much time. Think about staying the night.",
+      "none": "There's no train that gets you there and back on the same day. Stay the night, or drive.",
+      "noneDubai": "There's no train back to Dubai on the same evening. Stay the night, or take the train to Abu Dhabi and a taxi or bus on to Dubai."
+    },
+    "going": "Going",
+    "coming": "Coming back",
+    "nextDay": "after midnight",
+    "noTrains": "No trains found for this day.",
+    "noReturnDubai": "The last train from Abu Dhabi to Dubai leaves before the Liwa trains get in. Take a taxi or the E101 bus from Abu Dhabi, or stay the night.",
+    "feederUnknown": "We don't have the times for trains from {{station}} to Abu Dhabi. There are about three a day, so check the Etihad Rail app and leave at least 15 minutes to change trains.",
+    "timesNote": "Times are from Etihad Rail's announcements. They can change, so check your ticket.",
+    "tipsTitle": "Good to know",
+    "tips": {
+      "book": "Book on etihadrail.ae or the Etihad Rail app. You need your Emirates ID or passport, and every seat is reserved.",
+      "early": "Get to the station at least 30 minutes before your train.",
+      "fares": "Fares change with demand. Book early, especially at weekends and during the festival.",
+      "taxi": "Taxis wait at Liwa station. Careem, Uber and Yango work too, but cars can be scarce late at night, so book your ride back early.",
+      "bus": "Bus X60 leaves Abu Dhabi central bus station for Liwa at about {{x60}}, and is paid with a Hafilat card. Check times with Abu Dhabi Mobility first.",
+      "fuel": "If you drive, fill up before you leave the towns. Stations are far apart, and phone signal can drop in the desert.",
+      "heat": "Carry water, a hat and sunscreen, even in winter. Never drive onto the sand alone or without a 4x4."
+    },
+    "explore": "See places in Liwa",
+    "sourcesTitle": "Where this information comes from",
+    "sourcesText": "Checked on {{date}}. Prices and times change, so always confirm with Etihad Rail before you travel. Prices marked \"Estimate\" are our own calculation.",
+    "stayNight": "You can't get there and back by train on the same day on this date, so plan to stay the night."
   }
 }
