@@ -22,9 +22,10 @@ export default function Layout() {
 
   // Each role only sees its own areas: visitors collect stamps, vendors run their shop, admins moderate.
   const role = profile?.role
-  const links: { to: string; icon: IconName; label: string; end?: boolean }[] = [
+  const links: { to: string; icon: IconName; label: string; short?: string; end?: boolean }[] = [
     { to: '/', icon: 'home', label: t('nav.home'), end: true },
     { to: '/explore', icon: 'map', label: t('nav.explore') },
+    { to: '/getting-here', icon: 'train', label: t('nav.gettingHere'), short: t('nav.gettingHereShort') },
     { to: '/community', icon: 'chat', label: t('nav.community') },
   ]
   if (!user || role === 'visitor' || role === 'host') links.push({ to: '/passport', icon: 'passport', label: t('nav.passport') })
@@ -32,11 +33,12 @@ export default function Layout() {
   if (role === 'admin') links.push({ to: '/admin', icon: 'shield', label: t('nav.admin') })
   links.push({ to: '/login', icon: 'user', label: t('nav.account') })
 
-  const items = (size: number) =>
+  // The phone tab bar has room for short labels only, so a link can give a shorter one for it.
+  const items = (size: number, compact = false) =>
     links.map((l) => (
-      <NavLink key={l.to} to={l.to} end={l.end}>
+      <NavLink key={l.to} to={l.to} end={l.end} aria-label={compact && l.short ? l.label : undefined}>
         <Icon name={l.icon} size={size} />
-        <span>{l.label}</span>
+        <span>{compact && l.short ? l.short : l.label}</span>
       </NavLink>
     ))
 
@@ -77,7 +79,7 @@ export default function Layout() {
         </main>
       </div>
 
-      <nav className="tabbar" aria-label={t('common.menu')}>{items(22)}</nav>
+      <nav className="tabbar" aria-label={t('common.menu')}>{items(22, true)}</nav>
     </div>
   )
 }
