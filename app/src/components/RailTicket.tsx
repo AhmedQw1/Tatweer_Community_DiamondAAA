@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { friendlyError } from '../lib/account'
 import { claimRail } from '../hooks/useRailBonuses'
 import { EARN } from '../lib/rewards'
+import { useTilt } from '../hooks/useTilt'
 import Icon from './Icon'
 
 /**
@@ -17,6 +18,7 @@ export default function RailTicket({ uid, vendorId, vendorName, name, onClose }:
   const [now, setNow] = useState(() => new Date())
   const [state, setState] = useState<'show' | 'busy' | 'done'>('show')
   const [error, setError] = useState('')
+  const tilt = useTilt<HTMLDivElement>(7)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -47,7 +49,8 @@ export default function RailTicket({ uid, vendorId, vendorName, name, onClose }:
 
   return createPortal(
     <div className="ticket-backdrop" role="dialog" aria-modal="true" aria-labelledby="rail-title">
-      <div className="ticket">
+      <div className="ticket" ref={tilt}>
+        <span className="ticket-foil" aria-hidden="true" />
         <div className="sadu-band" aria-hidden="true" />
         {state === 'done' ? (
           <>

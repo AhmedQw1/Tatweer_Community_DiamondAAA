@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Landscape } from '../components/Art'
+import Landscape3D from '../components/Landscape3D'
 import { CategoryArt, EmptyArt, LevelArt, RegionStamp } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
@@ -84,7 +84,7 @@ export default function Passport() {
       </header>
 
       <section className="pp-card reveal" aria-label={t('passport.level')}>
-        <Landscape />
+        <Landscape3D variant="card" />
         <div className="pp-card-body">
           <div className="between">
             <span className="eyebrow"><Icon name="star" size={14} /> {t('passport.level')}</span>
@@ -134,7 +134,7 @@ export default function Passport() {
             const got = areas.has(a)
             return (
               <li key={a} className="stamp-cell reveal" style={stagger(i)}>
-                <RegionStamp area={a} earned={got} />
+                <span className={got ? 'coin' : 'coin off'}><RegionStamp area={a} earned={got} /></span>
                 <span>{t(`explore.areas.${a}`)}</span>
                 <small className={got ? 'got' : 'muted'}>{got ? t('passport.collected') : t('passport.locked')}</small>
               </li>

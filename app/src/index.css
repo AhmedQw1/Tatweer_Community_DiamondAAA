@@ -349,6 +349,15 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .landscape .star { fill: #fff; opacity: var(--star-o); animation: twinkle 4s ease-in-out infinite; }
 @keyframes twinkle { 50% { opacity: calc(var(--star-o) * 0.35); } }
 
+/* 3D hero (Landscape3D): the canvas fades in over the flat scene, which then hides; the near dune stays on top. */
+.scene3d { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.9s ease; pointer-events: none; }
+.scene3d.on { opacity: 1; }
+.scene3d canvas { display: block; width: 100%; height: 100%; }
+[dir='rtl'] .scene3d { transform: scaleX(-1); }
+.landscape > * { transition: opacity 0.9s ease; }
+.landscape.is-3d > * { opacity: 0; }
+.scene3d-near { animation: fade 0.9s ease backwards; }
+
 /* ---- Illustrations: flat shapes, no outlines, coloured from the --i-* tokens ---- */
 .ill { display: block; width: 100%; height: 100%; }
 [dir='rtl'] .ill { transform: scaleX(-1); }
@@ -710,6 +719,19 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .ticket-live::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); animation: blink 1s infinite alternate; }
 @keyframes blink { to { opacity: 0.2; } }
 .ticket .actions { display: grid; gap: 8px; }
+/* The ticket tilts in 3D (useTilt) and a foil shine drifts across it, so a still screenshot looks different. */
+.ticket {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out; animation: ticket-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+@keyframes ticket-in { from { transform: perspective(900px) rotateX(48deg) rotateY(0deg); opacity: 0; } }
+.ticket > .ticket-foil {
+  position: absolute; inset: 0; z-index: 1; margin: 0; pointer-events: none; opacity: 1;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.32) 44%, rgba(255, 210, 122, 0.26) 50%, rgba(120, 200, 255, 0.2) 56%, transparent 68%) no-repeat;
+  background-size: 260% 260%; background-position: calc(var(--gx, 50) * 1%) calc(var(--gy, 50) * 1%);
+  animation: foil 5s ease-in-out infinite alternate;
+}
+@keyframes foil { from { translate: -18% 0; } to { translate: 18% 0; } }
 
 /* How to earn points: four rows, what you do and what you get. Used on the Darb and the scan screen. */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

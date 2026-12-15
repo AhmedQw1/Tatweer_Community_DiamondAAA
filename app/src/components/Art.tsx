@@ -29,9 +29,21 @@ function Palm({ x, y, s }: { x: number; y: number; s: number }) {
   )
 }
 
-/** Hero scene: golden hour by day, a starry night in dark mode. Colours come from CSS variables. */
-export function Landscape({ className = '' }: { className?: string }) {
+const NEAR_DUNE = 'M0 326C160 300 300 310 440 328S680 342 800 312V360H0Z'
+
+/**
+ * Hero scene: golden hour by day, a starry night in dark mode. Colours come from CSS variables.
+ * `nearOnly` draws just the nearest dune, which Landscape3D lays over the 3D scene so it still melts into the page.
+ */
+export function Landscape({ className = '', nearOnly = false }: { className?: string; nearOnly?: boolean }) {
   const glow = useId()
+  if (nearOnly) {
+    return (
+      <svg className={`landscape ${className}`} viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <path d={NEAR_DUNE} className="dune-near" />
+      </svg>
+    )
+  }
   return (
     <svg className={`landscape ${className}`} viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <defs>
@@ -50,7 +62,7 @@ export function Landscape({ className = '' }: { className?: string }) {
       <Palm x={338} y={214} s={0.6} />
       <path d="M0 292C140 250 260 262 400 288S650 300 800 262V360H0Z" className="dune-mid" />
       <Palm x={556} y={226} s={1} />
-      <path d="M0 326C160 300 300 310 440 328S680 342 800 312V360H0Z" className="dune-near" />
+      <path d={NEAR_DUNE} className="dune-near" />
     </svg>
   )
 }

@@ -186,11 +186,23 @@ Signed in, it shows the profile card (initial, name, email, role badge), a link 
 
 All art is hand-drawn SVG in one style: flat shapes, no outlines, soft layered dunes, a sun by day and a moon with stars at night. Every colour comes from the theme, so the art works in light and dark mode, and nothing is a downloaded image.
 
-- **Hero landscape** on Home and the Darb card.
+- **Hero landscape** on Home and the Darb card (upgraded to 3D on capable devices, see below).
 - **Category scenes:** a dallah for Food, a sadu loom for Crafts, a watchtower for Heritage, palms for Nature, a tent for Stay, a festival camel for Events. Place covers reuse these with the sun moved per place so cards don't look identical (a stand-in until real photos).
 - **Region stamps:** a scalloped seal per region with its own scene, for example palms on high dunes for Liwa, a camel for Madinat Zayed, a dhow for Mirfa, flamingos for Ruwais and an island palm for Delma. Uncollected stamps are faded.
 - **Level art:** Guest is a traveller in kandura and ghutra arriving at the oasis, Friend is coffee being poured for you, Family is sitting around the fire at the tent.
 - **Empty states:** a fennec fox (nothing found), footprints toward a palm (no visits yet), the Darb booklet (sign in), cushions and coffee (quiet Majlis), a sleeping camel (all caught up), a shop stall, a stall with a QR sign (check-in), and a carved wooden door (staff only).
+
+### 3D touches
+
+A few places get depth, built so the app stays as light as before:
+
+- **3D hero scene** on Home and the Darb level card: low-poly dunes with a tall Moreeb-style dune behind, a palm oasis with swaying leaves, a round Liwa-style fort tower, and the sun, or the moon, stars and lit fort windows in dark mode. The camera drifts slowly and follows the mouse a little on computers.
+  - It is drawn with plain WebGL in `src/lib/desertScene.ts`: no 3D library and no model files, about 5 kB gzipped. The shapes are built from code when it starts.
+  - The flat SVG landscape always paints first. The 3D code loads only when the browser is idle, then fades in, so it never delays the first screen.
+  - It is skipped, and the flat landscape stays, when the visitor prefers reduced motion, has Data Saver on, the device reports under 4 GB of memory or under 4 CPU cores, WebGL is missing, or the GPU drops the context.
+  - It draws only while on screen and while the tab is visible, at 30 fps on phones, with the pixel count capped. If the first frames are slow it stops animating and keeps a still frame.
+- **Collected region stamps** on the Darb spin in like coins and tilt toward the cursor (CSS only).
+- **Reward ticket** tilts in 3D with the mouse, or with the phone on Android, and a foil shine keeps drifting across it, one more sign that it is live and not a screenshot (CSS plus a small `useTilt` hook). iPhones get the shine without the phone tilt, since iOS would ask for motion permission.
 
 ## User flows, step by step
 
@@ -408,9 +420,9 @@ The browser loads the app from Firebase Hosting, signs in with Firebase Auth, an
 **Code layout** (`app/`)
 
 - `src/pages/`: Home, Explore, Passport (the Darb), Checkin, Community (the Majlis), Login (also the Account view), Vendor, Admin.
-- `src/components/`: Layout, HomeSearch, PlacesMap, PlaceSheet, LocationPicker, ShopQr, RewardTicket, RoleSwitch, AdminVendors, InstallPrompt, Stepper, StampRow, Art and Illustrations (all SVG art), Icon, and `community/` (Composer, PostCard, ModerationQueue).
-- `src/hooks/`: auth (AuthProvider, useAuth), live data (useCheckins, useRedemptions, useVendor, useRequests, useShopQr, useCommunity, useVendorPlaces), and device state (useSaved, useTheme, useOnline, useInstall, useMediaQuery).
-- `src/lib/`: Firebase and Firestore setup, account creation and error messages, check-in logic and points, community board logic, vendor-to-place mapping, search, distance and Arabic text normalising, formatting, theme and install helpers.
+- `src/components/`: Layout, HomeSearch, PlacesMap, PlaceSheet, LocationPicker, ShopQr, RewardTicket, RoleSwitch, AdminVendors, InstallPrompt, Stepper, StampRow, Art and Illustrations (all SVG art), Landscape3D (loads the 3D hero), Icon, and `community/` (Composer, PostCard, ModerationQueue).
+- `src/hooks/`: auth (AuthProvider, useAuth), live data (useCheckins, useRedemptions, useVendor, useRequests, useShopQr, useCommunity, useVendorPlaces), and device state (useSaved, useTheme, useOnline, useInstall, useMediaQuery, useTilt).
+- `src/lib/`: Firebase and Firestore setup, account creation and error messages, check-in logic and points, community board logic, vendor-to-place mapping, search, distance and Arabic text normalising, formatting, theme and install helpers, and `desertScene.ts` (the WebGL hero scene).
 - `src/data/places.ts`: the demo catalogue, the six categories, the eight regions and their centres.
 - `src/i18n/`: language setup plus `en.json` and `ar.json`.
 - `firestore.rules`, `firebase.json`, `.firebaserc`, `vite.config.ts`, `tests/`.
