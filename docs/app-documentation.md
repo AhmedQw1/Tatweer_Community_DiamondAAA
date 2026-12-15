@@ -199,7 +199,8 @@ A few places get depth, built so the app stays as light as before:
 - **3D hero scene** on Home and the Darb level card: low-poly dunes with a tall Moreeb-style dune behind, a palm oasis with swaying leaves, a round Liwa-style fort tower, and the sun, or the moon, stars and lit fort windows in dark mode. The camera drifts slowly and follows the mouse a little on computers.
   - It is drawn with plain WebGL in `src/lib/desertScene.ts`: no 3D library and no model files, about 5 kB gzipped. The shapes are built from code when it starts.
   - The flat SVG landscape always paints first. The 3D code loads only when the browser is idle, then fades in, so it never delays the first screen.
-  - It is skipped, and the flat landscape stays, when the visitor prefers reduced motion, has Data Saver on, the device reports under 4 GB of memory or under 4 CPU cores, WebGL is missing, or the GPU drops the context.
+  - When the visitor prefers reduced motion (for example Windows "Animation effects" off), it shows as a still 3D frame with no movement.
+  - It is skipped, and the flat landscape stays, when the visitor has Data Saver on, the device reports under 4 GB of memory or under 4 CPU cores, WebGL is missing, or the GPU drops the context.
   - It draws only while on screen and while the tab is visible, at 30 fps on phones, with the pixel count capped. If the first frames are slow it stops animating and keeps a still frame.
 - **Collected region stamps** on the Darb spin in like coins and tilt toward the cursor (CSS only).
 - **Reward ticket** tilts in 3D with the mouse, or with the phone on Android, and a foil shine keeps drifting across it, one more sign that it is live and not a screenshot (CSS plus a small `useTilt` hook). iPhones get the shine without the phone tilt, since iOS would ask for motion permission.
