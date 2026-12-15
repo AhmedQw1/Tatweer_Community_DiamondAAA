@@ -46,6 +46,7 @@ Full documentation of every screen, flow, data model and rule: [docs/app-documen
 - **Installable and offline-aware.** Works as a PWA, caches fonts and visited map tiles, and shows an offline notice.
 - **Plain, local wording.** All copy follows [the voice guide](docs/voice-guide.md).
 - **Light and dark themes.** A desert "Dunes and Sadu" look, with a dark night variant.
+- **Light 3D touches.** A low-poly 3D desert with an oasis and a Liwa fort on Home and the Darb card (plain WebGL, about 5 kB, loaded after the page is ready and skipped on low-end devices or with reduced motion), coin-like stamps, and a tilting reward ticket with a moving foil shine.
 
 ## Status
 

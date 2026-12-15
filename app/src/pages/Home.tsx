@@ -1,7 +1,8 @@
 import { lazy, Suspense, useMemo, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Landscape, PlaceArt } from '../components/Art'
+import { PlaceArt } from '../components/Art'
+import Landscape3D from '../components/Landscape3D'
 import { CategoryArt } from '../components/Illustrations'
 import Icon, { type IconName } from '../components/Icon'
 import HomeSearch from '../components/HomeSearch'
@@ -68,7 +69,7 @@ export default function Home() {
   return (
     <div className="home">
       <section className="hero reveal">
-        <Landscape />
+        <Landscape3D />
         <div className="hero-body">
           <span className="eyebrow"><Icon name="sparkles" size={14} /> {t('home.eyebrow')}</span>
           <h1>{firstName ? t('home.welcomeBack', { name: firstName }) : t('home.heroTitle')}</h1>

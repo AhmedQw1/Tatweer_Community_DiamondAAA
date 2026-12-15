@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { friendlyError } from '../lib/account'
 import { redeem, type RewardKey } from '../hooks/useRedemptions'
+import { useTilt } from '../hooks/useTilt'
 import Icon from './Icon'
 import { CategoryArt } from './Illustrations'
 import type { CategoryId } from '../data/places'
 
 /**
  * Full-screen "show this to the vendor" ticket. The clock ticks every second so a screenshot is easy to spot.
+ * It tilts in 3D with the mouse or the phone, and a foil shine keeps moving across it, another sign it is live.
  * The vendor taps "Reward given" on the visitor's phone, which spends the points so the same reward can't be shown twice.
  */
 export default function RewardTicket({ uid, name, reward, art, onClose }: {
@@ -18,6 +20,7 @@ export default function RewardTicket({ uid, name, reward, art, onClose }: {
   const [now, setNow] = useState(() => new Date())
   const [state, setState] = useState<'show' | 'busy' | 'done'>('show')
   const [error, setError] = useState('')
+  const tilt = useTilt<HTMLDivElement>(7)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -48,7 +51,8 @@ export default function RewardTicket({ uid, name, reward, art, onClose }: {
 
   return createPortal(
     <div className="ticket-backdrop" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
-      <div className="ticket">
+      <div className="ticket" ref={tilt}>
+        <span className="ticket-foil" aria-hidden="true" />
         <div className="sadu-band" aria-hidden="true" />
         {state === 'done' ? (
           <>
