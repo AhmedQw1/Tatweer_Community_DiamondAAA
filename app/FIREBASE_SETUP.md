@@ -16,11 +16,14 @@ What the rules do:
 - Anyone, even signed out, can read verified vendors. Unverified listings are only visible to their owner and admins.
 - Vendors can send a verification request for themselves only; only admins can approve, reject or ask for more info.
 - People can read only their own profile.
-- Check-ins can't be faked: each needs the shop's secret QR code, the date comes from Google's clock (not the phone), only one check-in per place per day, and nobody can edit or delete one. Points are never stored, the app adds them up from the check-ins.
+- Check-ins can't be faked: each needs the shop's live QR code (it changes every 30 seconds and is checked with SHA-256 inside the rules, so no Cloud Functions are needed), the date comes from Google's clock (not the phone), only one check-in per place per day, and nobody can edit or delete one. Points are never stored, the app adds them up from the check-ins.
 - A shop's secret QR code is only visible to that shop and admins.
 - Using a reward records it under the visitor's account at the reward's real cost (100, 200 or 500 points), and it can't be undone.
 
-**Whenever `firestore.rules` changes, publish it again.** The automatic deploy only updates the website, not the rules. The latest change (December 2026) added account-type switching and rewards; without it those show "You don't have permission".
+- Once a shop is verified, its owner's edits go to `vendor_changes` and wait for an admin. Shop photos live in `vendor_photos`.
+- Asking to be verified and posting on the board need a confirmed email address.
+
+**Whenever `firestore.rules` changes, publish it again.** The automatic deploy only updates the website, not the rules. The latest change (mid-December 2026) added live QR codes, the review of changes to verified shops, shop photos and email confirmation. Publish the rules and the website together: the new website makes live codes the old rules don't accept, and the new rules refuse the old fixed codes.
 
 Prefer the command line? From the `app` folder: `npx firebase-tools login`, then `npx firebase-tools deploy --only firestore:rules --project <your-project-id>`.
 
@@ -49,14 +52,14 @@ An admin can also open **Admin > Vendors** and click **Remove verification** to 
 
 ## 4. Try a check-in
 
-1. Sign in as the verified vendor and open **My shop**. The QR code is on that page. Show it on screen, click **Download**, or **Print** it.
+1. Sign in as the verified vendor and open **My shop**. The live QR code is on that page; it changes every 30 seconds. Tap **Show full screen** for the counter.
 2. On another phone, sign up as a **Visitor**, open **Passport** and tap **Scan a QR to check in**. Allow the camera.
 3. Point it at the QR. The visitor gets a stamp and 50 points; the vendor's **Visitors** counter goes up straight away.
 4. Scanning the same shop again the same day says "already checked in". Coming back another day gives 10 points.
 
 Visitors can also scan the QR with their normal phone camera: it opens the app on the check-in page, and if they're signed out they sign in and land back on it.
 
-If a QR code leaks (for example someone posts a photo of it), the vendor taps **New code**. The old code stops working at once.
+A photo of the code stops working after about a minute. If the vendor's phone or account may have been in someone else's hands, they tap **New secret**.
 
 The camera only works on a secure (https) address or on localhost. The live app at https://tatweer-8ce97.web.app is https, so it works there.
 

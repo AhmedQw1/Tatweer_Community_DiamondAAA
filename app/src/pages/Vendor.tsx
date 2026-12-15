@@ -1,16 +1,17 @@
-import { lazy, Suspense, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { addDoc, collection, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/db'
 import { createAccount, friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
-import { useVendor, type Tier, type Vendor } from '../hooks/useVendor'
+import { useVendor, useVendorChanges, type PendingChange, type Tier, type Vendor, type VendorChanges } from '../hooks/useVendor'
 import { useMyRequests, type RequestStatus, type VerificationRequest } from '../hooks/useRequests'
 import Field from '../components/Field'
 import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import ShopQr from '../components/ShopQr'
+import ConfirmEmail from '../components/ConfirmEmail'
 import Stepper from '../components/Stepper'
 import RoleSwitch from '../components/RoleSwitch'
 import { useShopVisits } from '../hooks/useShopQr'
@@ -68,24 +69,71 @@ function AccountStep() {
   )
 }
 
+type PhotoState = { photo: string; thumb: string } | 'removed' | null
+
+/** Shop photo picker: shrinks the photo on the phone and shows a preview. */
+function PhotoPicker({ current, value, onChange }: { current?: string; value: PhotoState; onChange: (v: PhotoState) => void }) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const preview = value === 'removed' ? '' : value ? value.thumb : current ?? ''
+
+  async function pick(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setError('')
+    setBusy(true)
+    try {
+      const { preparePhoto } = await import('../lib/photo')
+      onChange(await preparePhoto(file))
+    } catch {
+      setError(t('vendor.photoError'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="field photo-field">
+      <span>{t('vendor.photo')}</span>
+      {preview ? <img className="photo-preview" src={preview} alt={t('vendor.photoPreview')} /> : <div className="photo-preview empty-photo"><Icon name="store" size={28} /></div>}
+      <small className="muted">{t('vendor.photoHelp')}</small>
+      <div className="actions">
+        <label className="btn secondary sm">
+          {busy && <span className="spinner" />} {preview ? t('vendor.photoChange') : t('vendor.photoAdd')}
+          <input type="file" accept="image/*" hidden onChange={pick} />
+        </label>
+        {preview && <button type="button" className="btn secondary sm" onClick={() => onChange('removed')}>{t('vendor.photoRemove')}</button>}
+      </div>
+      {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+    </div>
+  )
+}
+
 function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; onDone?: () => void }) {
   const { t } = useTranslation()
+  // `name` holds the English name, or the Arabic one when the shop has no English name.
   const [f, setF] = useState(() =>
     initial
       ? {
-          name: initial.name, category: initial.category, village: initial.village,
-          story: initial.story ?? '', whatsapp: initial.whatsapp ?? '',
+          name: initial.name_ar && initial.name === initial.name_ar ? '' : initial.name, name_ar: initial.name_ar ?? '',
+          category: initial.category, village: initial.village,
+          story: initial.story_ar && initial.story === initial.story_ar ? '' : initial.story ?? '', story_ar: initial.story_ar ?? '',
+          whatsapp: initial.whatsapp ?? '',
         }
-      : { name: '', category: 'dates', village: '', story: '', whatsapp: '' },
+      : { name: '', name_ar: '', category: 'dates', village: '', story: '', story_ar: '', whatsapp: '' },
   )
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(() =>
     initial && Number.isFinite(Number(initial.lat)) && Number.isFinite(Number(initial.lng)) && (initial.lat || initial.lng)
       ? { lat: Number(initial.lat), lng: Number(initial.lng) }
       : null,
   )
+  const [photo, setPhoto] = useState<PhotoState>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
+  const verified = initial?.verification_tier === 'verified' || initial?.verification_tier === 'producer'
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -94,19 +142,47 @@ function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; 
       setError(t('vendor.pinMissing'))
       return
     }
-    setBusy(true)
-    const details = {
-      name: f.name.trim(), category: f.category, village: f.village.trim(),
-      lat: pos.lat, lng: pos.lng, story: f.story.trim(), whatsapp: f.whatsapp.trim(),
+    const en = f.name.trim()
+    const ar = f.name_ar.trim()
+    if (!en && !ar) {
+      setError(t('vendor.nameMissing'))
+      return
     }
+    setBusy(true)
+    const storyEn = f.story.trim()
+    const storyAr = f.story_ar.trim()
+    const details: VendorChanges = {
+      name: en || ar, name_ar: ar, category: f.category, village: f.village.trim(),
+      lat: pos.lat, lng: pos.lng, story: storyEn || storyAr, story_ar: storyAr, whatsapp: f.whatsapp.trim(),
+    }
+    if (photo) details.thumb = photo === 'removed' ? '' : photo.thumb
     try {
+      if (initial && verified) {
+        // A verified shop stays live with its checked details; the changes wait for an admin.
+        const changes: VendorChanges = {}
+        for (const [k, v] of Object.entries(details) as [keyof VendorChanges, string | number][]) {
+          if (v !== ((initial as Record<string, unknown>)[k] ?? '')) (changes as Record<string, unknown>)[k] = v
+        }
+        if (photo) changes.photo = photo === 'removed' ? '' : photo.photo
+        if (Object.keys(changes).length) {
+          await setDoc(doc(db, 'vendor_changes', uid), { changes, status: 'pending', createdAt: serverTimestamp() })
+        }
+        setBusy(false)
+        onDone?.()
+        return
+      }
       if (initial) {
         // Editing never touches the verification level; the rules refuse that anyway.
         await updateDoc(doc(db, 'vendors', uid), details)
-        setBusy(false)
-        onDone?.()
       } else {
         await setDoc(doc(db, 'vendors', uid), { ...details, verification_tier: 'registered', createdAt: serverTimestamp() })
+      }
+      // The full photo is saved after the listing, because the rules check the listing exists.
+      if (photo === 'removed') await deleteDoc(doc(db, 'vendor_photos', uid))
+      else if (photo) await setDoc(doc(db, 'vendor_photos', uid), { data: photo.photo, updatedAt: serverTimestamp() })
+      if (initial) {
+        setBusy(false)
+        onDone?.()
       }
     } catch (err) {
       setError(friendlyError(err, t))
@@ -116,9 +192,14 @@ function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; 
 
   const form = (
       <form onSubmit={submit} className="card form">
-        <Field label={t('vendor.name')} id="p-name">
-          <input id="p-name" required value={f.name} onChange={set('name')} />
+        {verified && <div className="alert info" role="note"><Icon name="shield" size={18} /> {t('vendor.reviewNote')}</div>}
+        <Field label={t('vendor.nameEn')} id="p-name">
+          <input id="p-name" lang="en" dir="ltr" maxLength={80} value={f.name} onChange={set('name')} />
         </Field>
+        <Field label={t('vendor.nameAr')} id="p-name-ar">
+          <input id="p-name-ar" lang="ar" dir="rtl" maxLength={80} value={f.name_ar} onChange={set('name_ar')} />
+        </Field>
+        <small className="muted">{t('vendor.bilingualHelp')}</small>
         <fieldset className="chips">
           <legend>{t('vendor.category')}</legend>
           {CATEGORIES.map((c) => (
@@ -134,14 +215,18 @@ function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; 
         <Suspense fallback={<div className="skel loc-map" aria-busy="true" />}>
           <LocationPicker value={pos} onChange={setPos} />
         </Suspense>
-        <Field label={t('vendor.story')} id="p-story">
-          <textarea id="p-story" rows={4} value={f.story} onChange={set('story')} />
+        <PhotoPicker current={initial?.thumb} value={photo} onChange={setPhoto} />
+        <Field label={t('vendor.storyEn')} id="p-story">
+          <textarea id="p-story" lang="en" dir="ltr" rows={4} maxLength={600} value={f.story} onChange={set('story')} />
+        </Field>
+        <Field label={t('vendor.storyAr')} id="p-story-ar">
+          <textarea id="p-story-ar" lang="ar" dir="rtl" rows={4} maxLength={600} value={f.story_ar} onChange={set('story_ar')} />
         </Field>
         <Field label={t('vendor.whatsapp')} id="p-wa">
           <input id="p-wa" type="tel" required inputMode="tel" autoComplete="tel" value={f.whatsapp} onChange={set('whatsapp')} />
         </Field>
         {error && <div className="alert" role="alert"><Icon name="alert" size={18} /> {error}</div>}
-        <button type="submit" className="btn block" disabled={busy}><Busy on={busy} /> {t('vendor.save')}</button>
+        <button type="submit" className="btn block" disabled={busy}><Busy on={busy} /> {verified ? t('vendor.sendChanges') : t('vendor.save')}</button>
         {onDone && <button type="button" className="btn secondary block" onClick={onDone}>{t('vendor.cancel')}</button>}
       </form>
   )
@@ -155,8 +240,31 @@ function ProfileForm({ uid, initial, onDone }: { uid: string; initial?: Vendor; 
   )
 }
 
+const FIELD_KEYS = ['name', 'name_ar', 'category', 'village', 'lat', 'story', 'story_ar', 'whatsapp', 'photo'] as const
+
+/** Changes to a verified shop that are waiting for an admin, or were declined. */
+function PendingChanges({ uid, change }: { uid: string; change: PendingChange }) {
+  const { t } = useTranslation()
+  const declined = change.status === 'declined'
+  const fields = FIELD_KEYS.filter((k) => k in change.changes || (k === 'photo' && 'thumb' in change.changes))
+  return (
+    <section className={`card go-live${declined ? '' : ' waiting'}`} role="status">
+      <h2 className="section-title">
+        <Icon name={declined ? 'alert' : 'clock'} size={20} /> {declined ? t('vendor.changes.declinedTitle') : t('vendor.changes.waitingTitle')}
+      </h2>
+      <p>{declined ? t('vendor.changes.declinedText') : t('vendor.changes.waitingText')}</p>
+      {declined && change.reason && <p className="muted">{t('vendor.reasonLabel')}: {change.reason}</p>}
+      <p className="muted">{t('vendor.changes.fields')}: {fields.map((k) => t(`vendor.changes.field.${k}`)).join(', ')}</p>
+      <button className="btn secondary sm" onClick={() => deleteDoc(doc(db, 'vendor_changes', uid)).catch(() => {})}>
+        {declined ? t('vendor.changes.dismiss') : t('vendor.changes.withdraw')}
+      </button>
+    </section>
+  )
+}
+
 function VerifyStep({ uid, vendorName }: { uid: string; vendorName: string }) {
   const { t } = useTranslation()
+  const { emailVerified } = useAuth()
   const [route, setRoute] = useState('licence')
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
@@ -178,6 +286,9 @@ function VerifyStep({ uid, vendorName }: { uid: string; vendorName: string }) {
       setBusy(false)
     }
   }
+
+  // The rules only take a request from a confirmed email, so ask for that first.
+  if (!emailVerified) return <ConfirmEmail reason="golive" />
 
   return (
     <form onSubmit={submit} className="card form">
@@ -223,7 +334,7 @@ const STATUS_ICON: Record<RequestStatus, 'clock' | 'check' | 'alert'> = {
 }
 
 function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { items } = useMyRequests(uid)
   const tier = vendor.verification_tier
   const tierIndex = TIERS.indexOf(tier)
@@ -234,13 +345,15 @@ function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
   const visits = useShopVisits(uid)
   const [editing, setEditing] = useState(false)
   const verified = tier === 'verified' || tier === 'producer'
+  const change = useVendorChanges(uid, verified)
+  const shownName = i18n.language === 'ar' ? vendor.name_ar || vendor.name : vendor.name
 
   return (
     <div className="stack">
       <section className="card vendor-head">
-        <span className="avatar lg">{vendor.name.charAt(0).toUpperCase()}</span>
+        {vendor.thumb ? <img className="avatar lg photo" src={vendor.thumb} alt="" /> : <span className="avatar lg">{shownName.charAt(0).toUpperCase()}</span>}
         <div className="grow">
-          <h1 className="page-title">{vendor.name}</h1>
+          <h1 className="page-title">{shownName}</h1>
           <span className="muted">{vendor.village} · {t(`vendor.categories.${vendor.category}`)}</span>
         </div>
         <button className="btn secondary sm" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>
@@ -249,6 +362,8 @@ function Dashboard({ uid, vendor }: { uid: string; vendor: Vendor }) {
       </section>
 
       {editing && <ProfileForm uid={uid} initial={vendor} onDone={() => setEditing(false)} />}
+
+      {change && !editing && <PendingChanges uid={uid} change={change} />}
 
       {!verified && <GoLive pending={pending} latest={latest} />}
 

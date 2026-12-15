@@ -38,11 +38,14 @@ Full documentation of every screen, flow, data model and rule: [docs/app-documen
 - **Trust tiers.** Registered, Verified, and Made in Al Dhafra (verified, and grown or made in the region), shown as a badge on every listing.
 - **Explore.** Search, category and region filters, "near me" sorting, list and map views side by side on desktop, and a details sheet you can swipe away on phones.
 - **Saved places.** Heart any place and filter to your saved list. Stored on the device.
-- **QR check-in.** Every verified shop gets its own QR code (download or print). Visitors scan it with the app's camera to collect a stamp and points: +50 for a new place, +50 more for a new region, +20 for a return visit on another day, and +100 for arriving by Etihad Rail. One check-in per place per day, using the server's clock. The first stamp is worth a free Arabic coffee.
+- **Live QR check-in.** Every verified shop shows a QR code on the vendor's phone that changes every 30 seconds, so a photo of it soon stops working. A full-screen counter mode keeps the screen awake, and codes are made on the phone, so it works with no signal. Visitors scan it to collect a stamp and points: +50 for a new place, +50 more for a new region, +20 for a return visit on another day, and +100 for arriving by Etihad Rail. One check-in per place per day, using the server's clock. The first stamp is worth a free Arabic coffee.
+- **Changes are re-checked.** Once a shop is verified, edits to its name, location, photo or story wait for an admin. The shop stays live with its checked details until then.
+- **Real photos.** Vendors add a photo of their shop (shrunk on the phone, no paid storage needed). Public places use credited, Creative Commons photos from Wikimedia Commons.
+- **Email confirmation.** New accounts get a confirmation email in their language. Confirming is needed to post on the Majlis and for a shop to ask to go live; collecting stamps and using rewards never waits for it.
 - **Darb (the stamp trail).** Eight region stamps, three levels (Guest, Friend, Family), and four rewards (coffee, crafts, Liwa dates, a desert camp night) that are used in the shop. Points last for the season they were earned in plus a month, with a warning before they run out: the visitor shows a reward ticket (with a ticking clock) and the vendor confirms it on the visitor's phone, which spends the points.
 - **Vendor flow.** Create an account, add the shop (set the location with "Use my current location" or by tapping a satellite map), and request verification. A clear status shows the vendor they are not on the map until they are verified. Vendors see their visitor counts.
 - **Majlis (community board).** News, offers, events, questions and tips, with reporting and admin moderation.
-- **Arabic and English.** Full RTL layout, with one typeface (Readex Pro) designed for both scripts.
+- **Arabic and English.** Full RTL layout, with one typeface (Readex Pro) designed for both scripts. Vendors give their name and story in either language or both, and each visitor sees their own language when it's there.
 - **Installable and offline-aware.** Works as a PWA, caches fonts and visited map tiles, and shows an offline notice.
 - **Plain, local wording.** All copy follows [the voice guide](docs/voice-guide.md).
 - **Light and dark themes.** A desert "Dunes and Sadu" look, with a dark night variant.
@@ -55,7 +58,9 @@ Full documentation of every screen, flow, data model and rule: [docs/app-documen
 | Sign-up, sign-in, roles | Working (Firebase Auth) |
 | Vendor registration and admin verification | Working, real-time (Firestore) |
 | Explore and map | Working. Shows verified vendors live from Firestore, plus public heritage and nature spots |
-| QR check-in, stamps and points | **Working.** Checked by the security rules (secret code, server date, one per place per day) |
+| QR check-in, stamps and points | **Working.** Live code that changes every 30 seconds, checked by the security rules (SHA-256 of the shop's secret and the time, server date, one per place per day) |
+| Changes to verified shops | Working: reviewed by an admin before they go live |
+| Email confirmation | Working: needed to post and to ask to go live |
 | Rewards | Working: live reward pass shown to the vendor, points spent when the vendor confirms |
 | Events ("Happening soon") | Demo data for now |
 | Community board | Working, with reporting and moderation |
@@ -132,7 +137,7 @@ app/
 
 - **Plain CSS with design tokens** instead of a UI framework, so the bundle stays small.
 - **Code splitting.** Leaflet and Firestore load only when needed, and other screens are prefetched when the browser is idle.
-- **Firestore collections:** `users/{uid}` (role) with `checkins` and `redemptions` under it, `vendors/{uid}` (profile and `verification_tier`) with `visits`, `vendor_secrets/{uid}` (the code inside each shop's QR), `verification_requests` (review queue), and `posts`, `reports`, `post_limits` for the board.
+- **Firestore collections:** `users/{uid}` (role) with `checkins` and `redemptions` under it, `vendors/{uid}` (profile in English and Arabic, small cover photo and `verification_tier`) with `visits`, `vendor_photos/{uid}` (full shop photo), `vendor_changes/{uid}` (edits to a verified shop waiting for review), `vendor_secrets/{uid}` (the secret the live QR codes are made from), `verification_requests` (review queue), and `posts`, `reports`, `post_limits` for the board.
 - **Points are never stored.** They are added up from check-ins, and each check-in is validated by the security rules.
 
 ## Roadmap
@@ -143,13 +148,11 @@ app/
 - [x] Deploy to Firebase Hosting
 - [x] Rewards that can be used at the shop
 - [x] Vendors set their location on a map, and can fix a wrong account type
-- [ ] Rotating QR codes, so a photo of a shop's code stops working (needs Cloud Functions)
-- [ ] Re-check a verified shop when its name or details change
-- [ ] Real events added by vendors and the team, instead of demo events
-- [ ] Vendor names and stories in both Arabic and English
-- [ ] Email verification at sign-up
-- [ ] Youth host role (guiding visitors, hosting events)
-- [ ] Real photos for places
+- [x] Rotating QR codes, so a photo of a shop's code stops working (checked by the security rules, no Cloud Functions needed)
+- [x] Re-check a verified shop when its name or details change
+- [x] Vendor names and stories in both Arabic and English
+- [x] Email verification at sign-up
+- [x] Real photos for places (vendor photos, and licensed photos of public places)
 
 ## Author
 
