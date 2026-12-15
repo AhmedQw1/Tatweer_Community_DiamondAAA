@@ -5,6 +5,7 @@ import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import Composer from '../components/community/Composer'
+import ConfirmEmail from '../components/ConfirmEmail'
 import PostCard from '../components/community/PostCard'
 import { useAuth } from '../hooks/useAuth'
 import { usePosts } from '../hooks/useCommunity'
@@ -16,7 +17,7 @@ type Filter = 'all' | 'official' | PostType
 
 export default function Community() {
   const { t } = useTranslation()
-  const { user, profile, loading: authLoading } = useAuth()
+  const { user, profile, loading: authLoading, emailVerified } = useAuth()
   const isAdmin = profile?.role === 'admin'
   const { posts, loading, failed } = usePosts(isAdmin)
   const { places } = useVendorPlaces()
@@ -36,7 +37,9 @@ export default function Community() {
         <p className="muted">{t('community.subtitle')}</p>
       </div>
 
-      {authLoading ? null : user && profile ? (
+      {authLoading ? null : user && profile && !emailVerified ? (
+        <ConfirmEmail reason="post" />
+      ) : user && profile ? (
         <Composer profile={profile} uid={user.uid} places={places} />
       ) : (
         <div className="card join-card">

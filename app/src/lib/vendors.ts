@@ -1,4 +1,4 @@
-import { collection, onSnapshot, query, where } from 'firebase/firestore'
+import { collection, doc, getDoc, onSnapshot, query, where } from 'firebase/firestore'
 import { db } from './db'
 import { AREA_CENTERS, type AreaId, type CategoryId, type Place } from '../data/places'
 import type { Vendor } from '../hooks/useVendor'
@@ -26,7 +26,11 @@ function toPlace(id: string, v: Vendor): Place | null {
   const lat = Number(v.lat)
   const lng = Number(v.lng)
   if (!v.name || !Number.isFinite(lat) || !Number.isFinite(lng)) return null
-  const text = v.story || v.village || ''
+  // English and Arabic each fall back to the other, so a shop with only one language still shows everywhere.
+  const nameEn = v.name || v.name_ar || ''
+  const nameAr = v.name_ar || v.name
+  const storyEn = v.story || v.story_ar || v.village || ''
+  const storyAr = v.story_ar || v.story || v.village || ''
   return {
     id: `v-${id}`,
     category: CATEGORY_MAP[v.category] ?? 'crafts',
@@ -34,9 +38,10 @@ function toPlace(id: string, v: Vendor): Place | null {
     lat,
     lng,
     tier: v.verification_tier,
-    name: { en: v.name, ar: v.name },
-    text: { en: text, ar: text },
+    name: { en: nameEn, ar: nameAr },
+    text: { en: storyEn, ar: storyAr },
     whatsapp: v.whatsapp || undefined,
+    thumb: v.thumb || undefined,
   }
 }
 
@@ -47,4 +52,11 @@ export function watchVerifiedVendors(onChange: (places: Place[]) => void, onErro
     (snap) => onChange(snap.docs.map((d) => toPlace(d.id, d.data() as Vendor)).filter((p): p is Place => p !== null)),
     onError,
   )
+}
+
+/** A vendor's full-size photo, or null. Loaded only when someone opens the shop, since it can be ~250 KB. */
+export async function loadVendorPhoto(vendorId: string) {
+  const snap = await getDoc(doc(db, 'vendor_photos', vendorId)).catch(() => null)
+  const data = snap?.data()?.data
+  return typeof data === 'string' ? data : null
 }

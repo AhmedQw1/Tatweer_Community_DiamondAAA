@@ -13,6 +13,45 @@ interface Props {
   onClose: () => void
 }
 
+/** The place's photo: a public place's licensed photo, or a vendor's own, which loads only now. */
+function SheetPhoto({ place, lang }: { place: Place; lang: 'en' | 'ar' }) {
+  const { t } = useTranslation()
+  const vendorId = place.id.startsWith('v-') ? place.id.slice(2) : null
+  const [full, setFull] = useState<{ id: string; src: string } | null>(null)
+
+  useEffect(() => {
+    if (!vendorId || !place.thumb) return
+    let cancelled = false
+    import('../lib/vendors').then(({ loadVendorPhoto }) =>
+      loadVendorPhoto(vendorId).then((src) => !cancelled && src && setFull({ id: vendorId, src })),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [vendorId, place.thumb])
+
+  if (place.photo) {
+    const p = place.photo
+    return (
+      <figure className="sheet-photo">
+        <img src={p.src} alt={p.caption?.[lang] ?? place.name[lang]} />
+        <figcaption>
+          {p.caption && <>{p.caption[lang]} · </>}
+          <a href={p.source} target="_blank" rel="noopener noreferrer">{t('explore.photoCredit', { author: p.author, license: p.license })}</a>
+        </figcaption>
+      </figure>
+    )
+  }
+  if (!place.thumb) return null
+  const src = full?.id === vendorId ? full.src : place.thumb
+  return (
+    <figure className="sheet-photo">
+      <img src={src} alt={t('explore.photoOf', { name: place.name[lang] })} />
+      <figcaption>{t('explore.photoByVendor')}</figcaption>
+    </figure>
+  )
+}
+
 export default function PlaceSheet({ place, distance, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ar' ? 'ar' : 'en'
@@ -98,6 +137,8 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
             <Icon name="x" size={20} />
           </button>
         </div>
+
+        <SheetPhoto place={place} lang={lang} />
 
         {(place.tier || place.date) && (
           <div className="sheet-meta">

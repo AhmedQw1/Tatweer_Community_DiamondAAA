@@ -10,6 +10,7 @@ import Field from '../components/Field'
 import Icon, { type IconName } from '../components/Icon'
 import Logo from '../components/Logo'
 import RoleSwitch from '../components/RoleSwitch'
+import ConfirmEmail from '../components/ConfirmEmail'
 import { useVendor } from '../hooks/useVendor'
 
 type Mode = 'in' | 'up' | 'forgot'
@@ -57,6 +58,8 @@ function AccountView() {
           {profile && <span className={`badge ${profile.role}`}>{t(`roles.${profile.role}`)}</span>}
         </div>
       </section>
+
+      <ConfirmEmail reason="account" />
 
       {profile?.role === 'vendor' && (
         <Link to="/vendor" className="card row-link">

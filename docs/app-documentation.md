@@ -128,7 +128,9 @@ Vendors never type coordinates. The picker offers a big **Use my current locatio
 - **Header:** shop initial, name, village and category, and **Edit details** (opens the same profile form; editing never changes the tier).
 - **Go-live status** while not verified: "Your shop is not on the map yet" with three steps (send a request, our team reviews it, you appear on the map and get your QR code). While a request is pending it switches to "Waiting for review" and says the page updates by itself. If the last request was sent back or rejected it says so and shows the admin's reason.
 - **Visitors** card once verified: check-ins Today, All check-ins, and People (distinct visitors), live. Plus "Your shop is live on Explore and the map."
-- **Check-in QR code** (verified shops only; locked with an explanation before that): shown on screen, **Download** as a PNG, **Print** a clean page with the shop name and "Scan with the Al Dhafra app to collect your stamp.", and **New code**, which after a confirmation makes every old printed or shared copy stop working at once.
+- **Live check-in QR code** (verified shops only; locked with an explanation before that): a new code every 30 seconds with a bar showing the time left, **Show full screen** for the counter (keeps the screen awake, with the hint in English and Arabic), and **New secret**, for when a phone or account may have been in someone else's hands. The codes are SHA-256 of the shop's secret and the 30-second window, made on the phone, so they work without signal; the security rules compute the same hash from the server clock and accept a code for about a minute.
+- **Edit details on a verified shop** sends the changes for review instead of saving them: a "Changes waiting for review" card lists what changed and can be cancelled. Visitors keep seeing the checked details until an admin approves. If declined, the card shows the admin's reason.
+- **Shop photo**: one photo, shrunk on the phone to a ~1280 px WebP or JPEG under 300 KB (stored in `vendor_photos`) plus a ~400 px cover under 40 KB on the listing for cards.
 - **Verification level** tracker (Registered, Verified, Made locally).
 - **Get verified** form, shown only when not verified and no request is pending.
 - **Verification requests** history, each with its route, status (Pending, Verified, Needs more info, Rejected) and the admin's reason.
@@ -212,7 +214,7 @@ A few places get depth, built so the app stays as light as before:
 4. The dashboard shows "Your shop is not on the map yet". The vendor picks a verification route, types the reference number and taps **Request verification**. A `verification_requests` document is created with `status: pending`.
 5. The page switches to "Waiting for review" and updates by itself.
 6. An admin decides (flow 2). If verified, the vendor's page shows the Visitors card, the QR code and "Your shop is live on Explore and the map." without a reload.
-7. The first time a verified vendor opens My shop, the app creates the shop's secret check-in code in `vendor_secrets/{uid}` and draws the QR. The vendor downloads or prints it for the counter.
+7. The first time a verified vendor opens My shop, the app creates the shop's secret in `vendor_secrets/{uid}` and starts drawing the live QR from it. The vendor keeps it open at the counter, full screen.
 8. If the admin chose Needs info or Reject, the vendor sees the reason and can send a new request.
 
 ### 2. An admin reviews a vendor
@@ -304,12 +306,14 @@ The costs are fixed in both the app (`src/lib/rewards.ts`) and the security rule
 
 ## Data model (Firestore)
 
-All data lives in Cloud Firestore in the `tatweer-8ce97` project. There are seven top-level collections and three subcollections. Timestamps are always the server's time (`serverTimestamp()`), and the rules check that. Demo places and events are not in Firestore; they ship inside the app in `src/data/places.ts`.
+All data lives in Cloud Firestore in the `tatweer-8ce97` project. There are nine top-level collections and four subcollections. Timestamps are always the server's time (`serverTimestamp()`), and the rules check that. Demo places and events are not in Firestore; they ship inside the app in `src/data/places.ts`.
 
 | Path | One document per | Fields | Written by |
 | --- | --- | --- | --- |
 | `users/{uid}` | Account | `role` (visitor, vendor, admin; old accounts may have host), `display_name`, `lang` (en or ar at sign-up), `createdAt` | The user at sign-up; role switch; admin |
-| `users/{uid}/checkins/{vendorId}_{day}` | Check-in at one shop on one day | `vendorId`, `vendorName`, `day` (UAE day number), `code` (the QR secret scanned), `createdAt` | The visitor, never edited |
+| `users/{uid}/checkins/{vendorId}_{day}` | Check-in at one shop on one day | `vendorId`, `vendorName`, `day` (UAE day number), `code` (the live QR code scanned), `createdAt` | The visitor, never edited |
+| `vendor_photos/{uid}` | A shop's full photo | `data` (data URL, under 400,000 characters), `updatedAt` | The owner before verification, then admins |
+| `vendor_changes/{uid}` | Edits to a verified shop waiting for review | `changes` (any of `name`, `name_ar`, `category`, `village`, `lat`, `lng`, `story`, `story_ar`, `whatsapp`, `thumb`, `photo`), `status` (`pending` or `declined`), `reason`, `createdAt` | The owner sends; an admin approves (copies the changes to the listing and deletes this) or declines |
 | `users/{uid}/redemptions/{auto id}` | Reward used | `reward` (coffee, craft, dates or stay), `cost` (100, 150, 250 or 500; older ones may say craft at 200), `createdAt` | The visitor's phone, when the shop taps "reward handed over" |
 | `users/{uid}/rail/{day}` | Etihad Rail bonus on one day | `vendorId` (the shop that checked the ticket), `day`, `createdAt` | The visitor's phone, when the shop taps "ticket checked" |
 | `vendors/{uid}` | Shop listing (id is the vendor's account id) | `name`, `category` (dates, camel\_dairy, honey, sadu, food, experience, other), `village`, `lat`, `lng`, `story`, `whatsapp`, `verification_tier` (registered, verified, producer), `createdAt` | The vendor; tier by admin only |
@@ -523,18 +527,17 @@ The demo catalogue in `src/data/places.ts` has 42 entries across all eight regio
 
 | Area | Limitation | Effect |
 | --- | --- | --- |
-| QR check-in | The shop's code never changes by itself and is inside the link | A photo or forwarded link lets someone check in from elsewhere, once a day per shop, until the vendor taps New code |
+| QR check-in | The live code is accepted for about a minute after it appears, and the vendor's phone needs a roughly correct clock (the app corrects it from the server's time when online) | A photo forwarded within that minute still works once; old printed QR codes from before December 2026 no longer work |
 | Rewards | "Reward handed over" is tapped on the visitor's phone, and nothing ties a reward to a specific shop | Relies on the shop checking the live clock; there is no vendor-side record of rewards given |
 | Events | Events are demo data shown on Home | After a real vendor is verified, a Home event link opens Explore without its details sheet, because demo events are no longer in Explore's list |
-| Vendor changes | A verified vendor can rename the shop or change its details without a new review | Needs a re-check step |
-| Vendor language | Vendors type one name and story | Arabic users see whatever the vendor typed |
+| Vendor language | Vendors type their own translations; nothing is translated automatically | A shop with only one language shows that language to everyone |
 | Region of a vendor | Set to the nearest of eight region centres (worked out from the demo places) | A shop near a border may land in the neighbouring region's stamp |
-| Accounts | No email verification at sign-up; the 18+ box is self-declared | Anyone can make several accounts |
+| Accounts | Email confirmation is needed only to post and to go live, not to collect stamps; the 18+ box is self-declared | Someone can still make several visitor accounts with different emails |
 | Admins | Created by hand in the console; no admin management screen | Fine for a small team |
 | Saved places | Kept on the device only | Lost on a new phone or after clearing the browser |
 | Rules publishing | The deploy workflow does not publish Firestore rules | Rules must be published by hand after each change |
 | Leftovers | `host` role still accepted in data and rules (treated as visitor); a few unused text keys from the old Passport preview | No visible effect |
-| Photos | Places show drawn scenes, not real photos | Real photos are on the roadmap |
+| Photos | Only three public places have a licensed photo so far (Moreeb, Liwa dunes, Liwa fort); others show drawn scenes. Vendor photos are stored in Firestore, up to about 300 KB each | More Commons photos can be added in `src/data/places.ts` |
 | Tier wording | The top vendor tier reads "Made in Al Dhafra" on badges but "Made locally" in the vendor's own level tracker | Small wording mismatch |
 
 ## Roadmap
@@ -551,11 +554,9 @@ The demo catalogue in `src/data/places.ts` has 42 entries across all eight regio
 
 **Next**
 
-- [ ] Rotating QR codes, so a photo of a shop's code stops working (needs Cloud Functions)
-- [ ] Re-check a verified shop when its name or details change
-- [ ] Real events added by vendors and the team, instead of demo events
-- [ ] Vendor names and stories in both Arabic and English
-- [ ] Email verification at sign-up
-- [ ] Youth host role (guiding visitors, hosting events)
-- [ ] Real photos for places
+- [x] Rotating QR codes, so a photo of a shop's code stops working (checked by the security rules, no Cloud Functions needed)
+- [x] Re-check a verified shop when its name or details change
+- [x] Vendor names and stories in both Arabic and English
+- [x] Email verification at sign-up
+- [x] Real photos for places (vendor photos, and licensed photos of public places)
 - [ ] UAE PASS as a verification route (listed in the form as pending integration)

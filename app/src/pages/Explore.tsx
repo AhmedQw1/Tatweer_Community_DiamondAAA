@@ -5,7 +5,7 @@ import { PlaceArt } from '../components/Art'
 import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PlaceSheet from '../components/PlaceSheet'
-import { AREAS, CATEGORIES, type AreaId, type CategoryId } from '../data/places'
+import { AREAS, CATEGORIES, cardPhoto, type AreaId, type CategoryId } from '../data/places'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSaved } from '../hooks/useSaved'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
@@ -171,7 +171,7 @@ export default function Explore() {
                 return (
                   <li key={p.id} className="pcard reveal" aria-current={p.id === selected?.id} style={{ '--i': Math.min(i, 6) } as CSSProperties}>
                     <button className="pcard-open" onClick={() => select(p.id)}>
-                      <PlaceArt id={p.id} category={p.category} />
+                      <PlaceArt id={p.id} category={p.category} src={p.thumb ?? (p.photo && cardPhoto(p.photo))} />
                       <span className="pcard-body">
                         <strong>{p.name[lang]}</strong>
                         <small>

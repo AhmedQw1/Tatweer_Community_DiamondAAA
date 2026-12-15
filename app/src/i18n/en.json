@@ -121,13 +121,13 @@
         "title": "15% off local crafts",
         "text": "At a participating verified workshop"
       },
-      "dates": {
-        "title": "A box of Liwa dates",
-        "text": "From a participating verified date farm or shop"
-      },
       "stay": {
         "title": "Money off a night at a desert camp",
         "text": "At a participating verified camp"
+      },
+      "dates": {
+        "title": "A box of Liwa dates",
+        "text": "From a participating verified date farm or shop"
       }
     },
     "redeem": {
@@ -195,7 +195,10 @@
       "jebel-dhanna": "Jebel Dhanna",
       "delma": "Delma",
       "sila": "Sila"
-    }
+    },
+    "photoCredit": "Photo: {{author}}, {{license}}",
+    "photoOf": "Photo of {{name}}",
+    "photoByVendor": "Photo from the shop"
   },
   "checkin": {
     "scanTitle": "Scan to check in",
@@ -218,7 +221,7 @@
       "not-found": "We couldn't find this shop.",
       "not-verified": "This shop isn't verified yet, so it can't give stamps.",
       "own-shop": "You can't check in at your own shop.",
-      "invalid": "This QR code is no longer valid. Ask the shop for their current code.",
+      "invalid": "This code has expired. Scan the code on the shop's screen again.",
       "generic": "Something went wrong. Check your connection and try again."
     }
   },
@@ -302,14 +305,11 @@
     "liveOnMap": "Your shop is live on Explore and the map.",
     "noLocation": "Add your location so visitors can find you on the map.",
     "qrTitle": "Your check-in QR code",
-    "qrText": "Show this on your phone or print it at your shop. Visitors scan it to collect a stamp and points.",
+    "qrText": "Keep this on your phone at the counter. Visitors scan it to collect a stamp and points. It changes every 30 seconds, so a photo of it soon stops working.",
     "qrLocked": "You'll get your QR code once our team has checked your shop.",
     "qrAlt": "Check-in QR code for {{name}}",
-    "qrDownload": "Download",
-    "qrPrint": "Print",
-    "qrRenew": "New code",
-    "qrRenewConfirm": "Make a new QR code? Your old printed or shared code will stop working.",
-    "qrPrintHint": "Scan with the Al Dhafra app to collect your stamp.",
+    "qrRenew": "New secret",
+    "qrRenewConfirm": "Make a new secret for your shop's codes? Only do this if someone else may have had your phone or account.",
     "step": "Step {{n}} of 3",
     "steps": {
       "account": "Account",
@@ -388,6 +388,45 @@
         "review": "Our team reviews it",
         "live": "You appear on the map and get your QR code"
       }
+    },
+    "qrCounter": "Check-in code for the counter",
+    "qrCounterOpen": "Show full screen",
+    "qrCounterHint": "Scan with the Al Dhafra app to collect your stamp",
+    "qrLiveNote": "Works without signal once this page has opened. Keep your phone's time set automatically.",
+    "nameEn": "Business name in English",
+    "nameAr": "Business name in Arabic",
+    "nameMissing": "Add your business name in English, Arabic or both.",
+    "bilingualHelp": "Fill in one language or both. Visitors see the one that matches their app, and the other when only one is filled in.",
+    "storyEn": "About you and your shop (English)",
+    "storyAr": "About you and your shop (Arabic)",
+    "photo": "Shop photo",
+    "photoHelp": "A real photo of your shop, products or farm. We shrink it on your phone so it loads fast.",
+    "photoAdd": "Add a photo",
+    "photoChange": "Change photo",
+    "photoRemove": "Remove photo",
+    "photoPreview": "Your shop photo",
+    "photoError": "We couldn't use that photo. Try another one.",
+    "reviewNote": "Your shop is verified, so our team checks changes before they appear. Until then, visitors keep seeing your current details.",
+    "sendChanges": "Send changes for review",
+    "changes": {
+      "waitingTitle": "Changes waiting for review",
+      "waitingText": "Visitors see your current details until our team checks the changes. This usually takes a day.",
+      "declinedTitle": "Changes not approved",
+      "declinedText": "Your shop is still live with its previous details. You can edit and send the changes again.",
+      "fields": "Changed",
+      "withdraw": "Cancel these changes",
+      "dismiss": "Dismiss",
+      "field": {
+        "name": "English name",
+        "name_ar": "Arabic name",
+        "category": "Category",
+        "village": "Village or farm",
+        "lat": "Location",
+        "story": "Story (English)",
+        "story_ar": "Story (Arabic)",
+        "whatsapp": "WhatsApp",
+        "photo": "Photo"
+      }
     }
   },
   "admin": {
@@ -411,7 +450,14 @@
     "approve": "Verify",
     "needsInfo": "Needs info",
     "reject": "Reject",
-    "reference": "Reference"
+    "reference": "Reference",
+    "changesTitle": "Changed shop details",
+    "changedDetails": "Changed details",
+    "removed": "(removed)",
+    "seeNewPin": "See the new pin on a map",
+    "newPhoto": "New photo",
+    "approveChanges": "Approve changes",
+    "declineChanges": "Decline"
   },
   "community": {
     "title": "The Majlis",
@@ -488,6 +534,18 @@
     "postGone": "This post has already been deleted.",
     "reportCount_one": "{{count}} report",
     "reportCount_other": "{{count}} reports"
+  },
+  "confirm": {
+    "title": "Confirm your email",
+    "notYet": "Not confirmed yet. Open the link in the email first, then try again.",
+    "sent": "We sent a new link to {{email}}.",
+    "done": "I've confirmed",
+    "resend": "Send the link again",
+    "why": {
+      "post": "To post on the Majlis, open the link we sent to {{email}}. You can still read every post.",
+      "golive": "Before your shop can be checked, open the link we sent to {{email}}.",
+      "account": "We sent a link to {{email}}. Confirming it lets you post on the Majlis and, for shops, ask to go live. Check your spam folder if you can't find it."
+    }
   },
   "earn": {
     "title": "How to earn points",

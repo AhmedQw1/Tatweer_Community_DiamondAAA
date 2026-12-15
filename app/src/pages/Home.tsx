@@ -8,7 +8,7 @@ import Icon, { type IconName } from '../components/Icon'
 import HomeSearch from '../components/HomeSearch'
 import InstallPrompt from '../components/InstallPrompt'
 import StampRow from '../components/StampRow'
-import { AREAS, CATEGORIES, PLACES, type Place } from '../data/places'
+import { AREAS, CATEGORIES, PLACES, cardPhoto, type Place } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import { fmtDay, fmtMonth } from '../lib/format'
@@ -104,7 +104,7 @@ export default function Home() {
         <div className="rail">
           {top.map((p) => (
             <Link key={p.id} to={`/explore?place=${p.id}`} className="fcard">
-              <PlaceArt id={p.id} category={p.category} />
+              <PlaceArt id={p.id} category={p.category} src={p.thumb ?? (p.photo && cardPhoto(p.photo))} />
               <span className="fcard-body">
                 <strong>{p.name[lang]}</strong>
                 <small>{t(`explore.areas.${p.area}`)} · {t(`explore.categories.${p.category}`)}</small>
