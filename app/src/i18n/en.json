@@ -170,7 +170,7 @@
     "km": "{{n}} km",
     "noResults": "No places match your filters.",
     "reset": "Clear filters",
-    "sample": "These are sample listings for the demo. Real shops show up here once our team has checked them.",
+    "sample": "No local shops are verified yet. Everything listed is a real public place, hotel or event, with its source.",
     "mapLabel": "Map of places in Al Dhafra",
     "whatsapp": "Message on WhatsApp",
     "directions": "Directions",
@@ -203,7 +203,8 @@
     },
     "photoCredit": "Photo: {{author}}, {{license}}",
     "photoOf": "Photo of {{name}}",
-    "photoByVendor": "Photo from the shop"
+    "photoByVendor": "Photo from the shop",
+    "source": "Source: {{site}}"
   },
   "checkin": {
     "scanTitle": "Scan to check in",

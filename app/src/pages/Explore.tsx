@@ -9,7 +9,7 @@ import { AREAS, CATEGORIES, cardPhoto, type AreaId, type CategoryId } from '../d
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSaved } from '../hooks/useSaved'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
-import { fmtDate, fmtKm } from '../lib/format'
+import { fmtDates, fmtKm } from '../lib/format'
 import { distanceKm, normalize, type LatLng } from '../lib/geo'
 import { searchIndex } from '../lib/search'
 
@@ -186,7 +186,7 @@ export default function Explore() {
                         {p.tier && p.tier !== 'registered' && (
                           <span className={`badge ${p.tier}`}><Icon name="check" size={13} /> {t(`home.tiers.${p.tier}.name`)}</span>
                         )}
-                        {p.date && <span className="badge host"><Icon name="calendar" size={13} /> {fmtDate(p.date, lang)}</span>}
+                        {p.date && <span className="badge host"><Icon name="calendar" size={13} /> {fmtDates(p, lang)}</span>}
                       </span>
                     )}
                     <button className="heart" aria-pressed={isSaved} aria-label={isSaved ? t('explore.unsave') : t('explore.save')} onClick={() => toggle(p.id)}>

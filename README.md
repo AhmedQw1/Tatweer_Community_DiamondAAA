@@ -64,7 +64,7 @@ Full documentation of every screen, flow, data model and rule: [docs/app-documen
 | Changes to verified shops | Working: reviewed by an admin before they go live |
 | Email confirmation | Working: needed to post and to ask to go live |
 | Rewards | Working: live reward pass shown to the vendor, points spent when the vendor confirms |
-| Events ("Happening soon") | Demo data for now |
+| Events ("Happening soon") | Real Al Dhafra events this season, with sources; ended ones hide themselves |
 | Community board | Working, with reporting and moderation |
 | Security rules | In [`app/firestore.rules`](app/firestore.rules), with automated tests (`npm run test:rules`) |
 
@@ -131,7 +131,7 @@ app/
 │  ├─ components/   Layout, PlacesMap, LocationPicker, ShopQr, RewardTicket, community/, Art, Icon, ...
 │  ├─ hooks/        Auth, check-ins, rewards, vendor and request streams, board, theme, saved places
 │  ├─ lib/          Firebase setup, check-in, community, vendors, geo and formatting helpers
-│  ├─ data/         Demo places and events (shown until real vendors are verified), categories, regions
+│  ├─ data/         Real public places and events with sources and photo credits, categories, regions
 │  ├─ i18n/         en.json and ar.json
 │  └─ styles/       Per-page CSS (global design tokens live in index.css)
 └─ vite.config.ts   PWA manifest, service worker and caching rules

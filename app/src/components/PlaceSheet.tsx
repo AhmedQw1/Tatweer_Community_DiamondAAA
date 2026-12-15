@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type Place } from '../data/places'
 import { CategoryArt } from './Illustrations'
 import { useSaved } from '../hooks/useSaved'
-import { fmtDate, fmtKm } from '../lib/format'
+import { fmtDates, fmtKm } from '../lib/format'
 import Icon from './Icon'
 
 interface Props {
@@ -149,12 +149,17 @@ export default function PlaceSheet({ place, distance, onClose }: Props) {
               </span>
             )}
             {place.date && (
-              <span className="badge host"><Icon name="calendar" size={14} /> {fmtDate(place.date, lang)}</span>
+              <span className="badge host"><Icon name="calendar" size={14} /> {fmtDates(place, lang)}</span>
             )}
           </div>
         )}
 
         <p>{place.text[lang]}</p>
+        {place.source && (
+          <p className="sheet-source muted">
+            <a href={place.source} target="_blank" rel="noopener noreferrer">{t('explore.source', { site: new URL(place.source).hostname.replace(/^www\./, '') })}</a>
+          </p>
+        )}
 
         <div className="sheet-actions">
           <a

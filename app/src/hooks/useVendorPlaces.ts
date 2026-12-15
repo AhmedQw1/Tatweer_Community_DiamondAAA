@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import { PLACES, type Place } from '../data/places'
 
-// Landmarks and nature spots from the demo list are public places, not businesses, so they stay alongside real vendors.
-const PUBLIC_SPOTS = PLACES.filter((p) => p.category === 'heritage' || p.category === 'nature')
+// Everything in the built-in list is a real public place, hotel or event, so it stays alongside verified vendors.
+const PUBLIC_SPOTS = PLACES
 
 type State = { status: 'loading' | 'live' | 'sample'; places: Place[] }
 
 // One shared Firestore listener for every screen. The last result is kept, so moving from Home to Explore
-// shows the real vendors straight away instead of flashing the demo list while a new listener starts.
+// shows the real vendors straight away instead of flashing the built-in list alone while a new listener starts.
 let state: State = { status: 'loading', places: PLACES }
 const listeners = new Set<() => void>()
 let stop: (() => void) | null = null
@@ -59,7 +59,7 @@ const read = () => state
 
 /**
  * Places for Home, Explore and the map: verified vendors from Firestore plus public spots.
- * Falls back to the demo list while loading, if no vendor is verified yet, or if Firestore is unreachable.
+ * Falls back to the public places alone while loading, if no vendor is verified yet, or if Firestore is unreachable.
  */
 export function useVendorPlaces() {
   return useSyncExternalStore(subscribe, read, read)
