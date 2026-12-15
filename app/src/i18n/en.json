@@ -676,10 +676,6 @@
       "liwa": "Mezairaa (Liwa)"
     },
     "costFor": {
-      "oneway_one": "Total for 1 person, one way.",
-      "oneway_other": "Total for {{count}} people, one way.",
-      "return_one": "Total for 1 person, there and back.",
-      "return_other": "Total for {{count}} people, there and back.",
       "trainFrom": "Train fares are the lowest Comfort price and go up as seats sell.",
       "fuel": "Fuel only, at December 2026 prices.",
       "taxi": "Metered price. For long trips drivers often agree a fixed price instead."
@@ -721,10 +717,17 @@
     "sourcesTitle": "Where this information comes from",
     "sourcesText": "Checked on {{date}}. Prices and times change, so always confirm with Etihad Rail before you travel. Prices marked \"Estimate\" are our own calculation.",
     "stayNight": "You can't get there and back by train on the same day on this date, so plan to stay the night.",
-    "totalOneway": "total, one way",
-    "totalReturn": "total, there and back",
-    "each": "{{fare}} each",
     "timeOneway": "{{time}}",
-    "timeEachWay": "{{time}} each way"
+    "fromPrice": "from {{fare}}",
+    "perPersonOneWay": "per person, one way",
+    "groupOneway_one": "{{total}} in all.",
+    "groupOneway_other": "{{total}} in all for {{count}} people.",
+    "groupReturn_one": "{{total}} there and back.",
+    "groupReturn_other": "{{total}} in all for {{count}} people, there and back.",
+    "value": {
+      "vsTaxi": "About {{n}} times cheaper than a taxi all the way",
+      "points": "+{{n}} Darb points when you check in at a shop and show today's train ticket{{coffee}}",
+      "coffee": ", enough for a free Arabic coffee"
+    }
   }
 }

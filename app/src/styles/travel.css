@@ -70,3 +70,7 @@
 .trip-sources summary { cursor: pointer; font-weight: 700; }
 .trip-sources ul { display: grid; gap: 6px; margin: 10px 0 0; padding-inline-start: 20px; font-size: 0.88rem; }
 .trip-sources a { color: var(--brand); overflow-wrap: anywhere; }
+.trip-nums strong { white-space: nowrap; }
+.trip-value { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; font-weight: 600; color: var(--ok); }
+.trip-value li { display: flex; gap: 8px; align-items: flex-start; }
+.trip-value svg { flex: none; margin-top: 2px; }

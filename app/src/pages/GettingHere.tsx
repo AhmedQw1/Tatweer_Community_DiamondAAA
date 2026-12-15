@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Icon, { type IconName } from '../components/Icon'
 import { CHECKED_ON, DESTINATIONS, FESTIVAL, ORIGINS, SOURCES, STATIONS, BUS, type DestId, type OriginId, type StationId } from '../data/travel'
+import { EARN, REWARD_COST } from '../lib/rewards'
 import { nearestOrigin, plan, type Journey, type Mode, type Option, type Step, type TripKind } from '../lib/trip'
 import '../styles/travel.css'
 
@@ -44,19 +45,31 @@ export default function GettingHere() {
   const [origin, setOrigin] = useState<OriginId>('dubai')
   const [dest, setDest] = useState<DestId>('liwa')
   const [date, setDate] = useState(today)
-  const [people, setPeople] = useState(2)
+  const [people, setPeople] = useState(1)
   const [car, setCar] = useState(false)
-  const [kind, setKind] = useState<TripKind>('day')
+  const [kind, setKind] = useState<TripKind>('oneway')
   const [geo, setGeo] = useState<'idle' | 'busy' | 'found' | 'denied' | 'none'>('idle')
 
   const result = useMemo(() => plan({ origin, dest, date, people, car, kind }), [origin, dest, date, people, car, kind])
 
+  const ways = kind === 'oneway' ? 1 : 2
+  // Headline price: one person, one way. Group and return totals come second, so nobody mistakes them for one ticket.
+  const perTrip = (o: Option) => o.cost / people / ways
+  const taxiCost = result.options.find((o) => o.mode === 'taxi')?.cost ?? 0
   const st = (id: StationId) => STATIONS[id].name[lang]
   const aed = (n: number) => t('travel.aed', { n: Math.round(n).toLocaleString(lang === 'ar' ? 'ar-AE' : 'en-AE') })
   const dur = (min: number) => {
     const h = Math.floor(min / 60)
     const m = Math.round(min % 60)
     return h ? (m ? t('travel.durHM', { h, m }) : t('travel.durH', { h })) : t('travel.durM', { m })
+  }
+  // 12-hour clock: 6:14 AM, or 6:14 ص in Arabic.
+  const clock = (hhmm: string) => {
+    if (!hhmm) return ''
+    const [h, m] = hhmm.split(':').map(Number)
+    const h12 = h % 12 || 12
+    const pm = h % 24 >= 12
+    return `${h12}:${String(m).padStart(2, '0')} ${lang === 'ar' ? (pm ? 'م' : 'ص') : pm ? 'PM' : 'AM'}`
   }
   const longDate = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(lang === 'ar' ? 'ar-AE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -100,10 +113,9 @@ export default function GettingHere() {
           </div>
           {!o.blocked && (
             <div className="trip-nums">
-              <strong>{aed(o.cost)}</strong>
-              <small>{t(kind === 'oneway' ? 'travel.totalOneway' : 'travel.totalReturn')}</small>
-              {people > 1 && <small>{t('travel.each', { fare: aed(o.cost / people) })}</small>}
-              <small>{t(kind === 'oneway' ? 'travel.timeOneway' : 'travel.timeEachWay', { time: dur(o.min) })}</small>
+              <strong>{t('travel.fromPrice', { fare: aed(perTrip(o)) })}</strong>
+              <small>{t('travel.perPersonOneWay')}</small>
+              <small>{t('travel.timeOneway', { time: dur(o.min) })}</small>
             </div>
           )}
         </header>
@@ -123,8 +135,14 @@ export default function GettingHere() {
             <ol className="trip-steps">
               {o.steps.map((s, i) => <li key={i}>{stepText(s)}</li>)}
             </ol>
+            {o.mode === 'train' && (
+              <ul className="trip-value">
+                {taxiCost > 0 && taxiCost / o.cost >= 2 && <li><Icon name="tag" size={16} /> {t('travel.value.vsTaxi', { n: Math.floor(taxiCost / o.cost) })}</li>}
+                <li><Icon name="gift" size={16} /> {t('travel.value.points', { n: EARN.rail, coffee: EARN.rail >= REWARD_COST.coffee ? t('travel.value.coffee') : '' })}</li>
+              </ul>
+            )}
             <p className="trip-cost-note muted">
-              {t(kind === 'oneway' ? 'travel.costFor.oneway' : 'travel.costFor.return', { count: people })}
+              {(people > 1 || kind !== 'oneway') && <b>{t(kind === 'oneway' ? 'travel.groupOneway' : 'travel.groupReturn', { count: people, total: aed(o.cost) })} </b>}
               {o.mode === 'train' && ` ${t('travel.costFor.trainFrom')}`}
               {o.mode === 'drive' && ` ${t('travel.costFor.fuel')}`}
               {o.mode === 'taxi' && ` ${t('travel.costFor.taxi')}`}
@@ -146,7 +164,7 @@ export default function GettingHere() {
       <li key={key}>
         {j.legs.map((l, i) => (
           <span key={i} className="leg">
-            <b dir="ltr">{l.dep}</b> {st(l.from)} <Icon name="arrow" size={14} className="flip" /> <b dir="ltr">{l.arr}</b> {st(l.to)}
+            <b>{clock(l.dep)}</b> {st(l.from)} <Icon name="arrow" size={14} className="flip" /> <b>{clock(l.arr)}</b> {st(l.to)}
             {late(l.dep) && <small className="muted"> ({t('travel.nextDay')})</small>}
           </span>
         ))}
@@ -265,7 +283,7 @@ export default function GettingHere() {
               <p className={`alert ${result.dayTrip.hours >= 3 ? 'ok' : 'info'}`}>
                 <Icon name={result.dayTrip.hours >= 3 ? 'check' : 'alert'} size={18} />
                 <span>
-                  {t('travel.dayTrip.fits', { hours: result.dayTrip.hours, dep: result.dayTrip.out.legs[result.dayTrip.out.legs.length - 1].dep, back: result.dayTrip.back.legs[0].dep })}
+                  {t('travel.dayTrip.fits', { hours: result.dayTrip.hours, dep: clock(result.dayTrip.out.legs[result.dayTrip.out.legs.length - 1].dep), back: clock(result.dayTrip.back.legs[0].dep) })}
                   {result.dayTrip.hours < 3 && ` ${t('travel.dayTrip.short')}`}
                 </span>
               </p>
@@ -297,7 +315,7 @@ export default function GettingHere() {
         <h2 id="trip-tips" className="section-title">{t('travel.tipsTitle')}</h2>
         <ul className="trip-tips">
           {(['book', 'early', 'fares', 'taxi', 'bus', 'fuel', 'heat'] as const).map((k) => (
-            <li key={k}>{t(`travel.tips.${k}`, { x60: BUS.x60.departs.join(', ') })}</li>
+            <li key={k}>{t(`travel.tips.${k}`, { x60: BUS.x60.departs.map(clock).join(lang === 'ar' ? '، ' : ', ') })}</li>
           ))}
         </ul>
         <Link to="/explore?area=liwa" className="btn secondary">{t('travel.explore')} <Icon name="arrow" size={18} className="flip" /></Link>
