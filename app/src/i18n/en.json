@@ -720,6 +720,11 @@
     "explore": "See places in Liwa",
     "sourcesTitle": "Where this information comes from",
     "sourcesText": "Checked on {{date}}. Prices and times change, so always confirm with Etihad Rail before you travel. Prices marked \"Estimate\" are our own calculation.",
-    "stayNight": "You can't get there and back by train on the same day on this date, so plan to stay the night."
+    "stayNight": "You can't get there and back by train on the same day on this date, so plan to stay the night.",
+    "totalOneway": "total, one way",
+    "totalReturn": "total, there and back",
+    "each": "{{fare}} each",
+    "timeOneway": "{{time}}",
+    "timeEachWay": "{{time}} each way"
   }
 }

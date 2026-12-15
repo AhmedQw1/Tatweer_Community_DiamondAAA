@@ -101,7 +101,9 @@ export default function GettingHere() {
           {!o.blocked && (
             <div className="trip-nums">
               <strong>{aed(o.cost)}</strong>
-              <small>{dur(o.min)}</small>
+              <small>{t(kind === 'oneway' ? 'travel.totalOneway' : 'travel.totalReturn')}</small>
+              {people > 1 && <small>{t('travel.each', { fare: aed(o.cost / people) })}</small>}
+              <small>{t(kind === 'oneway' ? 'travel.timeOneway' : 'travel.timeEachWay', { time: dur(o.min) })}</small>
             </div>
           )}
         </header>

@@ -51,7 +51,7 @@
 .badge.t-est { background: var(--warn-soft); color: var(--warn); }
 .trip-nums { text-align: end; white-space: nowrap; }
 .trip-nums strong { display: block; font-size: 1.15rem; font-weight: 800; }
-.trip-nums small { color: var(--muted); font-size: 0.85rem; }
+.trip-nums small { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
 .trip-why { font-weight: 600; }
 .trip-steps { display: grid; gap: 6px; margin: 0; padding-inline-start: 20px; font-size: 0.93rem; }
 .trip-cost-note { font-size: 0.82rem; }
