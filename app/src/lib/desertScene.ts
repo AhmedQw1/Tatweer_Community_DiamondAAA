@@ -279,7 +279,7 @@ export type SceneVariant = 'hero' | 'card'
  * Mounts the scene in `host` and starts drawing. Calls onReady after the first frame, and onFail if WebGL is
  * missing or the context is lost. Returns a cleanup function that stops everything and frees the GPU memory.
  */
-export function mountDesert(host: HTMLElement, { variant = 'hero', onReady, onFail }: { variant?: SceneVariant; onReady: () => void; onFail: () => void }) {
+export function mountDesert(host: HTMLElement, { variant = 'hero', still = false, onReady, onFail }: { variant?: SceneVariant; still?: boolean; onReady: () => void; onFail: () => void }) {
   const canvas = document.createElement('canvas')
   host.appendChild(canvas)
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power', depth: true })
@@ -354,6 +354,7 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', onReady, onFa
 
   let pointerX = 0, pointerY = 0, px = 0, py = 0
   const onPointer = (e: PointerEvent) => {
+    if (still) return
     if (e.pointerType !== 'mouse') return
     pointerX = (e.clientX / innerWidth) * 2 - 1
     pointerY = (e.clientY / innerHeight) * 2 - 1
@@ -363,7 +364,7 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', onReady, onFa
   let dirty = true
   let ready = false
   const draw = (time: number) => {
-    const t = time / 1000
+    const t = still ? 0 : time / 1000
     px += (pointerX - px) * 0.05
     py += (pointerY - py) * 0.05
     const aspect = w / h
@@ -372,6 +373,8 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', onReady, onFa
     const eye: V3 = [cam.eye[0] + Math.sin(t * 0.07) * 2.2 + px * 1.6, cam.eye[1] + Math.sin(t * 0.05) * 0.4 - py * 0.6, cam.eye[2]]
     const mvp = mul(perspective(fovy, aspect, 0.5, 400), lookAt(eye, cam.target))
     gl.viewport(0, 0, w, h)
+    // The glow pass leaves depth writes off, and clear() honours that mask, so turn them back on first.
+    gl.depthMask(true)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.uniformMatrix4fv(U.m, false, mvp)
     gl.uniform1f(U.t, t)
@@ -398,7 +401,8 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', onReady, onFa
   }
 
   // Draw only while on screen and the tab is visible; 30 fps on phones, and stop animating if the device struggles.
-  let visible = true, raf = 0, last = 0, frozen = false
+  // still: the visitor prefers reduced motion, so draw one frame and only redraw on resize or theme change.
+  let visible = true, raf = 0, last = 0, frozen = still
   const slow: number[] = []
   const frameGap = coarse ? 1000 / 30 : 1000 / 60
   const loop = (now: number) => {

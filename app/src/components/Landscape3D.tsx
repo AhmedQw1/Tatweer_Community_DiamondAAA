@@ -7,11 +7,10 @@ type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolea
 
 /**
  * Whether this device should get the 3D scene. Everyone else keeps the flat illustration, which is also
- * what shows while the 3D code loads, so nothing ever waits on it.
+ * what shows while the 3D code loads, so nothing ever waits on it. Reduced motion still gets 3D, as a still frame.
  */
 function can3D() {
   if (typeof window === 'undefined' || !('WebGLRenderingContext' in window)) return false
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   const nav = navigator as Nav
   if (nav.connection?.saveData) return false
   if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return false
@@ -35,7 +34,8 @@ export default function Landscape3D({ variant = 'hero' }: { variant?: SceneVaria
       import('../lib/desertScene')
         .then(({ mountDesert }) => {
           if (cancelled || !host.current) return
-          cleanup = mountDesert(host.current, { variant, onReady: () => setOn(true), onFail: () => setOn(false) })
+          const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+          cleanup = mountDesert(host.current, { variant, still, onReady: () => setOn(true), onFail: () => setOn(false) })
         })
         .catch(() => {}) // Offline or blocked: the flat scene stays.
     }
