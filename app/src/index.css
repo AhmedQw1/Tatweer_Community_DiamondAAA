@@ -714,3 +714,26 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   animation: foil 5s ease-in-out infinite alternate;
 }
 @keyframes foil { from { translate: -18% 0; } to { translate: 18% 0; } }
+
+/* How to earn points: four rows, what you do and what you get. Used on the Darb and the scan screen. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.earn { display: grid; gap: 10px; padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.earn h2 { font-size: 1.1rem; }
+.earn ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.earn li { display: flex; align-items: center; gap: 12px; }
+.earn-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); }
+.earn-pts { flex: none; min-width: 3.4em; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.earn-foot { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.82rem; }
+.earn-foot svg { color: var(--accent); }
+.earn.compact { padding: 12px 14px; gap: 8px; }
+.earn.compact .earn-ico { width: 32px; height: 32px; }
+@media (min-width: 900px) {
+  .earn:not(.compact) ul { grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+}
+
+/* "Came by Etihad Rail?" button on the check-in result. */
+.rail-cta {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: var(--radius); text-align: start; font: inherit; color: var(--text); cursor: pointer;
+  background: var(--info-soft); border: 1px solid color-mix(in srgb, var(--info) 30%, transparent);
+}
+.rail-cta .earn-ico { background: var(--surface); color: var(--info); }

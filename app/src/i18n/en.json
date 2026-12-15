@@ -91,7 +91,7 @@
     "visits_one": "{{count}} visit",
     "visits_other": "{{count}} visits",
     "title": "Darb",
-    "subtitle": "Your trail across Al Dhafra: one stamp for each of the 8 regions, and points for every visit.",
+    "subtitle": "Your trail across Al Dhafra: a stamp for each of the 8 regions, and points for every visit to spend at local shops.",
     "preview": "Preview",
     "previewNote": "Stamps and rewards go live with the backend. Tap below to see what a Darb looks like after a few visits.",
     "demoOn": "Show sample progress",
@@ -118,8 +118,12 @@
         "text": "At a participating verified café"
       },
       "craft": {
-        "title": "10% off local crafts",
+        "title": "15% off local crafts",
         "text": "At a participating verified workshop"
+      },
+      "dates": {
+        "title": "A box of Liwa dates",
+        "text": "From a participating verified date farm or shop"
       },
       "stay": {
         "title": "Money off a night at a desert camp",
@@ -136,6 +140,11 @@
       "notNow": "Not now",
       "doneTitle": "Enjoy!",
       "doneText": "We've taken the points for this reward. Keep visiting to earn more."
+    },
+    "goal": "{{n}} more points for {{reward}}",
+    "expiry": {
+      "info": "Points from this season can be used until {{date}}.",
+      "warn": "{{n}} points run out on {{date}}. Use them on a reward before then!"
     }
   },
   "explore": {
@@ -197,11 +206,10 @@
     "fromPhoto": "Scan from a photo",
     "noCodeInPhoto": "No QR code found in that photo. Try a clearer one.",
     "notOurs": "That isn't an Al Dhafra check-in code.",
-    "howPoints": "A first visit to a place earns {{first}} points. Coming back on another day earns {{again}}. One check-in per place per day.",
     "collecting": "Collecting your stamp…",
     "success": "Stamp collected at {{name}}!",
     "already": "You already checked in at {{name}} today. Come back tomorrow for more points.",
-    "total": "You now have {{n}} points.",
+    "total": "You have {{n}} points to spend.",
     "seePlace": "See this place",
     "scanAgain": "Scan again",
     "signInFirst": "Sign in or create a visitor account to collect your stamp.",
@@ -480,5 +488,35 @@
     "postGone": "This post has already been deleted.",
     "reportCount_one": "{{count}} report",
     "reportCount_other": "{{count}} reports"
+  },
+  "earn": {
+    "title": "How to earn points",
+    "newPlace": {
+      "title": "Visit a new place",
+      "text": "Scan the QR code at any verified shop"
+    },
+    "newRegion": {
+      "title": "Open a new region",
+      "text": "Extra, the first time you check in in each of the 8 regions"
+    },
+    "returnVisit": {
+      "title": "Come back another day",
+      "text": "Any place you've visited before"
+    },
+    "rail": {
+      "title": "Arrive by Etihad Rail",
+      "text": "Show today's train ticket at the shop after you check in. Once a day"
+    },
+    "firstStamp": "Your first stamp is worth {{n}} points: enough for a free Arabic coffee."
+  },
+  "rail": {
+    "cta": "Came by Etihad Rail today? +{{n}} points",
+    "ctaText": "Show your train ticket to the shop to get the bonus.",
+    "live": "Rail bonus",
+    "title": "Etihad Rail bonus: +{{n}} points",
+    "forVendor": "For the shop: check the visitor has an Etihad Rail ticket for today and the clock is ticking, then tap the button below.",
+    "checked": "Shop: ticket checked",
+    "doneTitle": "+{{n}} points!",
+    "doneText": "Thanks for travelling by train. Your rail bonus is in your Darb."
   }
 }

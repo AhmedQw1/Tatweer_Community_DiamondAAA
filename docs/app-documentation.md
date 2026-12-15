@@ -137,7 +137,7 @@ Vendors never type coordinates. The picker offers a big **Use my current locatio
 
 - **Scanner:** opens the back camera with an on-screen frame. If the camera is blocked it says so and offers **Scan from a photo** (pick an image of the code). A code that is not an Al Dhafra check-in link shows "That isn't an Al Dhafra check-in code."
 - Visitors can also scan with their normal phone camera. The QR holds a link to `/checkin?v=<vendor id>&c=<code>`, which opens the app straight on the check-in. If they are signed out, they sign in and land back on the same check-in.
-- **Result:** the region stamp for the shop's area, "Stamp collected at {shop}!", "+50 points" (or +10 on a return day), the new total, and buttons to open the Darb or see the place. A second scan the same day says "You already checked in at {shop} today. Come back tomorrow for more points."
+- **Result:** the region stamp for the shop's area, "Stamp collected at {shop}!", the points earned with the rules behind them (for example "+100 points: Visit a new place +50, Open a new region +50"), the points to spend, the "Came by Etihad Rail today?" button, and buttons to open the Darb or see the place. A second scan the same day says "You already checked in at {shop} today. Come back tomorrow for more points."
 - **Errors in plain words:** shop not found, shop not verified yet, your own shop, or "This QR code is no longer valid. Ask the shop for their current code."
 
 ### Darb
@@ -230,7 +230,7 @@ A few places get depth, built so the app stays as light as before:
 3. If signed out, they are sent to sign in and brought back to the same check-in.
 4. The app checks the shop exists, is verified and is not their own, then writes two documents in one batch: the visitor's check-in `users/{uid}/checkins/{vendorId}_{day}` and the shop's visit `vendors/{vendorId}/visits/{uid}_{day}`.
 5. The server accepts it only if the code matches the shop's current secret, the day is today in UAE time by the server clock, and there is no check-in for that shop today.
-6. The visitor sees the region stamp, "+50 points" for a first visit or "+10" for a return on another day, and their new total. The vendor's Visitors counter goes up live.
+6. The visitor sees the region stamp, the points earned (+50 for a new place, +50 more for a new region, +20 for a return on another day) and their points to spend. If they came by train, they can show their ticket for the +100 rail bonus. The vendor's Visitors counter goes up live.
 7. A second scan the same day shows "You already checked in at {shop} today."
 
 ### 4. A visitor uses a reward
@@ -259,36 +259,48 @@ A few places get depth, built so the app stays as light as before:
 
 Points are never stored anywhere. The app adds them up from the visitor's check-ins each time, and every check-in was checked by the security rules when it was written, so nobody can type in a points number.
 
-**Earning points**
+**Earning points.** Four rules, shown as a card on the Darb and under the scanner:
 
-- First visit to a shop: **50 points**.
-- Return visit to the same shop on a later day: **10 points**.
+| What you do | Points |
+| --- | --- |
+| Visit a new place (first check-in at a shop) | **+50** |
+| Open a new region (extra, the first check-in in each of the 8 regions) | **+50** |
+| Come back to a place on another day | **+20** |
+| Arrive by Etihad Rail (the shop checks today's train ticket after you check in; once a day) | **+100** |
+
+- So a visitor's very first stamp is worth 100 points, which is exactly a free Arabic coffee. They get a reward on their first visit instead of being told to come back later.
 - One check-in per shop per day. "Day" is the calendar day in UAE time (UTC+4), taken from the server clock, not the phone.
 - Only verified (or Made in Al Dhafra) shops can give check-ins. Public spots such as forts and beaches have no QR code and give no points.
+- The region of a check-in comes from the shop's map pin, using the live list of places.
 
-**Levels** follow every point ever earned. Spending points on rewards never lowers a level.
+**Etihad Rail bonus.** Madinat Zayed and Liwa stations opened on 30 November 2026, and Al Mirfa, Al Dhannah and Al Sila follow on 30 December 2026. After a check-in, the result screen offers "Came by Etihad Rail today? +100 points". It opens a ticket with a ticking clock like the reward ticket; the shop looks at the visitor's train ticket for today and taps **Shop: ticket checked**. The rules allow one a day, for today only, and only at a shop where the visitor has a check-in today.
+
+**Seasons and running out.** Most visitors come in the cool months, so points belong to a season: winter (October to April) or summer (May to September). Points can be spent until one month after their season ends: winter points until 31 May, summer points until 31 October. Rewards always spend the oldest points first. The Darb shows when the oldest points run out, and turns it into a warning ("150 points run out on 31 May. Use them on a reward before then!") in the last 45 days.
+
+**Levels** follow every point ever earned. Spending points or points running out never lowers a level.
 
 | Level | Arabic | From | Illustration |
 | --- | --- | --- | --- |
 | Guest | ضيف | 0 points | A traveller arriving at the oasis |
-| Friend | رفيق | 100 points | Coffee poured for you |
-| Family | من الأهل | 300 points | Around the fire at the tent |
+| Friend | رفيق | 300 points | Coffee poured for you |
+| Family | من الأهل | 800 points | Around the fire at the tent |
 
 At Family the progress bar is full and reads "You're family now". In the code the levels are still keyed `wanderer`, `explorer` and `ambassador`; only the wording changed.
 
 **Region stamps.** There are eight, one per region: Liwa, Madinat Zayed, Ghayathi, Mirfa, Ruwais, Jebel Dhanna, Delma and Sila. A visitor has a region's stamp once they have checked in at least once at any shop whose map pin falls in that region. Stamps are worked out from check-ins plus the live list of places, so they appear on the Darb, the Home Darb card ("N of 8 stamps") and the check-in result.
 
-**Rewards** spend from the balance, which is total points earned minus the cost of every reward already used.
+**Rewards** spend from the balance: points earned this season and last, minus the cost of every reward already used. Above the list the Darb says how close the next one is ("30 more points for Arabic coffee on the house").
 
 | Reward | Cost | Where |
 | --- | --- | --- |
 | Arabic coffee on the house | 100 points | A participating verified café |
-| 10% off local crafts | 200 points | A participating verified workshop |
+| 15% off local crafts | 150 points | A participating verified workshop |
+| A box of Liwa dates | 250 points | A participating verified date farm or shop |
 | Money off a night at a desert camp | 500 points | A participating verified camp |
 
-The costs are fixed in both the app and the security rules, so a reward recorded at any other cost is refused. A used reward cannot be edited or deleted.
+The costs are fixed in both the app (`src/lib/rewards.ts`) and the security rules, so a reward recorded at any other cost is refused. A used reward cannot be edited or deleted. Rewards used before December 2026 keep the cost they were recorded at.
 
-**Worked example.** A visitor checks in at a date farm (50), a bakery (50) and the date farm again the next day (10): 110 points, level Friend, and two stamps if the shops are in two regions. They use Arabic coffee (100): the balance is now 10 points to spend, and the level stays Friend.
+**Worked example.** A family takes the train to Madinat Zayed, checks in at a date farm (50 + 50 new region = 100) and shows their ticket there (+100). In Liwa they check in at a bakery (100, new region) and a craft shop (50), and return to the date farm the next day (20): 370 points, level Friend, two stamps. They use the coffee and the box of dates (350): 20 points left, which they can use until 31 May.
 
 ## Data model (Firestore)
 
@@ -298,7 +310,8 @@ All data lives in Cloud Firestore in the `tatweer-8ce97` project. There are seve
 | --- | --- | --- | --- |
 | `users/{uid}` | Account | `role` (visitor, vendor, admin; old accounts may have host), `display_name`, `lang` (en or ar at sign-up), `createdAt` | The user at sign-up; role switch; admin |
 | `users/{uid}/checkins/{vendorId}_{day}` | Check-in at one shop on one day | `vendorId`, `vendorName`, `day` (UAE day number), `code` (the QR secret scanned), `createdAt` | The visitor, never edited |
-| `users/{uid}/redemptions/{auto id}` | Reward used | `reward` (coffee, craft or stay), `cost` (100, 200 or 500), `createdAt` | The visitor's phone, when the shop taps "reward handed over" |
+| `users/{uid}/redemptions/{auto id}` | Reward used | `reward` (coffee, craft, dates or stay), `cost` (100, 150, 250 or 500; older ones may say craft at 200), `createdAt` | The visitor's phone, when the shop taps "reward handed over" |
+| `users/{uid}/rail/{day}` | Etihad Rail bonus on one day | `vendorId` (the shop that checked the ticket), `day`, `createdAt` | The visitor's phone, when the shop taps "ticket checked" |
 | `vendors/{uid}` | Shop listing (id is the vendor's account id) | `name`, `category` (dates, camel\_dairy, honey, sadu, food, experience, other), `village`, `lat`, `lng`, `story`, `whatsapp`, `verification_tier` (registered, verified, producer), `createdAt` | The vendor; tier by admin only |
 | `vendors/{uid}/visits/{visitorUid}_{day}` | Visit by one visitor on one day | `visitor`, `day`, `createdAt` | The visitor, in the same batch as the check-in |
 | `vendor_secrets/{uid}` | Shop's check-in code | `code` (20 random characters), `updatedAt` | The vendor (created on first dashboard visit; replaced by New code) |

@@ -1,28 +1,12 @@
 import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { db } from './db'
+import { uaeDay } from './day'
 
-// Points are never stored: they are worked out from the check-ins, which the security rules validate one by one.
-export const POINTS_FIRST_VISIT = 50
-export const POINTS_RETURN_VISIT = 10
+export { uaeDay }
 
-const UAE_OFFSET_MS = 4 * 60 * 60 * 1000
-const DAY_MS = 24 * 60 * 60 * 1000
-
-/** Day number in UAE time. The security rules compute the same number from the server clock. */
-export const uaeDay = (ms = Date.now()) => Math.floor((ms + UAE_OFFSET_MS) / DAY_MS)
+// Points are never stored: lib/rewards.ts works them out from the check-ins, which the security rules validate one by one.
 
 export type Checkin = { id: string; vendorId: string; vendorName: string; day: number }
-
-/** Total points: a first visit to a place earns more than a return visit on another day. */
-export function pointsFor(checkins: Checkin[]) {
-  const seen = new Set<string>()
-  let points = 0
-  for (const c of [...checkins].sort((a, b) => a.day - b.day)) {
-    points += seen.has(c.vendorId) ? POINTS_RETURN_VISIT : POINTS_FIRST_VISIT
-    seen.add(c.vendorId)
-  }
-  return points
-}
 
 /** A random code that proves the visitor actually saw the vendor's QR. */
 export function newCode() {
