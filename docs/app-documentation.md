@@ -76,9 +76,9 @@ Top to bottom:
 2. **Home search.** Typing shows the best four matches right under the box, each with its category icon, region and category. Tapping a match opens that place in Explore. A "See all N in Explore" link (or pressing Enter) opens Explore with the same words already in its search box. With no matches it says "Nothing matches that yet." and offers "Browse everything in Explore". Search matches English and Arabic names, descriptions, region and category names, ignores case and Arabic diacritics, and treats ى/ي and ة/ه as the same letter, so "الظفره" finds "الظفرة".
 3. **Install card** ("Install Al Dhafra") when the browser can install the app, or iPhone instructions ("Tap Share, then Add to Home Screen"). It can be dismissed for good.
 4. **"What are you looking for?"** Six illustrated category tiles: Food, Crafts, Heritage, Nature, Stay, Events. Each opens Explore filtered to it.
-5. **"Worth the drive"**: up to six verified or Made in Al Dhafra places (Made in Al Dhafra first), excluding events, in a sideways rail. Shows a "sample listings" note while demo data is in use.
+5. **"Worth the drive"**: up to six verified or Made in Al Dhafra places (Made in Al Dhafra first), excluding events, in a sideways rail. Without verified vendors it shows real public places that have a photo, spread across areas, with a note that no shops are verified yet.
 6. **Darb card** (visitors and signed-out people only): "Eight regions, eight stamps", the row of eight region stamps filled from the visitor's real check-ins ("3 of 8 stamps"), and "Open your Darb".
-7. **"Happening soon"**: the next three upcoming events with a date block, linking to Explore. Events are demo data today.
+7. **"Happening soon"**: the next three events that are on now or coming up, with a date block and their date range, linking to Explore. Ended events are hidden.
 8. **"Pick a region"**: eight region chips, each with the number of places there, linking to Explore filtered by region.
 9. **"How it works"**: three steps, Find a place, Scan the code, Spend your points.
 10. **"How we check shops"**: the three trust badges and what each means.
@@ -99,7 +99,7 @@ Top to bottom:
 
 ### What Explore lists
 
-Explore, Home and the map share one live list. As soon as at least one vendor is verified in Firestore, the list is the real verified vendors plus the public heritage and nature spots from the demo catalogue (forts, dunes, beaches, harbour). Until then, or if Firestore cannot be reached, it shows the full demo catalogue with the note "These are sample listings for the demo." A real vendor's area is set to the nearest of the eight region centres to its map pin, and its vendor category is mapped to an Explore category: dates, camel dairy, honey and home food become Food; sadu and other become Crafts; tours and activities become Heritage.
+Explore, Home and the map share one live list. As soon as at least one vendor is verified in Firestore, the list is the real verified vendors plus every built-in public place, hotel and event. Until then, or if Firestore cannot be reached, it shows the built-in list alone with the note "No local shops are verified yet." A real vendor's area is set to the nearest of the eight region centres to its map pin, and its vendor category is mapped to an Explore category: dates, camel dairy, honey and home food become Food; sadu and other become Crafts; tours and activities become Heritage.
 
 ### Trust badges and verification tiers
 
@@ -307,7 +307,7 @@ The costs are fixed in both the app (`src/lib/rewards.ts`) and the security rule
 
 ## Data model (Firestore)
 
-All data lives in Cloud Firestore in the `tatweer-8ce97` project. There are nine top-level collections and four subcollections. Timestamps are always the server's time (`serverTimestamp()`), and the rules check that. Demo places and events are not in Firestore; they ship inside the app in `src/data/places.ts`.
+All data lives in Cloud Firestore in the `tatweer-8ce97` project. There are nine top-level collections and four subcollections. Timestamps are always the server's time (`serverTimestamp()`), and the rules check that. Public places and events are not in Firestore; they ship inside the app in `src/data/places.ts`.
 
 | Path | One document per | Fields | Written by |
 | --- | --- | --- | --- |
@@ -424,7 +424,7 @@ The browser loads the app from Firebase Hosting, signs in with Firebase Auth, an
 - `src/components/`: Layout, HomeSearch, PlacesMap, PlaceSheet, LocationPicker, ShopQr, RewardTicket, RoleSwitch, AdminVendors, InstallPrompt, Stepper, StampRow, Art and Illustrations (all SVG art), Landscape3D (loads the 3D hero), Icon, and `community/` (Composer, PostCard, ModerationQueue).
 - `src/hooks/`: auth (AuthProvider, useAuth), live data (useCheckins, useRedemptions, useVendor, useRequests, useShopQr, useCommunity, useVendorPlaces), and device state (useSaved, useTheme, useOnline, useInstall, useMediaQuery, useTilt).
 - `src/lib/`: Firebase and Firestore setup, account creation and error messages, check-in logic and points, community board logic, vendor-to-place mapping, search, distance and Arabic text normalising, formatting, theme and install helpers, and `desertScene.ts` (the WebGL hero scene).
-- `src/data/places.ts`: the demo catalogue, the six categories, the eight regions and their centres.
+- `src/data/places.ts`: the real public places and events with their sources and photo credits, the six categories, the eight regions and their centres.
 - `src/i18n/`: language setup plus `en.json` and `ar.json`.
 - `firestore.rules`, `firebase.json`, `.firebaserc`, `vite.config.ts`, `tests/`.
 
@@ -433,7 +433,7 @@ The browser loads the app from Firebase Hosting, signs in with Firebase Auth, an
 - Signed-out visitors never download Firestore: the profile listener and the vendor list load it on demand.
 - Leaflet (about 150 kB) loads only when a map is shown, and Explore preloads it when the browser is idle.
 - The QR scanner and QR drawing libraries load only on the check-in and My shop screens.
-- One shared Firestore listener feeds the place list to Home, Explore, the Darb, the Majlis and check-in. It stays open 30 seconds after the last screen leaves, so switching tabs never flashes the demo list.
+- One shared Firestore listener feeds the place list to Home, Explore, the Darb, the Majlis and check-in. It stays open 30 seconds after the last screen leaves, so switching tabs never flashes the built-in list alone.
 - Hashed assets are cached for a year; `index.html`, the manifest and the service worker are never cached, so a deploy shows up straight away.
 - A small script in `index.html` sets the theme and text direction before the first paint, and a logo splash shows while the app loads.
 
@@ -482,7 +482,7 @@ Every screen works fully in Arabic and English. The language chip in the top bar
 - **Numbers and dates** are formatted for `ar-AE` or `en-GB`: distances, event dates, "3 hours ago" in posts, and the reward ticket's date in UAE time.
 - **Search** understands both scripts and ignores Arabic diacritics and common spelling variants.
 - **One typeface,** Readex Pro, covers both scripts, so Arabic and English look like one family.
-- **Place names** in the demo catalogue have both languages. Real vendors type one name and story, which shows the same in both languages for now.
+- **Place names** in the built-in list have both languages. Real vendors type one name and story, which shows the same in both languages for now.
 
 **Voice guide** (`docs/voice-guide.md`). All wording follows one rule: write like a person from Liwa explaining the app to a visitor over coffee. Five rules: plain first, specific beats impressive, short, warm not gushing, honest. It names the local words the app uses and why:
 
@@ -506,23 +506,23 @@ The app is a Progressive Web App: it can be installed to the home screen and ope
 - **Updates** install themselves in the background (auto update), and old caches are cleaned up.
 - **Theme:** light ("Dunes and Sadu": sand background, green brand, gold accent) or dark (a night variant). It follows the phone's setting until the person picks one, and the browser bar colour changes with it.
 
-## Demo data
+## Built-in places and events
 
-The demo catalogue in `src/data/places.ts` has 42 entries across all eight regions: real region names with approximate coordinates and made-up businesses.
+`src/data/places.ts` lists only real public places, hotels and events in Al Dhafra, checked in December 2026. Each one carries the link it was checked against (Visit Abu Dhabi, Abu Dhabi Media Office, Liwa Village, the hotel's own site and similar), shown as "Source: …" in the place sheet. Coordinates come from OpenStreetMap or the photo's GPS tag. There are no made-up businesses: food and crafts come only from verified vendors in Firestore.
 
-| Category | Entries | Examples |
-| --- | --- | --- |
-| Food | 8 | Liwa Date House, Dune Bread Bakery, Camel Milk Café, Sila Sidr Honey |
-| Crafts | 8 | Sadu Weaving Studio, Palm Leaf Baskets, Al Dhafra Oud House, Talli Embroidery Corner |
-| Heritage | 7 | Old Liwa Watchtower, Falconry Heritage Centre, Pearl Diving Heritage House, Sila Coastal Fort |
-| Nature | 7 | Moreeb Dune Viewpoint, Mirfa Beach Walk, Bird Watching Point, Delma Mangrove Shore |
-| Stay | 6 | Liwa Desert Camp, Ghayathi Majlis Lodge, Delma Island Homestay |
-| Events | 6 | Weekend Date Market (12 Dec 2026) to Coastal Food Evening (16 Jan 2027) |
+| Category | Entries |
+| --- | --- |
+| Heritage | Mezairaa Fort, Dhafeer Fort, Al Jabbana (Yabbana) Fort, Delma Museum, Sir Bani Yas Church and Monastery |
+| Nature | Moreeb Dune, Liwa Oasis, Sir Bani Yas Island, Mirfa Beach, Dalma Island, Al Sila Waterfront |
+| Stay | Qasr Al Sarab, Aldhafra Resort (formerly Tilal Liwa), Western Hotel Ghayathi, Mirfa Hotel, Danat Jebel Dhanna Resort, Desert Islands Resort by Anantara |
+| Events | Liwa International Festival 2027 and Liwa Village (11 Dec 2026 to 2 Jan 2027), with its falcon race, Nitro Circus, pigeon race, community run, Tal Moreeb car championship and New Year's Eve concert; the 20th Al Dhafra Festival's final cash rounds (12 to 19 Dec) and Al Romooz elite rounds (3 to 12 Jan 2027) |
 
-- While no vendor is verified, or Firestore cannot be reached, Explore and Home show all 42 with the note "These are sample listings for the demo."
-- Once one real vendor is verified, the 22 made-up businesses (food, crafts, stay) and the 6 events disappear from Explore; the 14 heritage and nature spots stay as public places next to the real vendors.
-- Demo businesses have no QR code, so nobody can check in at them.
-- "Happening soon" on Home always reads the demo events.
+- Events have a first day and, when they run longer, a last day. An event disappears from the app the day after its last day (UAE time), and "Happening soon" shows one that has already started under today's date.
+- The Al Dhafra Festival hasn't published a venue for its final stages this season. They are pinned in Madinat Zayed, where last season's final stage was held, and the text says so.
+- Twelve entries have a photo from Wikimedia Commons (CC BY, CC BY-SA or CC0), credited under the photo with a link to its Commons page. They load from Wikimedia at 500 px on cards and 960 px in the sheet, lazily. The rest show drawn scenes.
+- While no vendor is verified, or Firestore cannot be reached, Explore and Home show these alone with the note "No local shops are verified yet." Once vendors are verified they appear alongside them.
+- Nothing listed here has a QR code, so nobody can check in at them.
+- When the season's events are over, add next season's with their dates and source, or the "Happening soon" section hides itself.
 
 ## Known limitations
 
@@ -530,15 +530,15 @@ The demo catalogue in `src/data/places.ts` has 42 entries across all eight regio
 | --- | --- | --- |
 | QR check-in | The live code is accepted for about a minute after it appears, and the vendor's phone needs a roughly correct clock (the app corrects it from the server's time when online) | A photo forwarded within that minute still works once; old printed QR codes from before December 2026 no longer work |
 | Rewards | "Reward handed over" is tapped on the visitor's phone, and nothing ties a reward to a specific shop | Relies on the shop checking the live clock; there is no vendor-side record of rewards given |
-| Events | Events are demo data shown on Home | After a real vendor is verified, a Home event link opens Explore without its details sheet, because demo events are no longer in Explore's list |
+| Events | Events are typed into `src/data/places.ts` by hand from official announcements | They need updating each season; Ruwais has no listed place yet |
 | Vendor language | Vendors type their own translations; nothing is translated automatically | A shop with only one language shows that language to everyone |
-| Region of a vendor | Set to the nearest of eight region centres (worked out from the demo places) | A shop near a border may land in the neighbouring region's stamp |
+| Region of a vendor | Set to the nearest of eight region town centres | A shop near a border may land in the neighbouring region's stamp |
 | Accounts | Email confirmation is needed only to post and to go live, not to collect stamps; the 18+ box is self-declared | Someone can still make several visitor accounts with different emails |
 | Admins | Created by hand in the console; no admin management screen | Fine for a small team |
 | Saved places | Kept on the device only | Lost on a new phone or after clearing the browser |
 | Rules publishing | The deploy workflow does not publish Firestore rules | Rules must be published by hand after each change |
 | Leftovers | `host` role still accepted in data and rules (treated as visitor); a few unused text keys from the old Passport preview | No visible effect |
-| Photos | Only three public places have a licensed photo so far (Moreeb, Liwa dunes, Liwa fort); others show drawn scenes. Vendor photos are stored in Firestore, up to about 300 KB each | More Commons photos can be added in `src/data/places.ts` |
+| Photos | Twelve public places and events have a licensed Commons photo; others show drawn scenes. Vendor photos are stored in Firestore, up to about 300 KB each | More Commons photos can be added in `src/data/places.ts` |
 | Tier wording | The top vendor tier reads "Made in Al Dhafra" on badges but "Made locally" in the vendor's own level tracker | Small wording mismatch |
 
 ## Roadmap

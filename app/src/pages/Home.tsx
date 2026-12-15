@@ -8,10 +8,10 @@ import Icon, { type IconName } from '../components/Icon'
 import HomeSearch from '../components/HomeSearch'
 import InstallPrompt from '../components/InstallPrompt'
 import StampRow from '../components/StampRow'
-import { AREAS, CATEGORIES, PLACES, cardPhoto, type Place } from '../data/places'
+import { AREAS, CATEGORIES, PLACES, cardPhoto, isCurrent, uaeToday, type Place } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
-import { fmtDay, fmtMonth } from '../lib/format'
+import { fmtDates, fmtDay, fmtMonth } from '../lib/format'
 import '../styles/home.css'
 
 const HomeStamps = lazy(() => import('../components/HomeStamps'))
@@ -24,18 +24,27 @@ const STEPS: { key: string; icon: IconName }[] = [
 ]
 const TIERS = ['registered', 'verified', 'producer'] as const
 
-// Events are still sample data, so they are computed once.
-const TODAY = new Date().toISOString().slice(0, 10)
-const UPCOMING = PLACES.filter((p) => p.date && p.date >= TODAY)
-  .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
+// Events come from the built-in list, which already leaves out ones that have ended.
+// One that has started shows today's date, so the list reads as "on now" rather than a date in the past.
+const TODAY = uaeToday()
+const UPCOMING = PLACES.filter((p) => p.date && isCurrent(p, TODAY))
+  .map((p) => ({ p, shown: (p.date ?? '') < TODAY ? TODAY : (p.date ?? '') }))
+  .sort((a, b) => a.shown.localeCompare(b.shown) || (a.p.endDate ?? a.p.date ?? '').localeCompare(b.p.endDate ?? b.p.date ?? ''))
   .slice(0, 3)
 
-// Featured places and region counts come from the same live list as Explore: verified vendors when there are any.
+const rank = (p: Place) => (p.tier === 'producer' ? 0 : p.tier === 'verified' ? 1 : 2)
+
+// Featured places come from the same live list as Explore: verified vendors first, then real public places with a photo,
+// spread across areas so the rail isn't six places in Liwa.
 function featured(places: Place[]) {
+  const perArea: Record<string, number> = {}
   return places
-    .filter((p) => (p.tier === 'producer' || p.tier === 'verified') && p.category !== 'events')
-    .sort((a, b) => Number(b.tier === 'producer') - Number(a.tier === 'producer'))
+    .filter((p) => p.category !== 'events' && (p.tier === 'producer' || p.tier === 'verified' || p.photo))
+    .sort((a, b) => rank(a) - rank(b))
+    .map((p) => ({ p, turn: (perArea[`${rank(p)}-${p.area}`] = (perArea[`${rank(p)}-${p.area}`] ?? -1) + 1) }))
+    .sort((a, b) => rank(a.p) - rank(b.p) || a.turn - b.turn)
     .slice(0, 6)
+    .map(({ p }) => p)
 }
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
@@ -120,7 +129,9 @@ export default function Home() {
                 <strong>{p.name[lang]}</strong>
                 <small>{t(`explore.areas.${p.area}`)} · {t(`explore.categories.${p.category}`)}</small>
               </span>
-              <span className={`badge ${p.tier} fcard-badge`}><Icon name="check" size={13} /> {t(`home.tiers.${p.tier}.name`)}</span>
+              {p.tier && p.tier !== 'registered' && (
+                <span className={`badge ${p.tier} fcard-badge`}><Icon name="check" size={13} /> {t(`home.tiers.${p.tier}.name`)}</span>
+              )}
             </Link>
           ))}
         </div>
@@ -152,15 +163,15 @@ export default function Home() {
         <section>
           <SectionHead title={t('home.eventsTitle')} to="/explore?cat=events" more={t('home.viewAll')} />
           <div className="events">
-            {UPCOMING.map((p, i) => (
+            {UPCOMING.map(({ p, shown }, i) => (
               <Link key={p.id} to={`/explore?place=${p.id}`} className="event reveal" style={stagger(i)}>
                 <span className="date-block">
-                  <b>{fmtDay(p.date ?? '', lang)}</b>
-                  <small>{fmtMonth(p.date ?? '', lang)}</small>
+                  <b>{fmtDay(shown, lang)}</b>
+                  <small>{fmtMonth(shown, lang)}</small>
                 </span>
                 <span className="grow">
                   <strong>{p.name[lang]}</strong>
-                  <small className="block-text muted">{t(`explore.areas.${p.area}`)}</small>
+                  <small className="block-text muted">{t(`explore.areas.${p.area}`)}{p.endDate && <> · {fmtDates(p, lang)}</>}</small>
                 </span>
                 <Icon name="chevron" size={20} className="flip" />
               </Link>
