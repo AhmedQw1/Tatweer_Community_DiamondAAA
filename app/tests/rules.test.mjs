@@ -86,6 +86,20 @@ await t('vendor cannot read visitor checkins', assertFails(getDocs(collection(ve
 await t('vendor reads own visits', assertSucceeds(getDocs(collection(vend, 'vendors/vend/visits'))))
 await t('visitor cannot read vendor visits', assertFails(getDocs(collection(alice, 'vendors/vend/visits'))))
 
+// Etihad Rail bonus: one a day, only for today, only at a shop with a check-in today
+const rail = (db, { uid = 'alice', d = day, vendorId = 'vend', id = String(d), extra = {} } = {}) =>
+  setDoc(doc(db, `users/${uid}/rail/${id}`), { vendorId, day: d, createdAt: serverTimestamp(), ...extra })
+await t('rail bonus at a shop without a check-in today refused', assertFails(rail(alice, { vendorId: 'vend2' })))
+await t('rail bonus for another day refused', assertFails(rail(alice, { d: day - 1 })))
+await t('rail bonus with wrong id refused', assertFails(rail(alice, { id: 'x' })))
+await t('rail bonus with extra points refused', assertFails(rail(alice, { extra: { points: 999 } })))
+await t('rail bonus for someone else refused', assertFails(rail(vend, { uid: 'alice' })))
+await t('rail bonus after a check-in succeeds', assertSucceeds(rail(alice)))
+await t('second rail bonus the same day refused', assertFails(rail(alice)))
+await t('rail bonus cannot be deleted', assertFails(deleteDoc(doc(alice, `users/alice/rail/${day}`))))
+await t('visitor reads own rail bonuses', assertSucceeds(getDocs(collection(alice, 'users/alice/rail'))))
+await t('vendor cannot read visitor rail bonuses', assertFails(getDocs(collection(vend, 'users/alice/rail'))))
+
 // Code rotation invalidates old QR
 await t('vendor rotates code', assertSucceeds(setDoc(doc(vend, 'vendor_secrets/vend'), { code: 'NEWCODE1234567890abc', updatedAt: serverTimestamp() })))
 
@@ -159,6 +173,8 @@ await t('reward with a fake cost refused', assertFails(addDoc(collection(alice, 
 await t('unknown reward refused', assertFails(addDoc(collection(alice, 'users/alice/redemptions'), { reward: 'car', cost: 100, createdAt: serverTimestamp() })))
 await t('vendor cannot use rewards', assertFails(addDoc(collection(vend, 'users/vend/redemptions'), { reward: 'coffee', cost: 100, createdAt: serverTimestamp() })))
 await t('cannot use reward for someone else', assertFails(addDoc(collection(vend, 'users/alice/redemptions'), { reward: 'coffee', cost: 100, createdAt: serverTimestamp() })))
+await t('new dates reward at its real cost', assertSucceeds(addDoc(collection(alice, 'users/alice/redemptions'), { reward: 'dates', cost: 250, createdAt: serverTimestamp() })))
+await t('craft at its old cost refused', assertFails(addDoc(collection(alice, 'users/alice/redemptions'), { reward: 'craft', cost: 200, createdAt: serverTimestamp() })))
 const used = await getDocs(collection(alice, 'users/alice/redemptions'))
 await t('used reward cannot be deleted', assertFails(deleteDoc(used.docs[0].ref)))
 

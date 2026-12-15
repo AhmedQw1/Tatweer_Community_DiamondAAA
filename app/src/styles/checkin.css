@@ -38,3 +38,6 @@
 .qr-counter .qr-countdown { width: min(78vmin, 520px); }
 .qr-counter p { margin: 0; font-size: 1.1rem; }
 
+/* What this check-in earned, rule by rule. */
+.checkin-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -4px 0 0; padding: 0; list-style: none; }
+.checkin-parts li { padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 0.85rem; }
