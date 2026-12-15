@@ -239,18 +239,6 @@ The one-time setup (service account key, repository variables, first admin) is w
 
 <br />
 
-## What's next
-
-What we would build after the hackathon, in order:
-
-- [ ] **Publish the security rules from the same workflow as the site**, so the two can never drift apart.
-- [ ] **Add Al Mirfa, Al Dhannah and Al Sila trains** to the planner as soon as those stations open and the timetable is published.
-- [ ] **Onboard the first wave of real shops** from our outreach list of farms, kitchens and craft workshops in Liwa and Madinat Zayed.
-- [ ] **A clearer picture for shops**: which visitors came back, from which region, and how many came by train.
-- [ ] **A reminder before points expire**, sent as a notification instead of only shown in the app.
-
-<br />
-
 ## Team
 
 Built for the Tatweer Hackathon, Community track, by
