@@ -61,11 +61,15 @@ const hash = (s: string) => {
   return (h >>> 0) / 4294967295
 }
 
-/** Illustrated cover for a place: its category scene, a little different per place. Swap for a real photo later. */
-export function PlaceArt({ id, category, className = '' }: { id: string; category: CategoryId; className?: string }) {
+/**
+ * Cover for a place: its photo when it has one, otherwise its category scene, a little different per place.
+ * The scene stays underneath, so a slow or failed photo still shows something.
+ */
+export function PlaceArt({ id, category, src, className = '' }: { id: string; category: CategoryId; src?: string; className?: string }) {
   return (
     <div className={`art c-${category} ${className}`} aria-hidden="true">
       <PlaceScene id={category} seed={hash(id)} />
+      {src && <img className="art-photo" src={src} alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />}
     </div>
   )
 }

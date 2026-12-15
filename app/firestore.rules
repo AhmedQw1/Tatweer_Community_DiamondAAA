@@ -9,8 +9,12 @@ rules_version = '2';
 //    People can switch themselves between visitor and vendor, until they have a shop listing.
 //  - Vendors can't verify themselves. Only an admin can change verification_tier.
 //  - Anyone, even signed out, can read vendors that an admin has verified.
-//  - Visitors can't fake stamps or points: a check-in needs the shop's secret QR code,
-//    today's date from the server clock, and only one per place per day.
+//  - Visitors can't fake stamps or points: a check-in needs the shop's live QR code (it changes
+//    every 30 seconds, so a photo of it soon stops working), today's date from the server clock,
+//    and only one per place per day.
+//  - Once a shop is verified, its owner can't change its details directly. Changes wait in
+//    vendor_changes until an admin checks them, and the shop stays live with its checked details.
+//  - Asking to be verified and posting on the board need a confirmed email address.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -20,6 +24,11 @@ service cloud.firestore {
 
     function isSelf(uid) {
       return signedIn() && request.auth.uid == uid;
+    }
+
+    // The person clicked the link in the confirmation email Firebase sent at sign-up.
+    function emailConfirmed() {
+      return signedIn() && request.auth.token.email_verified == true;
     }
 
     function isAdmin() {
@@ -97,6 +106,27 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['visitor', 'host'];
     }
 
+    // ---- Live QR codes ---------------------------------------------------
+    // The vendor's phone shows a QR that changes every 30 seconds: SHA-256 of the shop's secret and the
+    // number of the current 30-second window. Only the shop (and admins) can read the secret, so nobody else
+    // can make a valid code, and the rules work out the same hash from the server clock to check it.
+    // A code is accepted for about a minute after it appears, which covers a slow connection or a phone
+    // clock that is a little off, but not a photo shared later.
+    function qrWindow() {
+      return int(math.floor(request.time.toMillis() / 30000));
+    }
+
+    function liveCode(secret, w) {
+      return hashing.sha256(secret + ':' + string(w)).toHexString().lower();
+    }
+
+    function validCode(code, secret) {
+      let w = qrWindow();
+      return code is string && code.size() == 64
+        && (code == liveCode(secret, w) || code == liveCode(secret, w - 1)
+          || code == liveCode(secret, w - 2) || code == liveCode(secret, w + 1));
+    }
+
     function validCheckin(uid, checkinId, d) {
       let vendor = get(/databases/$(database)/documents/vendors/$(d.vendorId)).data;
       let secret = get(/databases/$(database)/documents/vendor_secrets/$(d.vendorId)).data;
@@ -109,8 +139,8 @@ service cloud.firestore {
         && d.createdAt == request.time
         && vendor.verification_tier in ['verified', 'producer']
         && d.vendorName == vendor.name
-        // The code only comes from the vendor's current QR, so you have to be at the shop to scan it.
-        && d.code == secret.code;
+        // The code only comes from the vendor's live QR, so you have to be at the shop to scan it.
+        && validCode(d.code, secret.code);
     }
 
     // ---- Vendor listings ----------------------------------------------
@@ -123,11 +153,15 @@ service cloud.firestore {
       // A vendor account creates its own listing, always starting unverified.
       allow create: if isSelf(uid)
         && isVendor()
-        && request.resource.data.verification_tier == 'registered';
+        && request.resource.data.verification_tier == 'registered'
+        && validVendorFields(request.resource.data);
 
-      // Owners can edit their details but not their verification level.
+      // Owners can edit their details but not their verification level. Once the shop is verified,
+      // details change only through vendor_changes, so an admin checks them first.
       allow update: if (isSelf(uid)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verification_tier']))
+          && resource.data.verification_tier == 'registered'
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verification_tier'])
+          && validVendorFields(request.resource.data))
         || isAdmin();
 
       allow delete: if isSelf(uid) || isAdmin();
@@ -148,6 +182,58 @@ service cloud.firestore {
       }
     }
 
+    // Size limits for listing fields. Names and stories come in English and Arabic; the small cover photo
+    // (thumb) is a compressed image stored right in the listing so Explore needs no extra downloads.
+    function validVendorFields(d) {
+      return (!('name' in d) || (d.name is string && d.name.size() <= 80))
+        && (!('name_ar' in d) || (d.name_ar is string && d.name_ar.size() <= 80))
+        && (!('story' in d) || (d.story is string && d.story.size() <= 600))
+        && (!('story_ar' in d) || (d.story_ar is string && d.story_ar.size() <= 600))
+        && (!('thumb' in d) || d.thumb == '' || (d.thumb is string && d.thumb.size() <= 40000 && d.thumb.matches('data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+')));
+    }
+
+    function validPhoto(p) {
+      return p is string && p.size() <= 400000 && p.matches('data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+');
+    }
+
+    // ---- Shop photos ---------------------------------------------------
+    // The full-size photo, kept apart from the listing so it only downloads when someone opens the shop.
+    // Stored in Firestore (not Cloud Storage, which needs the paid plan) as a compressed image under 300 KB.
+    match /vendor_photos/{uid} {
+      allow read: if get(/databases/$(database)/documents/vendors/$(uid)).data.verification_tier in ['verified', 'producer']
+        || isSelf(uid) || isAdmin();
+      // Owners set it themselves only before they are verified; after that it goes through vendor_changes.
+      allow create, update: if (isSelf(uid)
+          && get(/databases/$(database)/documents/vendors/$(uid)).data.verification_tier == 'registered'
+          && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+          && validPhoto(request.resource.data.data))
+        || isAdmin();
+      allow delete: if (isSelf(uid) && get(/databases/$(database)/documents/vendors/$(uid)).data.verification_tier == 'registered')
+        || isAdmin();
+    }
+
+    // ---- Changes to a verified shop --------------------------------------
+    // One document per shop with the details the owner wants to change. The live listing keeps its checked
+    // details until an admin approves (the admin copies the changes over and deletes this document) or declines.
+    match /vendor_changes/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update: if isSelf(uid)
+        && get(/databases/$(database)/documents/vendors/$(uid)).data.verification_tier in ['verified', 'producer']
+        && request.resource.data.keys().hasOnly(['changes', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.changes is map
+        && request.resource.data.changes.size() > 0
+        && request.resource.data.changes.keys().hasOnly(['name', 'name_ar', 'category', 'village', 'lat', 'lng', 'story', 'story_ar', 'whatsapp', 'thumb', 'photo'])
+        && validVendorFields(request.resource.data.changes)
+        && (!('photo' in request.resource.data.changes) || request.resource.data.changes.photo == '' || validPhoto(request.resource.data.changes.photo));
+      // Admins decline with a reason; the owner can withdraw.
+      allow update: if isAdmin()
+        && onlyChanges(['status', 'reason', 'reviewerId', 'decidedAt'])
+        && request.resource.data.status == 'declined';
+      allow delete: if isSelf(uid) || isAdmin();
+    }
+
     // ---- Vendor check-in codes ------------------------------------------
     // The secret inside each shop's QR. Only the shop owner (and admins) can see it.
     match /vendor_secrets/{uid} {
@@ -164,7 +250,7 @@ service cloud.firestore {
       allow read: if (signedIn() && resource.data.vendorId == request.auth.uid) || isAdmin();
 
       // A vendor asks to be verified. It always starts as pending, with no decision.
-      allow create: if signedIn()
+      allow create: if emailConfirmed()
         && request.resource.data.vendorId == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['vendorId', 'vendorName', 'route', 'reference_text', 'status', 'createdAt'])
@@ -204,7 +290,7 @@ service cloud.firestore {
         || (signedIn() && resource.data.authorId == request.auth.uid)
         || isAdmin();
 
-      allow create: if signedIn()
+      allow create: if emailConfirmed()
         && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'authorRole', 'type', 'body', 'place', 'createdAt', 'hidden', 'pinned', 'official'])
         && request.resource.data.keys().hasAll(['authorId', 'authorName', 'authorRole', 'type', 'body', 'createdAt', 'hidden', 'pinned', 'official'])
         && request.resource.data.authorId == request.auth.uid

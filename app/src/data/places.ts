@@ -14,6 +14,20 @@ export interface Place {
   whatsapp?: string
   name: Text
   text: Text
+  /** Small cover photo for cards. Vendors' full photos load from Firestore when the place is opened. */
+  thumb?: string
+  /** A licensed photo of a public place, with its credit. */
+  photo?: PlacePhoto
+}
+
+export interface PlacePhoto {
+  src: string
+  /** What the photo shows, when it isn't exactly this place (for example, the wider area). */
+  caption?: Text
+  author: string
+  license: string
+  /** The photo's page on Wikimedia Commons, with the full credit and licence. */
+  source: string
 }
 
 export const CATEGORIES: { id: CategoryId; icon: 'food' | 'crafts' | 'landmark' | 'leaf' | 'bed' | 'calendar' }[] = [
@@ -89,6 +103,32 @@ const ROWS: Row[] = [
   ['coastal-food-evening', 'events', 'mirfa', 24.107, 53.452, '', 'Coastal Food Evening', 'أمسية مأكولات ساحلية', 'Seafood stalls and live cooking on the shore.', 'بسطات مأكولات بحرية وطبخ حي على الشاطئ.', '2027-01-16'],
 ]
 
+// Real photos of public places, from Wikimedia Commons under Creative Commons licences. Each one is credited
+// in the app with its author, licence and a link to its Commons page. Loaded from Wikimedia's servers at a
+// fixed width (960 px, or 500 px on cards), so they add nothing to the app's download.
+// To add one: find a photo on commons.wikimedia.org, check its licence (CC BY, CC BY-SA or public domain),
+// and add the file name and credit here.
+// `folder` is the file's folder on Commons ("c/cd"), from the first characters of the MD5 of its name.
+const photo = (file: string, folder: string, author: string, license: string, caption?: { en: string; ar: string }): PlacePhoto => {
+  const name = encodeURIComponent(file.replace(/ /g, '_'))
+  return {
+    src: `https://upload.wikimedia.org/wikipedia/commons/thumb/${folder}/${name}/960px-${name}`,
+    author,
+    license,
+    caption,
+    source: `https://commons.wikimedia.org/wiki/File:${name}`,
+  }
+}
+
+const PHOTOS: Record<string, PlacePhoto> = {
+  'moreeb-dune': photo('Dunes_at_Tal_Moreb_(4185684030).jpg', 'c/cd', 'Peter Dowley', 'CC BY 2.0', { en: 'Dunes near Tal Moreeb', ar: 'كثبان قرب تل مرعب' }),
+  'liwa-dunes': photo('Liwa_Desert_Dune.jpg', '6/6f', 'JSPhotography2016', 'CC BY-SA 4.0'),
+  'liwa-watchtower': photo('Liwa_Fort.jpg', '3/36', 'Riaksharma', 'CC BY-SA 4.0', { en: 'A restored fort in Liwa Oasis', ar: 'حصن مرمَّم في واحة ليوا' }),
+}
+
+/** The smaller copy of a Commons photo, for cards. */
+export const cardPhoto = (p: PlacePhoto) => p.src.replace('/960px-', '/500px-')
+
 const order = CATEGORIES.map((c) => c.id)
 const seen: Record<string, number> = {}
 
@@ -103,6 +143,7 @@ export const PLACES: Place[] = ROWS.map(([id, category, area, lat, lng, tier, en
   date,
   name: { en, ar },
   text: { en: enText, ar: arText },
+  photo: PHOTOS[id],
 }))
   .map((p) => ({ p, rank: (seen[p.category] = (seen[p.category] ?? -1) + 1) }))
   .sort((a, b) => a.rank - b.rank || order.indexOf(a.p.category) - order.indexOf(b.p.category))

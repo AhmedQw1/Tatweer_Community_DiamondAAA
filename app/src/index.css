@@ -444,6 +444,24 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   background: linear-gradient(155deg, color-mix(in srgb, var(--c) 72%, #fff), color-mix(in srgb, var(--c) 78%, #000));
 }
 .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Photo at the top of a place's details. */
+.sheet-photo { margin: 0 0 12px; }
+.sheet-photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); }
+.sheet-photo figcaption { margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+.sheet-photo figcaption a { color: inherit; }
+.avatar.photo { object-fit: cover; padding: 0; }
+.photo-field .photo-preview { width: 100%; max-width: 360px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); }
+.photo-field .empty-photo { display: grid; place-items: center; color: var(--muted); }
+.photo-field .actions, .confirm-email .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.confirm-email { display: grid; gap: 8px; border: 1px solid var(--accent); background: var(--accent-soft); }
+.confirm-email p { margin: 0; }
+.change-diff { display: grid; gap: 6px; margin: 8px 0; }
+.change-diff div { display: grid; grid-template-columns: 7rem 1fr; gap: 8px; align-items: start; }
+.change-diff del { color: var(--muted); }
+.change-diff ins { text-decoration: none; font-weight: 600; }
+.change-diff img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+
 .art-sun { fill: rgba(255, 255, 255, 0.34); }
 .art-r1 { fill: rgba(255, 255, 255, 0.16); }
 .art-r2 { fill: rgba(0, 0, 0, 0.2); }

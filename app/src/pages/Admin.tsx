@@ -7,6 +7,8 @@ import { friendlyError } from '../lib/account'
 import { useAuth } from '../hooks/useAuth'
 import { usePendingRequests, type VerificationRequest } from '../hooks/useRequests'
 import AdminVendors from '../components/AdminVendors'
+import AdminChanges from '../components/AdminChanges'
+import { usePendingChanges } from '../hooks/useVendor'
 import { EmptyArt } from '../components/Illustrations'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
@@ -85,9 +87,10 @@ export default function Admin() {
   const { user, profile, loading } = useAuth()
   const isAdmin = profile?.role === 'admin'
   const { items, loading: queueLoading } = usePendingRequests(isAdmin)
+  const changes = usePendingChanges(isAdmin)
   const [tab, setTab] = useState<'requests' | 'vendors' | 'moderation'>('requests')
 
-  if (loading || queueLoading) return <PageSkeleton />
+  if (loading || queueLoading || changes.loading) return <PageSkeleton />
   if (!user || !isAdmin) {
     return (
       <div className="empty">
@@ -102,7 +105,7 @@ export default function Admin() {
     <div className="stack">
       <div className="between">
         <h1 className="page-title">{t('admin.title')}</h1>
-        <span className="badge pending">{t('admin.pending')}: {items.length}</span>
+        <span className="badge pending">{t('admin.pending')}: {items.length + changes.items.length}</span>
       </div>
       <div className="segmented" role="tablist">
         <button role="tab" type="button" aria-selected={tab === 'requests'} onClick={() => setTab('requests')}>{t('admin.tabRequests')}</button>
@@ -110,7 +113,8 @@ export default function Admin() {
         <button role="tab" type="button" aria-selected={tab === 'moderation'} onClick={() => setTab('moderation')}>{t('admin.tabModeration')}</button>
       </div>
       {tab === 'vendors' && <AdminVendors adminId={user.uid} />}
-      {tab === 'requests' && items.length === 0 && (
+      {tab === 'requests' && <AdminChanges items={changes.items} adminId={user.uid} />}
+      {tab === 'requests' && items.length === 0 && changes.items.length === 0 && (
         <div className="empty">
           <EmptyArt kind="done" className="empty-art" />
           <p>{t('admin.allClear')}</p>

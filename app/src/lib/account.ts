@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword } from 'firebase/auth'
+import { createUserWithEmailAndPassword, sendEmailVerification, type User } from 'firebase/auth'
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import type { TFunction } from 'i18next'
 import { auth } from './firebase'
@@ -15,6 +15,19 @@ export async function createAccount({ email, password, name, role, lang }: NewAc
   await setDoc(doc(db, 'users', cred.user.uid), {
     role, display_name: name, lang, createdAt: serverTimestamp(),
   })
+  // The account works straight away; the email only matters for posting and for a shop going live.
+  await sendConfirmation(cred.user, lang).catch(() => {})
+}
+
+/** Sends (or re-sends) the confirmation email, in the app's language, with a link back to the app. */
+export function sendConfirmation(user: User, lang: string) {
+  auth.languageCode = lang === 'ar' ? 'ar' : 'en'
+  // The link back only works from domains listed in Firebase Auth (preview channels aren't); send it plain there.
+  return sendEmailVerification(user, { url: `${location.origin}/login?confirmed=1` }).catch((err) =>
+    String(err?.code).includes('unauthorized-continue-uri') || String(err?.code).includes('invalid-continue-uri')
+      ? sendEmailVerification(user)
+      : Promise.reject(err),
+  )
 }
 
 const ERROR_KEYS: Record<string, string> = {
