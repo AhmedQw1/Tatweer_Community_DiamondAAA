@@ -1,5 +1,7 @@
 /* ============ Getting here (trip planner) ============ */
 .trip { max-width: 760px; margin-inline: auto; }
+.trip > *, .trip .two > *, .trip .field { min-width: 0; }
+.trip input[type="date"] { min-width: 0; max-width: 100%; }
 
 .trip-hero { position: relative; overflow: hidden; border-radius: 30px; color: #fff; background: linear-gradient(155deg, #1a4132, #0e231a 75%); box-shadow: var(--shadow); }
 .trip-hero-body { display: grid; gap: 12px; justify-items: start; padding: 22px 22px 24px; }

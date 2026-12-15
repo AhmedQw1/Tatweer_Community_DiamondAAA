@@ -25,7 +25,7 @@ const GettingHere = lazy(loaders.gettingHere)
 // After the page has loaded and the browser is idle, fetch the tabs everyone sees so switching feels instant.
 // Vendor, admin and check-in screens are role or QR specific: they load when opened (the service worker
 // already keeps a copy for offline), so first-time visitors don't parse Leaflet and Firestore code they won't use.
-const PREFETCH = [loaders.explore, loaders.community, loaders.passport, loaders.login]
+const PREFETCH = [loaders.explore, loaders.gettingHere, loaders.community, loaders.passport, loaders.login]
 function prefetchTabs() {
   const run = () => PREFETCH.forEach((load) => load().catch(() => {}))
   const idle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 2000))
