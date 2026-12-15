@@ -8,7 +8,12 @@ import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import { useAuth } from '../hooks/useAuth'
 import { useCheckins } from '../hooks/useCheckins'
-import { checkIn, CheckinError, parseCheckin, pointsFor, POINTS_FIRST_VISIT, POINTS_RETURN_VISIT } from '../lib/checkin'
+import { checkIn, CheckinError, parseCheckin, uaeDay } from '../lib/checkin'
+import { EARN, ledger } from '../lib/rewards'
+import { spendDay, useRedemptions } from '../hooks/useRedemptions'
+import { useRailBonuses } from '../hooks/useRailBonuses'
+import EarnRules from '../components/EarnRules'
+import RailTicket from '../components/RailTicket'
 import '../styles/checkin.css'
 
 type Result =
@@ -99,13 +104,16 @@ function Scanner() {
         <Icon name="download" size={18} /> {t('checkin.fromPhoto')}
         <input type="file" accept="image/*" hidden onChange={fromPhoto} />
       </label>
-      <p className="note"><Icon name="sparkles" size={16} /> {t('checkin.howPoints', { first: POINTS_FIRST_VISIT, again: POINTS_RETURN_VISIT })}</p>
+      <EarnRules compact />
     </div>
   )
 }
 
-function Collect({ uid, vendorId, code }: { uid: string; vendorId: string; code: string }) {
+function Collect({ uid, name, vendorId, code }: { uid: string; name: string; vendorId: string; code: string }) {
   const { t } = useTranslation()
+  const rail = useRailBonuses(uid)
+  const { items: used } = useRedemptions(uid)
+  const [railOpen, setRailOpen] = useState(false)
   const [result, setResult] = useState<Result>({ state: 'working' })
   const { items } = useCheckins(uid)
   const { places } = useVendorPlaces()
@@ -139,18 +147,38 @@ function Collect({ uid, vendorId, code }: { uid: string; vendorId: string; code:
     )
   }
 
-  const visitsHere = items.filter((c) => c.vendorId === vendorId).length
-  const earned = visitsHere > 1 ? POINTS_RETURN_VISIT : POINTS_FIRST_VISIT
+  const today = uaeDay()
+  const sums = ledger({ checkins: items, places, rail: rail.items, spends: used.map((r) => ({ cost: r.cost, day: spendDay(r) })) })
+  // The snapshot can lag a moment behind the write, so fall back to a first-visit count until it arrives.
+  const earned = sums.byCheckin.get(`${vendorId}_${today}`) ?? { points: EARN.newPlace, parts: ['newPlace' as const] }
   return (
     <div className="checkin-done stack">
       <div className="checkin-stamp">
         {area ? <RegionStamp area={area} earned /> : <Stamp n={new Set(items.map((c) => c.vendorId)).size || 1} earned />}
       </div>
       <h1 className="page-title">{result.state === 'ok' ? t('checkin.success', { name: result.vendorName }) : t('checkin.already', { name: result.vendorName })}</h1>
-      {result.state === 'ok' && <p className="checkin-points">+{earned} {t('passport.points')}</p>}
-      <p className="muted">{t('checkin.total', { n: pointsFor(items) })}</p>
+      {result.state === 'ok' && (
+        <>
+          <p className="checkin-points">+{earned.points} {t('passport.points')}</p>
+          <ul className="checkin-parts">
+            {earned.parts.map((p) => <li key={p}>{t(`earn.${p}.title`)} <b>+{EARN[p]}</b></li>)}
+          </ul>
+        </>
+      )}
+      <p className="muted">{t('checkin.total', { n: sums.balance })}</p>
+      {!rail.loading && !rail.today && (
+        <button type="button" className="rail-cta" onClick={() => setRailOpen(true)}>
+          <span className="earn-ico"><Icon name="train" size={20} /></span>
+          <span className="grow">
+            <strong>{t('rail.cta', { n: EARN.rail })}</strong>
+            <small className="block-text muted">{t('rail.ctaText')}</small>
+          </span>
+          <Icon name="chevron" size={18} className="flip" />
+        </button>
+      )}
       <Link to="/passport" className="btn block"><Icon name="passport" size={18} /> {t('home.openPassport')}</Link>
       <Link to={`/explore?place=v-${vendorId}`} className="btn secondary block"><Icon name="map" size={18} /> {t('checkin.seePlace')}</Link>
+      {railOpen && <RailTicket uid={uid} vendorId={vendorId} vendorName={result.vendorName} name={name} onClose={() => setRailOpen(false)} />}
     </div>
   )
 }
@@ -183,6 +211,6 @@ export default function Checkin() {
       </div>
     )
   }
-  if (v && c) return <Collect key={`${v}/${c}`} uid={user.uid} vendorId={v} code={c} />
+  if (v && c) return <Collect key={`${v}/${c}`} uid={user.uid} name={profile.display_name || user.email || ''} vendorId={v} code={c} />
   return <Scanner />
 }

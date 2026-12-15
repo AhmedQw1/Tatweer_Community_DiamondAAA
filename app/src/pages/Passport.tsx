@@ -8,21 +8,19 @@ import PageSkeleton from '../components/PageSkeleton'
 import { AREAS, type CategoryId } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
 import { useCheckins } from '../hooks/useCheckins'
-import { REWARD_COST, useRedemptions, type RewardKey } from '../hooks/useRedemptions'
+import { spendDay, useRedemptions } from '../hooks/useRedemptions'
+import { useRailBonuses } from '../hooks/useRailBonuses'
 import RewardTicket from '../components/RewardTicket'
+import EarnRules from '../components/EarnRules'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import { stampAreas } from '../lib/passport'
-import { pointsFor, POINTS_FIRST_VISIT, POINTS_RETURN_VISIT } from '../lib/checkin'
+import { dateOfDay, LEVELS, ledger, levelFor, nextReward, REWARD_COST, type RewardKey } from '../lib/rewards'
 import '../styles/passport.css'
 
-const LEVELS = [
-  { key: 'wanderer', from: 0 },
-  { key: 'explorer', from: 100 },
-  { key: 'ambassador', from: 300 },
-] as const
 const REWARDS: { key: RewardKey; art: CategoryId; cost: number }[] = [
   { key: 'coffee', art: 'food', cost: REWARD_COST.coffee },
   { key: 'craft', art: 'crafts', cost: REWARD_COST.craft },
+  { key: 'dates', art: 'nature', cost: REWARD_COST.dates },
   { key: 'stay', art: 'stay', cost: REWARD_COST.stay },
 ]
 
@@ -38,12 +36,16 @@ function Gate({ text, to, cta }: { text: string; to: string; cta: string }) {
   )
 }
 
+// Points that run out within this many days get a warning on the Darb.
+const WARN_DAYS = 45
+
 export default function Passport() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user, profile, loading } = useAuth()
   const { items, loading: checkinsLoading } = useCheckins(user?.uid)
   const { places } = useVendorPlaces()
   const { items: used, loading: usedLoading } = useRedemptions(user?.uid)
+  const { items: rail, loading: railLoading } = useRailBonuses(user?.uid)
   const [showing, setShowing] = useState<(typeof REWARDS)[number] | null>(null)
 
   const visited = useMemo(() => {
@@ -56,20 +58,23 @@ export default function Passport() {
     return [...byVendor.entries()].map(([id, v]) => ({ id, ...v }))
   }, [items])
   const areas = useMemo(() => stampAreas(items, places), [items, places])
+  const sums = useMemo(
+    () => ledger({ checkins: items, places, rail, spends: used.map((r) => ({ cost: r.cost, day: spendDay(r) })) }),
+    [items, places, rail, used],
+  )
 
-  if (loading || (user && (!profile || checkinsLoading || usedLoading))) return <PageSkeleton />
+  if (loading || (user && (!profile || checkinsLoading || usedLoading || railLoading))) return <PageSkeleton />
   if (!user) return <Gate text={t('passport.signInText')} to="/login?next=%2Fpassport" cta={t('auth.signIn')} />
   if (profile?.role === 'vendor') return <Gate text={t('passport.notForVendors')} to="/vendor" cta={t('home.openDashboard')} />
   if (profile?.role === 'admin') return <Gate text={t('passport.notForAdmins')} to="/admin" cta={t('home.reviewRequests')} />
 
-  // Levels follow every point ever earned; rewards spend from what is left.
-  const points = pointsFor(items)
-  const spent = used.reduce((sum, r) => sum + r.cost, 0)
-  const balance = Math.max(0, points - spent)
-  const levelIdx = LEVELS.reduce((acc, l, i) => (points >= l.from ? i : acc), 0)
-  const level = LEVELS[levelIdx]
-  const next = LEVELS[levelIdx + 1]
-  const pct = next ? ((points - level.from) / (next.from - level.from)) * 100 : 100
+  // Levels follow every point ever earned; rewards spend from what is left, oldest points first.
+  const { lifetime: points, balance, expiring } = sums
+  const { idx: levelIdx, level, next, pct } = levelFor(points)
+  const goal = nextReward(balance)
+  const locale = i18n.language === 'ar' ? 'ar-AE' : 'en-GB'
+  const fmtDay = (day: number) => dateOfDay(day).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' })
+  const warn = expiring && expiring.daysLeft <= WARN_DAYS
 
   return (
     <div className="pp">
@@ -116,7 +121,8 @@ export default function Passport() {
       <Link to="/checkin" className="btn block pp-scan">
         <Icon name="qr" size={20} /> {t('checkin.scanCta')}
       </Link>
-      <p className="note pp-note"><Icon name="sparkles" size={16} /> <span>{t('checkin.howPoints', { first: POINTS_FIRST_VISIT, again: POINTS_RETURN_VISIT })}</span></p>
+
+      <EarnRules />
 
       <section>
         <div className="sec-head">
@@ -162,6 +168,15 @@ export default function Passport() {
           <h2>{t('passport.rewardsTitle')}</h2>
           <span className="muted">{t('passport.redeem.balance', { n: balance })}</span>
         </div>
+        {goal && (
+          <p className="pp-goal"><Icon name="gift" size={16} /> <span>{t('passport.goal', { n: goal.need, reward: t(`passport.rewards.${goal.key}.title`) })}</span></p>
+        )}
+        {expiring && (
+          <p className={`pp-expiry${warn ? ' warn' : ''}`} role={warn ? 'status' : undefined}>
+            <Icon name={warn ? 'alert' : 'clock'} size={16} />
+            <span>{t(warn ? 'passport.expiry.warn' : 'passport.expiry.info', { n: expiring.points, date: fmtDay(expiring.lastDay) })}</span>
+          </p>
+        )}
         <p className="note"><Icon name="sparkles" size={16} /> <span>{t('passport.redeem.how')}</span></p>
         <ul className="rewards">
           {REWARDS.map((r, i) => {

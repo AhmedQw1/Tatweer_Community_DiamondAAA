@@ -30,3 +30,7 @@
   body.printing-qr .print-sheet { display: grid !important; place-items: center; gap: 16px; padding: 40px; text-align: center; color: #000; }
   .print-sheet img { width: 70mm; height: 70mm; }
 }
+
+/* What this check-in earned, rule by rule. */
+.checkin-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -4px 0 0; padding: 0; list-style: none; }
+.checkin-parts li { padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 0.85rem; }

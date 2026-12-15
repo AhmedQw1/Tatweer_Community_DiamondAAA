@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { addDoc, collection, onSnapshot, serverTimestamp, type Timestamp } from 'firebase/firestore'
 import { db } from '../lib/db'
+import { uaeDay } from '../lib/checkin'
+import { REWARD_COST, type RewardKey } from '../lib/rewards'
 
-export type RewardKey = 'coffee' | 'craft' | 'stay'
-export const REWARD_COST: Record<RewardKey, number> = { coffee: 100, craft: 200, stay: 500 }
-export type Redemption = { id: string; reward: RewardKey; cost: number; createdAt: Timestamp | null }
+export type { RewardKey }
+export { REWARD_COST }
+export type Redemption = { id: string; reward: string; cost: number; createdAt: Timestamp | null }
 
 /** Live list of rewards the visitor has already used. Their cost is taken off the points they can spend. */
 export function useRedemptions(uid: string | undefined) {
@@ -22,6 +24,9 @@ export function useRedemptions(uid: string | undefined) {
   const current = uid && result?.id === uid ? result : null
   return { items: current?.items ?? [], loading: !!uid && !current }
 }
+
+/** The UAE day a reward was used on. A write that hasn't reached the server yet counts as today. */
+export const spendDay = (r: Redemption) => (r.createdAt ? uaeDay(r.createdAt.toMillis()) : uaeDay())
 
 /** Records that the vendor has given this reward. The rules only accept the real cost of each reward. */
 export function redeem(uid: string, reward: RewardKey) {
