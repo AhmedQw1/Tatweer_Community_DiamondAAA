@@ -18,15 +18,15 @@ const PALETTE = {
   light: {
     sand: '#eab872', sandLo: '#d0935a', grass: '#4f9b6f', leaf: '#2f8a63', leafDk: '#174232', trunk: '#7a4f26',
     stone: '#e9c48c', stoneDk: '#bf8d52', window: '#5e3a1a', sun: '#fff1c4', glow: '#ffc874',
-    fog: '#f2c07e', amb: '#a9a69a', light: '#ffe0ae', glowA: 0.5, lit: false, stars: false,
+    fog: '#f1bd7c', amb: '#a9a69a', light: '#ffe0ae', glowA: 0.5, lit: false, stars: false,
     camel: '#c48a4e', cloth: '#b8452c', tent: '#3a2a22', rug: '#9e2f22', cushion: '#2f6a52',
     rail: '#6b5a4a', train: '#e9ecee', trainDk: '#b9c0c6', stripe: '#b8452c', glass: '#26343c',
     fire: '#ff9a2e', flame: '#ffe08a', bird: '#4a3426', dust: '#fff1cf',
   },
   dark: {
-    sand: '#77735a', sandLo: '#4f5244', grass: '#2f6a4d', leaf: '#23694b', leafDk: '#0f2c20', trunk: '#3b2a1c',
+    sand: '#8c8068', sandLo: '#5a5246', grass: '#2f6a4d', leaf: '#23694b', leafDk: '#0f2c20', trunk: '#3b2a1c',
     stone: '#6f6550', stoneDk: '#4e4936', window: '#ffd27a', sun: '#f2f4ea', glow: '#bedcff',
-    fog: '#26332d', amb: '#5f7286', light: '#d4e2ff', glowA: 0.3, lit: true, stars: true,
+    fog: '#383a42', amb: '#5f7286', light: '#d4e2ff', glowA: 0.3, lit: true, stars: true,
     camel: '#6e5538', cloth: '#7d3020', tent: '#1a1512', rug: '#6a2419', cushion: '#1f4a3a',
     rail: '#3a3530', train: '#8f979e', trainDk: '#6a7279', stripe: '#8a3a26', glass: '#ffd890',
     fire: '#ff8a1e', flame: '#ffe08a', bird: '#0c1410', dust: '#cfe0ff',
@@ -93,25 +93,27 @@ let railZ: number | null = null
 const TENT: [number, number] = [3, -20]
 const RAIL_Z = -20
 
+/** The ground: a smooth-shaded mesh, normals and colours per vertex so the dunes read as soft sand, not facets. */
 function terrain(m: Mesh, p: Pal) {
   const sand = rgb(p.sand), lo = rgb(p.sandLo), grass = rgb(p.grass)
-  const COLS = 46, ROWS = 26
+  const COLS = 64, ROWS = 34
   const xs = Array.from({ length: COLS + 1 }, (_, i) => -72 + (144 * i) / COLS)
   // Rows are closer together near the camera, where detail shows.
-  const zs = Array.from({ length: ROWS + 1 }, (_, i) => 10 - 110 * Math.pow(i / ROWS, 1.35))
-  const pt = (x: number, z: number): V3 => [x, height(x, z), z]
+  const zs = Array.from({ length: ROWS + 1 }, (_, i) => 20 - 120 * Math.pow(i / ROWS, 1.35))
+  const vert = (x: number, z: number) => {
+    const y = height(x, z), e = 0.35
+    const dx = (height(x + e, z) - height(x - e, z)) / (2 * e), dz = (height(x, z + e) - height(x, z - e)) / (2 * e)
+    const l = Math.hypot(dx, 1, dz)
+    let col = mix(lo, sand, Math.min(1, Math.max(0, y / 10 + 0.45)))
+    const g = Math.hypot(x - OASIS[0], z - OASIS[1])
+    if (g < 6.5) col = mix(grass, col, Math.max(0, (g - 3) / 3.5))
+    return [x, y, z, -dx / l, 1 / l, -dz / l, ...col, 0]
+  }
+  const grid = zs.map((z) => xs.map((x) => vert(x, z)))
   for (let j = 0; j < ROWS; j++) {
     for (let i = 0; i < COLS; i++) {
-      const [x0, x1, z0, z1] = [xs[i], xs[i + 1], zs[j], zs[j + 1]]
-      const a = pt(x0, z0), b = pt(x1, z0), c = pt(x1, z1), d = pt(x0, z1)
-      for (const [k, t] of [[0, [a, b, c]], [1, [a, c, d]]] as [number, V3[]][]) {
-        const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cz = (t[0][2] + t[1][2] + t[2][2]) / 3
-        let col = mix(lo, sand, Math.min(1, Math.max(0, (t[0][1] + t[1][1] + t[2][1]) / 30 + 0.45)))
-        col = shade(col, 0.96 + hash(i * 2 + k, j) * 0.08)
-        const g = Math.hypot(cx - OASIS[0], cz - OASIS[1])
-        if (g < 6.5) col = mix(grass, col, Math.max(0, (g - 3) / 3.5))
-        m.tri(t[0], t[1], t[2], col)
-      }
+      const a = grid[j][i], b = grid[j][i + 1], c = grid[j + 1][i + 1], d = grid[j + 1][i]
+      m.d.push(...a, ...b, ...c, ...a, ...c, ...d)
     }
   }
 }
@@ -345,6 +347,42 @@ function majlis(solid: Mesh, glow: Mesh, p: Pal) {
   }
 }
 
+/** A ghaf tree: the hardy desert tree, a short trunk under a wide, soft, layered crown. */
+function ghaf(m: Mesh, p: Pal, x: number, z: number, s: number) {
+  const y0 = height(x, z) - 0.2
+  const trunk = rgb(p.trunk), leaf = rgb(p.leaf), leafLt = shade(rgb(p.leaf), 1.25)
+  for (const [dx, dz, lean] of [[0, 0, 0.6], [0.3, 0.2, -0.5]]) {
+    m.quad([x + dx - 0.18 * s, y0, z + dz], [x + dx + 0.18 * s, y0, z + dz], [x + dx + lean * s + 0.1 * s, y0 + 2.6 * s, z + dz], [x + dx + lean * s - 0.1 * s, y0 + 2.6 * s, z + dz], trunk)
+  }
+  // Crown: a few flattened eight-sided domes, sharing one sway so the whole canopy breathes together.
+  const blobs: [number, number, number, number][] = [[0, 3, 0, 2.6], [1.4, 2.7, 0.6, 1.8], [-1.3, 2.8, -0.4, 1.9], [0.3, 3.5, -0.5, 1.7]]
+  blobs.forEach(([bx, by, bz, r], k) => {
+    const cx = x + bx * s, cy = y0 + by * s, cz = z + bz * s, R = r * s, N = 8
+    const top: V3 = [cx, cy + R * 0.55, cz], bot: V3 = [cx, cy - R * 0.25, cz]
+    for (let i = 0; i < N; i++) {
+      const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2
+      const p0: V3 = [cx + Math.cos(a0) * R, cy, cz + Math.sin(a0) * R * 0.8]
+      const p1: V3 = [cx + Math.cos(a1) * R, cy, cz + Math.sin(a1) * R * 0.8]
+      const sw: V3 = [0.12, 0.12, 0.08]
+      m.tri(p0, top, p1, k % 2 ? leafLt : leaf, { sway: sw, up: true })
+      m.tri(p0, p1, bot, shade(leaf, 0.7), { sway: sw })
+    }
+  })
+}
+
+/** Tufts of desert grass, three blades each, that sway in the wind. */
+function tufts(m: Mesh, p: Pal, n: number, zNear: number, zFar: number) {
+  const g = shade(rgb(p.grass), 1.1), dry = rgb(p.sandLo)
+  for (let i = 0; i < n; i++) {
+    const x = (hash(i, 21) - 0.5) * 50, z = zNear - hash(i, 22) * (zNear - zFar)
+    const y = height(x, z) - 0.05, h = 0.5 + hash(i, 23) * 0.6
+    for (let k = 0; k < 3; k++) {
+      const a = k * 2.1 + hash(i, k), dx = Math.cos(a) * 0.25, dz = Math.sin(a) * 0.25
+      m.tri([x - 0.06, y, z], [x + 0.06, y, z], [x + dx, y + h, z + dz], mix(g, dry, hash(i, k + 5) * 0.6), { up: true, sway: [0, 0, 0.18] })
+    }
+  }
+}
+
 /** Fine sand drifting in the light near the camera. */
 function dust(m: Mesh, p: Pal) {
   for (let i = 0; i < 60; i++) {
@@ -364,6 +402,7 @@ function build(theme: Theme, variant: SceneVariant) {
   const solid = new Mesh()
   const glow = new Mesh()
   terrain(solid, p)
+  const ground = solid.d.length / STRIDE
   fort(solid, p)
   const palms: [number, number, number][] = [
     [OASIS[0], OASIS[1], 1.15], [OASIS[0] + 3.2, OASIS[1] - 2.4, 1], [OASIS[0] - 2.6, OASIS[1] - 3.2, 1.05], [OASIS[0] + 1.2, OASIS[1] + 3, 0.8],
@@ -372,9 +411,14 @@ function build(theme: Theme, variant: SceneVariant) {
   if (variant === 'majlis') palms.push([TENT[0] - 10, TENT[1] - 4, 0.95], [TENT[0] + 12, TENT[1] - 6, 1.05])
   palms.forEach(([x, z, s], i) => palm(solid, p, x, z, s, hash(i, 9)))
   if (variant === 'rail') railway(solid, p)
+  if (variant === 'hero' || variant === 'card') {
+    ghaf(solid, p, 12, -16, 1.05)
+    ghaf(solid, p, -22, -20, 0.9)
+    tufts(solid, p, 40, 6, -22)
+  }
   if (variant === 'majlis') majlis(solid, glow, p)
   sky(glow, p)
-  if (variant === 'hero' || variant === 'majlis') dust(glow, p)
+  if (variant === 'majlis') dust(glow, p)
 
   const parts: Part[] = []
   // A slow caravan crossing the dunes, each camel bobbing as it walks.
@@ -407,7 +451,7 @@ function build(theme: Theme, variant: SceneVariant) {
     train(tr, p)
     parts.push({ data: new Float32Array(tr.d), at: (t) => [[((t * 6 + 70) % 200) - 110, 0, RAIL_Z] as V3] })
   }
-  return { solid: new Float32Array(solid.d), glow: new Float32Array(glow.d), parts, p }
+  return { solid: new Float32Array(solid.d), ground, glow: new Float32Array(glow.d), parts, p }
 }
 
 /* ---------- Matrices (column-major) ---------- */
@@ -435,12 +479,15 @@ function mul(a: number[], b: number[]) {
 /* ---------- Shaders ---------- */
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec4 c;attribute float s;
-uniform mat4 m;uniform float t;uniform vec3 e,o;varying vec4 vc;varying vec3 vn;varying float vd;
+uniform mat4 m;uniform float t;uniform vec3 e,o;varying vec4 vc;varying vec3 vn,vw;varying float vd;
 void main(){vec3 q=p;if(s<0.){q.y+=sin(t*9.+p.x*3.+o.x)*-s;}else{q.x+=sin(t*1.3+p.x*.6+p.z*.3)*s;q.z+=cos(t*1.1+p.z*.5)*s*.6;q.y+=sin(t*1.7+p.x)*s*.3;}
-q+=o;vc=c;vn=n;vd=distance(q,e);gl_Position=m*vec4(q,1.);}`
-const FS = `precision mediump float;uniform vec3 L,A,C,F;uniform vec2 R;varying vec4 vc;varying vec3 vn;varying float vd;
-void main(){vec3 k=vc.rgb;if(dot(vn,vn)>.01){float d=max(dot(normalize(vn),L),0.);d=mix(d,floor(d*4.+.5)/4.,.45);
-k*=A+C*d;k=mix(k,F,smoothstep(R.x,R.y,vd)*.9);}gl_FragColor=vec4(k*vc.a,vc.a);}`
+q+=o;vc=c;vn=n;vw=q;vd=distance(q,e);gl_Position=m*vec4(q,1.);}`
+// Soft "wrap" lighting (no hard terminator), wind ripples on the sand that fade with distance, and aerial haze.
+const FS = `precision mediump float;uniform vec3 L,A,C,F;uniform vec2 R;uniform float G;varying vec4 vc;varying vec3 vn,vw;varying float vd;
+void main(){vec3 k=vc.rgb;if(dot(vn,vn)>.01){vec3 N=normalize(vn);
+if(G>.5){float r=sin(vw.x*2.1+vw.z*1.3+sin(vw.z*.4+vw.x*.15)*3.);N=normalize(N+vec3(.16*r,0.,.1*r)*(1.-smoothstep(8.,50.,vd)));}
+float w=clamp(dot(N,L)*.55+.45,0.,1.);k*=A+C*w*w*1.5;
+k=mix(k,F,smoothstep(R.x,R.y,vd)*.92);}gl_FragColor=vec4(k*vc.a,vc.a);}`
 
 /** hero: Home. card: the Darb pass. rail: Getting here, with a train. majlis: the Majlis, a camp with a fire. */
 export type SceneVariant = 'hero' | 'card' | 'rail' | 'majlis'
@@ -475,12 +522,12 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
     return () => {}
   }
   gl.useProgram(prog)
-  const U = Object.fromEntries(['m', 't', 'e', 'o', 'L', 'A', 'C', 'F', 'R'].map((k) => [k, gl.getUniformLocation(prog, k)]))
+  const U = Object.fromEntries(['m', 't', 'e', 'o', 'L', 'A', 'C', 'F', 'R', 'G'].map((k) => [k, gl.getUniformLocation(prog, k)]))
   const attrs: [string, number, number][] = [['p', 3, 0], ['n', 3, 3], ['c', 4, 6], ['s', 1, 10]]
   const locs = attrs.map(([name]) => gl.getAttribLocation(prog, name))
   locs.forEach((l) => gl.enableVertexAttribArray(l))
   const solidBuf = gl.createBuffer(), glowBuf = gl.createBuffer()
-  let counts = { solid: 0, glow: 0 }
+  let counts = { solid: 0, ground: 0, glow: 0 }
   let pal: Pal = PALETTE.light
   let parts: { buf: WebGLBuffer | null; n: number; at: Part['at'] }[] = []
 
@@ -498,7 +545,7 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
     gl.bufferData(gl.ARRAY_BUFFER, g.solid, gl.STATIC_DRAW)
     gl.bindBuffer(gl.ARRAY_BUFFER, glowBuf)
     gl.bufferData(gl.ARRAY_BUFFER, g.glow, gl.STATIC_DRAW)
-    counts = { solid: g.solid.length / STRIDE, glow: g.glow.length / STRIDE }
+    counts = { solid: g.solid.length / STRIDE, ground: g.ground, glow: g.glow.length / STRIDE }
   }
   const bind = (buf: WebGLBuffer | null) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf)
@@ -527,7 +574,7 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
 
   // Camera framing per place it is used. A narrow screen widens the vertical view so the fort and palms stay in.
   const CAMS: Record<SceneVariant, { eye: V3; target: V3; hfov: number }> = {
-    hero: { eye: [0, 4.2, 14], target: [2, 30, -60], hfov: 60 },
+    hero: { eye: [0, 4.4, 14], target: [2, 9, -60], hfov: 58 },
     card: { eye: [8, 4.2, -4], target: [2, 8, -60], hfov: 56 },
     rail: { eye: [-4, 5, 4], target: [4, 7, -60], hfov: 64 },
     majlis: { eye: [-3, 4.2, 4], target: [4, 2.2, -24], hfov: 62 },
@@ -577,7 +624,10 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
     gl.depthMask(true)
     gl.uniform3f(U.o, 0, 0, 0)
     bind(solidBuf)
-    gl.drawArrays(gl.TRIANGLES, 0, counts.solid)
+    gl.uniform1f(U.G, 1)
+    gl.drawArrays(gl.TRIANGLES, 0, counts.ground)
+    gl.uniform1f(U.G, 0)
+    gl.drawArrays(gl.TRIANGLES, counts.ground, counts.solid - counts.ground)
     // Reduced motion still shows the caravan, falcons and train, standing at a fixed moment.
     const tp = still ? 14 : t
     for (const pt of parts) {

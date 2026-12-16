@@ -22,7 +22,11 @@ function can3D() {
  * The hero landscape, upgraded to a low-poly 3D scene on capable devices.
  * The flat SVG paints first; the 3D code (a few kB, no library) loads when the browser is idle, then fades in.
  */
-export default function Landscape3D({ variant = 'hero', near = true }: { variant?: SceneVariant; near?: boolean }) {
+/**
+ * near: lay the nearest flat dune over the scene so it melts into the page (for scenes behind text).
+ * framed: the scene sits in its own box in the layout (pages style `.scene-box.framed`), so no text or buttons cover it.
+ */
+export default function Landscape3D({ variant = 'hero', near = true, framed = false }: { variant?: SceneVariant; near?: boolean; framed?: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const [on, setOn] = useState(false)
 
@@ -50,10 +54,10 @@ export default function Landscape3D({ variant = 'hero', near = true }: { variant
   }, [variant])
 
   return (
-    <>
+    <div className={`scene-box${framed ? ' framed' : ''}`}>
       <Landscape className={on ? 'is-3d' : ''} />
       <div ref={host} className={`scene3d${on ? ' on' : ''}`} aria-hidden="true" />
       {on && near && <Landscape nearOnly className="scene3d-near" />}
-    </>
+    </div>
   )
 }

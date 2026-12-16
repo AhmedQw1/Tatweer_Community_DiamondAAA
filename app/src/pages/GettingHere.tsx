@@ -179,7 +179,7 @@ export default function GettingHere() {
   return (
     <div className="trip stack-lg">
       <section className="trip-hero scene-hero">
-        <Landscape3D variant="rail" near={false} />
+        <Landscape3D variant="rail" near={false} framed />
         <div className="sadu-band" aria-hidden="true" />
         <div className="trip-hero-body">
           <span className="eyebrow"><Icon name="train" size={14} /> {t('travel.eyebrow')}</span>

@@ -34,7 +34,7 @@ export default function Community() {
   return (
     <div className="stack community">
       <header className="majlis-hero scene-hero">
-        <Landscape3D variant="majlis" near={false} />
+        <Landscape3D variant="majlis" near={false} framed />
         <div className="majlis-hero-body">
           <h1 className="page-title">{t('community.title')}</h1>
           <p>{t('community.subtitle')}</p>
