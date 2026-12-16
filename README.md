@@ -257,7 +257,6 @@ The one-time setup (service account, repository variables, Google sign-in, sendi
 These are not built yet. They are what we would do with a season of real use.
 
 - **More shops on the map.** Right now verification is done by hand, one shop at a time. The next step is visiting farms and workshops around Liwa with the sign-up flow open on a phone.
-- **New stations.** Add Al Mirfa, Al Dhannah and Al Sila to the planner as soon as they open, and keep the fares in line with Etihad Rail's published prices.
 - **Notes for shops.** A short weekly summary of visits, so a shop owner can see which weeks were busy without opening the app.
 
 <br />
