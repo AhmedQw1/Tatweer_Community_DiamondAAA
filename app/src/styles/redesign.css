@@ -137,7 +137,12 @@ input:not([type='checkbox']):not([type='radio']), select, textarea { border-radi
 
 /* ============ The scene frame ============ */
 .scene-box { position: absolute; inset: 0; z-index: -1; isolation: isolate; overflow: hidden; }
-.scene-box.framed { position: relative; inset: auto; z-index: 0; background: var(--sky); }
+.scene-box.framed {
+  position: relative; inset: auto; z-index: 0; background: var(--sky);
+  /* Phone browsers don't always clip a live 3D canvas to border-radius, which left a square box showing around the
+     arch. clip-path clips everything inside, canvas included, to the same shape. */
+  --frame-r: 0px; border-radius: var(--frame-r); clip-path: inset(0 round var(--frame-r));
+}
 /* A woven band along the bottom of each framed scene, like the sill of a fort window. */
 .scene-box.framed::after {
   content: ''; position: absolute; inset: auto 0 0; height: 12px; z-index: 2;
@@ -152,8 +157,7 @@ input:not([type='checkbox']):not([type='radio']), select, textarea { border-radi
 /* The arch: a rounded-top window into the dunes, as wide as the phone allows. */
 .hero .scene-box.framed {
   height: clamp(300px, 50svh, 520px); margin-inline: calc(-1 * var(--gutter) + 10px);
-  border-radius: 50% 50% 18px 18px / 30% 30% 18px 18px;
-  box-shadow: 0 0 0 1px var(--border), 0 24px 40px -28px rgba(60, 35, 10, 0.6);
+  --frame-r: 50% 50% 18px 18px / 30% 30% 18px 18px;
 }
 .hero-body { gap: 14px; text-shadow: none; max-width: 600px; }
 .hero h1 { font-size: clamp(2.3rem, 10.5vw, 3.6rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.015em; color: var(--text); }
@@ -170,21 +174,21 @@ html[lang='ar'] .hero h1 { line-height: 1.35; letter-spacing: 0; }
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 56px;
     margin: 0; padding: 12px 0 8px; border-radius: 0; box-shadow: none;
   }
-  .hero .scene-box.framed { order: 2; height: min(600px, 70vh); margin: 0; border-radius: 50% 50% 22px 22px / 26% 26% 22px 22px; }
+  .hero .scene-box.framed { order: 2; height: min(600px, 70vh); margin: 0; --frame-r: 50% 50% 22px 22px / 26% 26% 22px 22px; }
   .hero-body { order: 1; padding: 0; }
   .hero h1 { font-size: clamp(3rem, 4.6vw, 4.4rem); }
   .hero p { font-size: 1.12rem; }
 }
 
 /* ============ Getting here, the Majlis and the Darb pass: scene on top, words below ============ */
-.trip-hero.scene-hero { background: #173a2c; }
+.trip-hero.scene-hero { background: #173a2c; clip-path: inset(0 round 30px); }
 .trip-hero .scene-box.framed { height: clamp(190px, 34svh, 300px); }
 .trip-hero .scene-box.framed::after { display: none; }
 .majlis-hero { display: grid; gap: 14px; }
-.majlis-hero .scene-box.framed { height: clamp(180px, 30svh, 280px); border-radius: 50% 50% 16px 16px / 34% 34% 16px 16px; box-shadow: 0 0 0 1px var(--border); }
+.majlis-hero .scene-box.framed { height: clamp(180px, 30svh, 280px); --frame-r: 50% 50% 16px 16px / 34% 34% 16px 16px; }
 .majlis-hero-body { display: grid; gap: 4px; }
 .majlis-hero-body p { color: var(--muted); }
-.pp .pp-card { background: #16301f; }
+.pp .pp-card { background: #16301f; clip-path: inset(0 round 30px); }
 .pp .pp-card .scene-box.framed { height: 170px; }
 .pp .pp-card .pp-card-body { min-height: 0; }
 @media (min-width: 900px) {
@@ -194,7 +198,7 @@ html[lang='ar'] .hero h1 { line-height: 1.35; letter-spacing: 0; }
 
 /* Darb, signed out: the pass scene in an arch above the sign-in prompt. */
 .darb-gate { display: grid; gap: 0; max-width: 560px; margin-inline: auto; }
-.darb-gate .scene-box.framed { height: clamp(220px, 36svh, 340px); border-radius: 50% 50% 0 0 / 34% 34% 0 0; }
+.darb-gate .scene-box.framed { height: clamp(220px, 36svh, 340px); --frame-r: 50% 50% 0 0 / 34% 34% 0 0; }
 .darb-gate .empty { border-top: 0; border-radius: 0 0 var(--radius) var(--radius); border-style: solid; border-width: 1px; background: var(--surface); }
 
 /* ============ Home sections ============ */
