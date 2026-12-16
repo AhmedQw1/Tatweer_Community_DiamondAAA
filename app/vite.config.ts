@@ -50,7 +50,14 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
+        // The 3D scene chunk (three.js) is only fetched by devices that can show it, so it isn't precached for everyone.
+        globIgnores: ['**/scene3d-*.js'],
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/scene3d-.*\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'scene3d', expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [0, 200] } },
+          },
           {
             // Self-hosted Readex Pro subsets are fetched only when a script needs them, then kept for offline use.
             urlPattern: ({ request }: { request: Request }) => request.destination === 'font',

@@ -34,18 +34,18 @@ const hash = (x: number, y: number) => {
 
 const PAL = {
   light: {
-    skyTop: '#5f9bc4', skyMid: '#a9c6d3', horizon: '#f2c48a', sun: '#fff1cf', sunGlow: '#ffb35c',
-    sand: '#f0c486', sandLo: '#c98b52', grass: '#5d8f4f', leaf: '#3f7f3a', leafDk: '#2a5a2b', trunk: '#8a6038',
+    skyTop: '#3d7fb8', skyMid: '#8fbad3', horizon: '#f3c690', sun: '#fff1cf', sunGlow: '#ffb35c',
+    sand: '#f4cf98', sandLo: '#d39a5e', grass: '#5d8f4f', leaf: '#3f7f3a', leafDk: '#2a5a2b', trunk: '#8a6038',
     plaster: '#e3c08e', camel: '#c3915b', cloth: '#b23a22', tent: '#3a2c24', stone: '#9b8466',
-    hemiSky: '#cfe3ee', hemiGround: '#c48a50', hemi: 1.15, sunLight: '#ffd9a6', sunI: 3.2, exposure: 1.0,
-    fog: '#f0cc9a', night: false,
+    hemiSky: '#cfe3ee', hemiGround: '#c48a50', hemi: 1.15, sunLight: '#ffd9a6', sunI: 3.2, exposure: 1.12,
+    fog: '#f0cc9a', night: false, ghaf: '#6a9a4c',
   },
   dark: {
     skyTop: '#03060f', skyMid: '#0d1a33', horizon: '#2d3550', sun: '#f4f1e6', sunGlow: '#8fb0ff',
     sand: '#a8987a', sandLo: '#6b604e', grass: '#3d5c3a', leaf: '#2d5a33', leafDk: '#1b3a22', trunk: '#4a3524',
     plaster: '#8f8068', camel: '#7d6346', cloth: '#7a2b1c', tent: '#1d1714', stone: '#5a4f42',
-    hemiSky: '#4d6496', hemiGround: '#2a2620', hemi: 0.75, sunLight: '#a9c0ff', sunI: 1.3, exposure: 1.05,
-    fog: '#2a3148', night: true,
+    hemiSky: '#6f88c4', hemiGround: '#3a332a', hemi: 1.1, sunLight: '#b4c8ff', sunI: 2.2, exposure: 1.25,
+    fog: '#2a3148', night: true, ghaf: '#3c6040',
   },
 } as const
 type Pal = (typeof PAL)[Theme]
@@ -103,7 +103,7 @@ function rippleNormal() {
       img.data[i + 3] = 255
     }
     g.putImageData(img, 0, 0)
-  }, [34, 26], false)
+  }, [70, 60], false)
 }
 
 /** Lime plaster for the fort: warm base with blotches and a few cracks. */
@@ -220,24 +220,25 @@ function windy(mat: THREE.Material, time: { value: number }, amount = 0.35) {
 function sky(c: Ctx, sunDir: THREE.Vector3) {
   const { p } = c
   const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
+    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
     uniforms: {
       top: { value: new THREE.Color(p.skyTop) }, mid: { value: new THREE.Color(p.skyMid) }, hor: { value: new THREE.Color(p.horizon) },
       sun: { value: new THREE.Color(p.sun) }, glow: { value: new THREE.Color(p.sunGlow) }, dir: { value: sunDir.clone().normalize() },
     },
-    vertexShader: 'varying vec3 vd;void main(){vd=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',
+    vertexShader: 'varying vec3 vd;void main(){vd=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform vec3 top,mid,hor,sun,glow,dir;varying vec3 vd;
       void main(){vec3 d=normalize(vd);float y=d.y;
       vec3 c=mix(hor,mid,smoothstep(-.02,.22,y));c=mix(c,top,smoothstep(.22,.85,y));
       float a=max(dot(d,dir),0.);
       c+=glow*(pow(a,6.)*.35+pow(a,60.)*.5);
-      c=mix(c,sun,smoothstep(.9993,.9996,a));
+      c=mix(c,sun,smoothstep(.9982,.9988,a));
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`,
   })
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), mat)
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), mat)
+  dome.frustumCulled = false
   dome.renderOrder = -1
   c.scene.add(dome)
   if (p.night) {
@@ -272,7 +273,7 @@ function ground(c: Ctx) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
   geo.computeVertexNormals()
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, normalMap: rippleNormal(), normalScale: new THREE.Vector2(0.55, 0.55) })
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, normalMap: rippleNormal(), normalScale: new THREE.Vector2(0.22, 0.22) })
   const m = new THREE.Mesh(geo, mat)
   m.receiveShadow = true
   c.scene.add(m)
@@ -329,9 +330,10 @@ function palms(c: Ctx, list: [number, number, number][]) {
     }
   })
   const trunkMesh = new THREE.Mesh(mergeGeometries(trunks), new THREE.MeshStandardMaterial({ map: barkTex(p.trunk), roughness: 1 }))
-  const frondMat = windy(new THREE.MeshStandardMaterial({ map: frondTex(p.leaf, p.leafDk), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 }), c.time, 0.55)
+  const leafMap = frondTex(p.leaf, p.leafDk)
+  const frondMat = windy(new THREE.MeshStandardMaterial({ map: leafMap, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 }), c.time, 0.55)
   const frondMesh = new THREE.Mesh(mergeGeometries(fronds), frondMat)
-  frondMesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: frondMat.map, alphaTest: 0.45 })
+  frondMesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafMap, alphaTest: 0.45 })
   for (const m of [trunkMesh, frondMesh]) { m.castShadow = true; m.receiveShadow = true; c.scene.add(m) }
 }
 
@@ -402,7 +404,7 @@ function ghaf(c: Ctx, x: number, z: number, s: number) {
   })
   const crownGeo = mergeGeometries(parts)
   crownGeo.computeVertexNormals()
-  const crown = new THREE.Mesh(crownGeo, new THREE.MeshStandardMaterial({ color: p.leaf, roughness: 0.9 }))
+  const crown = new THREE.Mesh(crownGeo, new THREE.MeshStandardMaterial({ color: p.ghaf, roughness: 0.9 }))
   for (const m of [trunk, crown]) { m.castShadow = true; m.receiveShadow = true; c.scene.add(m) }
 }
 
@@ -568,7 +570,7 @@ function rail(c: Ctx) {
   train.traverse((o) => { o.castShadow = true })
   train.position.z = RAIL_Z
   c.scene.add(train)
-  c.tick.push((t) => { train.position.x = ((t * 7 + 70) % 220) - 110 })
+  c.tick.push((t) => { train.position.x = ((t * 5 + 25) % 150) - 60 })
 }
 
 /** A majlis camp: a sagging goat-hair tent with a sadu back wall, rugs, cushions, and a fire that lights the sand. */
@@ -672,7 +674,7 @@ function build(scene: THREE.Scene, theme: Theme, variant: SceneVariant, mobile: 
   scene.fog = new THREE.Fog(p.fog, 70, 260)
 
   // A low sun (or moon) off to one side, so the dunes throw long shadows toward the camera.
-  const sunDir = new THREE.Vector3(0.55, 0.2, -1).normalize()
+  const sunDir = new THREE.Vector3(0.32, 0.2, -1).normalize()
   sky(c, sunDir)
   scene.add(new THREE.HemisphereLight(p.hemiSky, p.hemiGround, p.hemi))
   const sun = new THREE.DirectionalLight(p.sunLight, p.sunI)
@@ -746,7 +748,7 @@ export function mountScene(host: HTMLElement, { variant = 'hero', still = false,
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   const canvas = renderer.domElement
   host.appendChild(canvas)
 

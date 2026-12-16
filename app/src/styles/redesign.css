@@ -33,7 +33,7 @@
   --radius: 18px;
   --radius-sm: 12px;
   --shadow: 0 1px 0 rgba(31, 26, 21, 0.05), 0 10px 22px -16px rgba(31, 26, 21, 0.4);
-  /* Liwa at golden hour: pale desert sky down to a warm horizon. --fog in desertScene.ts matches the bottom. */
+  /* Liwa at golden hour: pale desert sky down to a warm horizon. The 3D scenes paint their own sky (lib/scene3d.ts). */
   --sky: linear-gradient(180deg, #86b4c3 0%, #b9c7bf 34%, #e8c79c 66%, #f1bd7c 100%);
   --sun: #fff3cf;
   --sun-glow: rgba(255, 214, 140, 0.5);
@@ -138,11 +138,14 @@ input:not([type='checkbox']):not([type='radio']), select, textarea { border-radi
 /* ============ The scene frame ============ */
 .scene-box { position: absolute; inset: 0; z-index: -1; isolation: isolate; overflow: hidden; }
 .scene-box.framed { position: relative; inset: auto; z-index: 0; background: var(--sky); }
-/* A woven band along the bottom of each framed scene, like the sill of a fort window. */
-.scene-box.framed::after {
-  content: ''; position: absolute; inset: auto 0 0; height: 12px; z-index: 2;
-  background: #1d1916 var(--sadu) repeat-x; background-size: auto 100%;
+/* A woven band along the bottom of each framed scene, like the sill of a fort window. It is painted as part of the
+   frame's own background (not an overlay), so it never sits on top of the live 3D canvas. */
+.scene-box.framed {
+  background: var(--sky) top / 100% calc(100% - 12px) no-repeat, #1d1916 var(--sadu) left bottom / auto 12px repeat-x;
 }
+.scene-box.framed > .scene3d, .scene-box.framed > .landscape { inset: 0 0 12px; height: auto; }
+.trip-hero .scene-box.framed { background: var(--sky); }
+.trip-hero .scene-box.framed > .scene3d, .trip-hero .scene-box.framed > .landscape { inset: 0; }
 
 /* ============ Home hero ============ */
 .hero {
@@ -179,7 +182,6 @@ html[lang='ar'] .hero h1 { line-height: 1.35; letter-spacing: 0; }
 /* ============ Getting here, the Majlis and the Darb pass: scene on top, words below ============ */
 .trip-hero.scene-hero { background: #173a2c; }
 .trip-hero .scene-box.framed { height: clamp(190px, 34svh, 300px); }
-.trip-hero .scene-box.framed::after { display: none; }
 .majlis-hero { display: grid; gap: 14px; }
 .majlis-hero .scene-box.framed { height: clamp(180px, 30svh, 280px); border-radius: 50% 50% 16px 16px / 34% 34% 16px 16px; box-shadow: 0 0 0 1px var(--border); }
 .majlis-hero-body { display: grid; gap: 4px; }
@@ -217,3 +219,16 @@ html[lang='ar'] .hero h1 { line-height: 1.35; letter-spacing: 0; }
   .fcard, .pcard { transition: transform 0.25s ease, border-color 0.2s; }
   .fcard:hover, .pcard:hover { transform: translateY(-3px); box-shadow: none; border-color: color-mix(in srgb, var(--text) 30%, transparent); }
 }
+
+/* ============ 3D: you can drag to look around ============ */
+.scene-box.framed .scene3d { pointer-events: auto; cursor: grab; }
+.scene-box.framed .scene3d:active { cursor: grabbing; }
+.scene3d canvas { touch-action: pan-y; }
+.scene-hint {
+  position: absolute; z-index: 3; inset-block-end: 22px; inset-inline-end: 14px; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%; color: #fff; background: rgba(20, 16, 12, 0.45); pointer-events: none;
+  animation: fade 0.6s 1s ease backwards;
+}
+.scene-hint svg { animation: hint-sway 2.4s ease-in-out infinite; }
+@keyframes hint-sway { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .scene-hint svg { animation: none; } }
