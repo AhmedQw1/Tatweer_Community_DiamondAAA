@@ -12,11 +12,11 @@
   "nav": {
     "home": "Home",
     "explore": "Explore",
-    "passport": "Darb",
+    "passport": "Stamps",
     "vendor": "Vendor",
     "admin": "Admin",
     "account": "Account",
-    "community": "Majlis",
+    "community": "Community",
     "myShop": "My shop",
     "gettingHere": "Getting here",
     "gettingHereShort": "Travel"
@@ -83,7 +83,8 @@
     "searchExplore": "Browse everything in Explore",
     "trainTitle": "Take the train to Liwa",
     "trainText": "Etihad Rail now stops at Madinat Zayed and Liwa, about 1 h 20 min from Abu Dhabi. See the best way to get here from your city, with prices.",
-    "trainCta": "Plan your trip"
+    "trainCta": "Plan your trip",
+    "start": "Start exploring"
   },
   "passport": {
     "signInText": "Sign in to collect stamps and points when you visit.",
@@ -262,17 +263,23 @@
     "sendReset": "Send reset link",
     "resetSent": "Check your email for the reset link.",
     "signOut": "Sign out",
-    "age": "I confirm I am 18 or older"
+    "age": "I confirm I am 18 or older",
+    "or": "or",
+    "google": "Continue with Google",
+    "googleNote": "By continuing with Google you confirm you are 18 or older."
   },
   "errors": {
-    "invalidCredential": "Wrong email or password.",
-    "emailInUse": "An account with this email already exists.",
+    "invalidCredential": "Wrong email or password. If you joined with Google, tap Continue with Google.",
+    "emailInUse": "An account with this email already exists. Sign in instead, or tap Continue with Google.",
     "weakPassword": "That password is too weak. Use at least 8 characters.",
     "invalidEmail": "That email address isn't valid.",
     "tooMany": "Too many attempts. Please try again in a few minutes.",
     "network": "Network problem. Check your connection.",
     "permission": "You don't have permission to do that.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "popupBlocked": "Your browser blocked the Google window. Allow pop-ups for this site and try again.",
+    "otherMethod": "This email already has an account. Sign in with your email and password first.",
+    "googleOff": "Google sign-in isn't switched on for this site yet. Use email and password for now."
   },
   "account": {
     "title": "Your account",
@@ -730,5 +737,22 @@
       "points": "+{{n}} Darb points when you check in at a shop and show today's train ticket{{coffee}}",
       "coffee": ", enough for a free Arabic coffee"
     }
+  },
+  "emailAction": {
+    "working": "One moment…",
+    "verifiedTitle": "Email confirmed",
+    "verifiedText": "Thanks! You can now post on the board and, if you run a shop, ask to be verified.",
+    "goHome": "Go to the app",
+    "recoveredTitle": "Email change undone",
+    "recoveredText": "Your account is back on {{email}}. If you didn't ask for the change, reset your password too.",
+    "resetTitle": "Choose a new password",
+    "resetText": "For {{email}}. Use at least 8 characters.",
+    "newPassword": "New password",
+    "save": "Save password",
+    "resetDoneTitle": "Password changed",
+    "resetDoneText": "Sign in with your new password.",
+    "toSignIn": "Go to sign in",
+    "badTitle": "This link has expired",
+    "badText": "Links work once and only for a short time. Ask for a new one from the sign-in page."
   }
 }

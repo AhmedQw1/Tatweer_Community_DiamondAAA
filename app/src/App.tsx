@@ -12,6 +12,7 @@ const loaders = {
   admin: () => import('./pages/Admin'),
   checkin: () => import('./pages/Checkin'),
   gettingHere: () => import('./pages/GettingHere'),
+  emailAction: () => import('./pages/EmailAction'),
 }
 const Explore = lazy(loaders.explore)
 const Community = lazy(loaders.community)
@@ -21,6 +22,7 @@ const Vendor = lazy(loaders.vendor)
 const Admin = lazy(loaders.admin)
 const Checkin = lazy(loaders.checkin)
 const GettingHere = lazy(loaders.gettingHere)
+const EmailAction = lazy(loaders.emailAction)
 
 // After the page has loaded and the browser is idle, fetch the tabs everyone sees so switching feels instant.
 // Vendor, admin and check-in screens are role or QR specific: they load when opened (the service worker
@@ -48,6 +50,7 @@ export default function App() {
         <Route path="admin" element={<Admin />} />
         <Route path="checkin" element={<Checkin />} />
         <Route path="getting-here" element={<GettingHere />} />
+        <Route path="auth/action" element={<EmailAction />} />
       </Route>
     </Routes>
   )

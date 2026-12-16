@@ -69,6 +69,31 @@ The camera only works on a secure (https) address or on localhost. The live app 
 2. Open **Passport > Rewards** and tap **Use reward**. A live pass with a ticking clock opens.
 3. The vendor checks the clock is moving, gives the reward, and taps **Vendor: reward given**. The points are spent.
 
+## 6. Turn on "Continue with Google"
+
+1. **Build > Authentication > Sign-in method > Add new provider > Google**. Switch it on, pick a support email, click **Save**.
+2. **Authentication > Settings > Authorized domains**: check that `tatweer-8ce97.web.app` and `tatweer-8ce97.firebaseapp.com` are listed (they are by default). Add any other domain the app runs on.
+3. Optional but nicer: in the [Google Cloud console](https://console.cloud.google.com/apis/credentials/consent) for the same project, open **OAuth consent screen** (Branding) and set the app name and logo, so the Google window shows the app's name instead of `tatweer-8ce97.firebaseapp.com`.
+
+Keep **Authentication > Settings > User account linking** on **Link accounts that use the same email** (the default). Then a person who signed up with a password and later taps Google on the same Gmail keeps one account with the same stamps and points. Google accounts count as email-confirmed straight away.
+
+## 7. Make account emails look good and stay out of spam
+
+All free, about 15 minutes, in **Authentication > Templates**:
+
+1. **Send emails through a real Gmail account (biggest spam fix).** Default emails come from `noreply@tatweer-8ce97.firebaseapp.com`, a shared address that Gmail often files as spam, and Gmail turns off links in spam (that's why the link looked like plain text).
+   - Make (or use) a team Gmail account. Turn on 2-Step Verification, then create an **App password** at https://myaccount.google.com/apppasswords.
+   - In **Templates > SMTP settings**, switch it on: sender address = that Gmail, host `smtp.gmail.com`, port `587`, username = the full Gmail address, password = the app password, security mode **STARTTLS**. Save.
+   - Gmail allows about 500 emails a day this way, which is plenty for the demo.
+2. **Point the links at the app.** In any template, click the pencil, then **Customize action URL**, and enter `https://tatweer-8ce97.web.app/auth/action`. Links then open a page inside the app (in its own look, English or Arabic) that confirms the email or lets people pick a new password.
+3. **Sender name and subject.** For each template set the sender name to the app's name and a clear subject, for example "Confirm your email for <app name>" and "Reset your <app name> password".
+4. **Password reset body.** Firebase only lets you edit the body of this one template. Paste [`email-templates/password-reset.html`](./email-templates/password-reset.html): it has a big button and both English and Arabic.
+5. **Public app name.** `%APP_NAME%` in the emails comes from the OAuth consent screen name (step 6.3). Set it there.
+
+After this, send yourself a reset email and a confirmation email. If one still lands in spam, mark it **Not spam** once; Gmail learns quickly.
+
+**Later, if you buy a domain** (about 40 AED a year, not needed for the hackathon): use **Templates > Customize domain** so mail comes from `noreply@yourdomain`, and add the TXT and CNAME records it shows. That gives the best delivery to every mail provider, not just Gmail.
+
 ## Testing locally with the emulators
 
 You can run everything on your computer without touching the real project: add `VITE_USE_EMULATORS=true` to `.env.local`, run `npx firebase-tools emulators:start --only firestore,auth --project demo-aldhafra` in one terminal and `npm run dev` in another.
