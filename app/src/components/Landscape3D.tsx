@@ -22,7 +22,7 @@ function can3D() {
  * The hero landscape, upgraded to a low-poly 3D scene on capable devices.
  * The flat SVG paints first; the 3D code (a few kB, no library) loads when the browser is idle, then fades in.
  */
-export default function Landscape3D({ variant = 'hero' }: { variant?: SceneVariant }) {
+export default function Landscape3D({ variant = 'hero', near = true }: { variant?: SceneVariant; near?: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const [on, setOn] = useState(false)
 
@@ -53,7 +53,7 @@ export default function Landscape3D({ variant = 'hero' }: { variant?: SceneVaria
     <>
       <Landscape className={on ? 'is-3d' : ''} />
       <div ref={host} className={`scene3d${on ? ' on' : ''}`} aria-hidden="true" />
-      {on && <Landscape nearOnly className="scene3d-near" />}
+      {on && near && <Landscape nearOnly className="scene3d-near" />}
     </>
   )
 }
