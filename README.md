@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="app/public/pwa-192.png" alt="Al Dhafra app icon" width="88" />
+<img src="app/public/pwa-192.png" alt="Barza app icon" width="88" />
 
-# Al Dhafra
+# Barza | برزة
+
+*A barza (برزة) is the open Emirati gathering where neighbours and guests sit together. Our app is that gathering for Liwa and Al Dhafra.*
 
 ### Visit the farms and family shops of Liwa. Collect a stamp at each one. Come back next season.
 
@@ -35,7 +37,7 @@ Every winter, thousands of people drive out to Liwa for the dunes, the farms and
 
 The visitor has the opposite problem. Out on the Liwa crescent it is hard to tell which places are genuine, which are open, and how to even get there without a long drive.
 
-Al Dhafra is our answer for the **Tatweer Hackathon, Community track**. It does three things:
+Barza is our answer for the **Tatweer Hackathon, Community track**. It does three things:
 
 1. **Helps visitors find and trust local places.** Every shop on the map has been checked by a person.
 2. **Rewards them for showing up in person.** A stamp at every shop, points that turn into coffee, crafts, dates or a night at a desert camp.

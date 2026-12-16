@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Security rules for the Al Dhafra app.
+// Security rules for the Barza app.
 // Publish these in the Firebase console (Firestore Database > Rules) or with
 // `npx firebase-tools deploy --only firestore:rules` from this folder.
 //

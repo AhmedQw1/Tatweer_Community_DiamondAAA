@@ -1,5 +1,5 @@
 {
-  "appName": "Al Dhafra",
+  "appName": "Barza",
   "tagline": "Know who you're buying from",
   "common": {
     "skip": "Skip to content",
@@ -215,7 +215,7 @@
     "noCamera": "We couldn't open the camera. Allow camera access in your browser, or scan a photo of the code instead.",
     "fromPhoto": "Scan from a photo",
     "noCodeInPhoto": "No QR code found in that photo. Try a clearer one.",
-    "notOurs": "That isn't an Al Dhafra check-in code.",
+    "notOurs": "That isn't a Barza check-in code.",
     "collecting": "Collecting your stamp…",
     "success": "Stamp collected at {{name}}!",
     "already": "You already checked in at {{name}} today. Come back tomorrow for more points.",
@@ -233,7 +233,7 @@
     }
   },
   "install": {
-    "title": "Install Al Dhafra",
+    "title": "Install Barza",
     "text": "Add it to your home screen. It opens faster, and pages you've opened still work when the signal drops in the desert.",
     "button": "Install",
     "iosText": "Tap Share, then “Add to Home Screen”.",
@@ -242,7 +242,7 @@
   "auth": {
     "signInTitle": "Welcome back",
     "signInText": "Sign in to see your stamps and points.",
-    "signUpTitle": "Join Al Dhafra",
+    "signUpTitle": "Join Barza",
     "signUpText": "It takes a minute. After that, every visit counts.",
     "forgotTitle": "Reset your password",
     "forgotText": "Enter your email and we'll send you a reset link.",
@@ -291,7 +291,7 @@
     "adminArea": "Admin review queue",
     "typeTitle": "Account type",
     "typeText": "Picked the wrong type when you signed up? You can switch between visitor and vendor.",
-    "switchHasShop": "Your account has a shop listing, so it stays a vendor account. To change it, contact the Al Dhafra team.",
+    "switchHasShop": "Your account has a shop listing, so it stays a vendor account. To change it, contact the Barza team.",
     "switchTo": {
       "visitor": "Switch to a visitor account",
       "vendor": "Switch to a vendor account"
@@ -404,7 +404,7 @@
     },
     "qrCounter": "Check-in code for the counter",
     "qrCounterOpen": "Show full screen",
-    "qrCounterHint": "Scan with the Al Dhafra app to collect your stamp",
+    "qrCounterHint": "Scan with the Barza app to collect your stamp",
     "qrLiveNote": "Works without signal once this page has opened. Keep your phone's time set automatically.",
     "nameEn": "Business name in English",
     "nameAr": "Business name in Arabic",

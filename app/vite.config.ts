@@ -25,8 +25,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'Al Dhafra',
-        short_name: 'Al Dhafra',
+        name: 'Barza | برزة',
+        short_name: 'Barza',
         description: 'Find farm shops, kitchens and makers in Al Dhafra, collect a stamp at each one, and spend your points locally.',
         start_url: '/',
         scope: '/',
