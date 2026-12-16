@@ -1,91 +1,94 @@
 <div align="center">
 
-<img src="app/public/pwa-192.png" alt="Barza app icon" width="88" />
+<img src="app/public/pwa-192.png" alt="Barza app icon" width="84" />
 
 # Barza | برزة
 
-*A barza (برزة) is the open Emirati gathering where neighbours and guests sit together. Our app is that gathering for Liwa and Al Dhafra.*
+**Visit the farms and family shops of Al Dhafra. Collect a stamp at each one. Come back next season.**
 
-### Visit the farms and family shops of Liwa. Collect a stamp at each one. Come back next season.
+A barza is the open Emirati sitting place where neighbours and guests gather.<br />
+This app is that gathering for Liwa and the wider Al Dhafra region.
 
-A mobile web app that connects visitors to the small, real businesses of Al Dhafra, and gives those businesses a reason for visitors to return.
+[**Open the live app**](https://tatweer-8ce97.web.app) &nbsp;·&nbsp; [Try it in two minutes](#try-it-in-two-minutes) &nbsp;·&nbsp; [How it's built](#how-its-built) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
 
-**[Open the live app →](https://tatweer-8ce97.web.app)**
-
-[![Tatweer Hackathon](https://img.shields.io/badge/Tatweer_Hackathon-Community_track-c4432b?style=flat-square)](#why-this-exists)
-[![Live](https://img.shields.io/badge/live-tatweer--8ce97.web.app-1f6b4d?style=flat-square)](https://tatweer-8ce97.web.app)
-[![Arabic and English](https://img.shields.io/badge/العربية_·_English-RTL-1f6b4d?style=flat-square)](#arabic-first-not-translated-later)
-[![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8?style=flat-square&logo=pwa&logoColor=white)](#run-it-locally)
-
-[![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
-[![Firebase](https://img.shields.io/badge/Firebase-Auth_·_Firestore_·_Hosting-ffca28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com)
-[![Leaflet](https://img.shields.io/badge/Leaflet-OpenStreetMap-199900?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com)
+<sub>Tatweer Hackathon, Track 2: Community &nbsp;·&nbsp; Arabic and English &nbsp;·&nbsp; Installable on any phone</sub>
 
 <br />
 
-<img src="docs/screenshots/app-tour.png" alt="Home, Explore, the Getting here trip planner, and the Arabic home screen" width="100%" />
+<img src="docs/screenshots/phones.png" alt="Five phone screens: the Home screen with a 3D desert scene, Explore with a list of places, the Getting here trip planner with a 3D train, the Majlis board in Arabic, and the Arabic Home screen at night" width="100%" />
 
 </div>
 
 <br />
 
-## Why this exists
+## The problem
 
-Every winter, thousands of people drive out to Liwa for the dunes, the farms and the Liwa Festival at Moreeb. They buy dates from a farm stall, coffee from a roadside kitchen, a woven piece from a family workshop. Then the season ends, they go home, and that shop never hears from them again.
+Every winter, thousands of people drive out to Liwa for the dunes, the date farms and the Liwa Festival at Moreeb. They buy dates from a farm stall, coffee from a roadside kitchen, a woven piece from a family workshop. Then the season ends, they go home, and that shop never hears from them again.
 
-The visitor has the opposite problem. Out on the Liwa crescent it is hard to tell which places are genuine, which are open, and how to even get there without a long drive.
+Visitors have the opposite problem. Out on the Liwa crescent it is hard to tell which places are genuine, which are open, and how to get there without a four-hour drive.
 
-Barza is our answer for the **Tatweer Hackathon, Community track**. It does three things:
+Barza tries to fix both sides at once:
 
-1. **Helps visitors find and trust local places.** Every shop on the map has been checked by a person.
-2. **Rewards them for showing up in person.** A stamp at every shop, points that turn into coffee, crafts, dates or a night at a desert camp.
-3. **Gives them a reason to come back.** Points carry across the season, levels go up with each visit, and the Majlis board keeps the conversation going after the trip.
+- **Visitors find places they can trust.** Every shop on the map has been checked by a person.
+- **Showing up in person is rewarded.** Each visit earns a stamp and points, and the points turn into Arabic coffee, a craft, a box of Liwa dates or a night at a desert camp.
+- **There is a reason to come back.** Points carry over the season, levels grow with every visit, and the Majlis board keeps people talking after the trip.
 
-And since December 2026 there is a train to Liwa, so the app also tells people how to get here without a car.
+Since December 2026 a passenger train runs to Liwa, so the app also shows people how to get there without a car.
 
 <br />
 
-## What it does
+## Try it in two minutes
 
-### For visitors
+1. Open **[tatweer-8ce97.web.app](https://tatweer-8ce97.web.app)** on your phone. Tap the globe in the top bar to switch to Arabic and the whole layout flips right to left.
+2. Go to **Explore** and switch between the list and the map. Tap *Near me* to sort by distance.
+3. On Home, tap the Etihad Rail card. Pick *Dubai* as the start and *Liwa* as the destination to see the train compared with driving, the bus and a taxi.
+4. Tap **Continue with Google** to sign in, then open **Darb** to see your stamp card.
+5. Open **Majlis** to read what shops and visitors have posted.
 
-| | |
+To see the shop side, sign up with *I run a shop* and walk through the three steps. Your shop stays off the map until an admin verifies it.
+
+<br />
+
+## What's in the app
+
+The tab bar has four tabs and never more, so a first-time visitor isn't faced with a wall of choices.
+
+| Tab | What you do there |
 | --- | --- |
-| **Explore** | 27 real places across eight Al Dhafra regions: forts, beaches, islands, hotels, and this season's events, each with a source. Verified local shops appear alongside them live. Search, filter by category, sort by what's near you, and switch between a list and a map. |
-| **Getting here** | A trip planner built around the new Etihad Rail line. Pick where you're starting, where you're going, the date, how many people and whether you have a car. It compares the train, driving, the bus and a taxi side by side and recommends one. |
-| **Darb** | Your stamp trail. Scan a shop's code to collect a stamp, earn points, unlock rewards, and move from Guest to Friend to Family. |
-| **Majlis** | A community board for news, offers, events, questions and tips. Shops post offers, visitors ask questions, admins moderate. |
+| **Home** | See what's on this season, search for a place, and plan the trip from the Etihad Rail card. |
+| **Explore** | 27 hand-picked places across eight Al Dhafra areas (forts, beaches, islands, hotels and this season's events), each with a linked source. Verified local shops appear next to them as soon as they go live. List or map, filter by category, sort by distance. |
+| **Darb** | Your stamp trail. Scan a shop's code, collect the stamp, earn points, use rewards, and move up from Guest to Friend to Family. Shops see **My shop** in this place, and admins see **Admin**. |
+| **Majlis** | A community board for news, offers, events, questions and tips. Shops post offers, visitors ask questions, admins handle reports. |
+
+Your account sits in the top bar. Sign in with Google in one tap, or with an email and password.
 
 ### For shops
 
-- **Sign up in three steps.** Create an account, add the shop, ask to be verified. The location is set with *Use my current location* or by tapping a satellite map, so nobody needs to know their coordinates.
-- **Name and story in Arabic, English or both.** Each visitor sees their own language when the shop has written it.
-- **A real photo of the shop.** Shrunk on the phone before upload, so it needs no paid storage.
+- **Sign up in three steps:** create an account, add the shop, ask to be verified. The location is set with *Use my current location* or by tapping a satellite map, so nobody has to know their coordinates.
+- **Name and story in Arabic, English or both.** Visitors see their own language when the shop has written it.
+- **A real photo of the shop,** shrunk on the phone before upload so it needs no paid storage.
 - **A live check-in code.** Once verified, the shop's phone shows a QR code that changes every 30 seconds. A full-screen counter mode keeps the screen awake, and the codes are made on the phone, so it works with no signal out in the dunes.
-- **Visitor counts** on the shop dashboard, and a clear status that says when the shop is not on the map yet.
+- **Visitor counts** on the shop dashboard, and a clear note when the shop isn't on the map yet.
 
 ### For admins
 
-Review verification requests and decide: verify, ask for more information, or reject. Approve edits to shops that are already live. Remove a shop from the map. Handle reports on the Majlis.
+Review verification requests and decide to verify, ask for more information, or reject. Approve edits to shops that are already live. Take a shop off the map. Handle reports from the Majlis.
 
 <br />
 
-## Getting here: the Etihad Rail planner
+## Getting here by train
 
 Etihad Rail started passenger trips from Abu Dhabi to Madinat Zayed and Liwa this winter. Most visitors don't know that yet, and the ones who do don't know how to get from Dubai or the airport to the station, or from the station to a farm.
 
-The **Travel** tab (`/getting-here`) answers that in one screen:
+The planner at `/getting-here` answers that on one screen:
 
-- **Eleven starting points**, from Abu Dhabi and both main airports to Sharjah, Ras Al Khaimah and Fujairah, or *Use my location*. The location never leaves the phone; it only picks the nearest city.
+- **Eleven starting points,** from Abu Dhabi and both main airports to Sharjah, Ras Al Khaimah and Fujairah, or *Use my location*. Your location never leaves the phone. It is only used to pick the nearest city.
 - **Six destinations** in Al Dhafra, including Moreeb Dune for the Liwa Festival.
-- **Door-to-door plans**: the metro or taxi to the station, each train leg with its time and fare, and the last stretch from the station. Prices are per person, one way, with what each price covers.
-- **An honest recommendation.** It says plainly when a day trip by train isn't possible, or when a station on the line hasn't opened yet (Al Mirfa, Al Dhannah and Al Sila are expected in early January 2027).
-- **The festival timetable** for the Liwa Festival period, and a note on the season (winter is the time to come).
-- **+100 Darb points** for arriving by train. The visitor checks in at a shop, shows today's ticket, and the shop confirms it on the visitor's phone.
+- **Door-to-door plans:** the metro or a taxi to the station, each train leg with its time and fare, and the last stretch from the station. Prices are per person, one way, with a note on what each one covers.
+- **A straight recommendation.** It says so when a day trip by train isn't possible, or when a station hasn't opened yet (Al Mirfa, Al Dhannah and Al Sila are expected in early January 2027).
+- **+100 Darb points** for arriving by train. The visitor shows today's ticket at a shop, and the shop confirms it on the visitor's phone.
 
-Every fare, timetable and distance lives in [`app/src/data/travel.ts`](app/src/data/travel.ts) with its sources and the date it was last checked. The planning logic is in [`app/src/lib/trip.ts`](app/src/lib/trip.ts).
+Every fare, timetable and distance is in [`app/src/data/travel.ts`](app/src/data/travel.ts) with its source and the date it was last checked. The planning logic is in [`app/src/lib/trip.ts`](app/src/lib/trip.ts).
 
 <br />
 
@@ -93,25 +96,25 @@ Every fare, timetable and distance lives in [`app/src/data/travel.ts`](app/src/d
 
 <table>
 <tr>
-<td width="62%" valign="top">
+<td width="60%" valign="top">
 
-A visitor scans the shop's code and the stamp lands in their Darb. Points come from four simple rules:
+A visitor scans the shop's code and the stamp lands in their Darb. Points follow four rules:
 
 | Rule | Points |
 | --- | ---: |
 | First visit to a place | +50 |
-| First stamp in one of the eight regions | +50 |
+| First stamp in one of the eight areas | +50 |
 | Coming back on another day | +20 |
 | Arriving by Etihad Rail | +100 |
 
-So the very first stamp is worth 100 points, which is exactly a free Arabic coffee. Rewards are **coffee (100)**, **a craft (150)**, **Liwa dates (250)** and **a night at a desert camp (500)**.
+So the very first stamp is worth 100 points, which is exactly one free Arabic coffee. The rewards are **coffee (100)**, **a craft (150)**, **Liwa dates (250)** and **a night at a desert camp (500)**.
 
-To use a reward the visitor opens a live ticket with a ticking clock, so a screenshot is easy to spot. The shop taps *Reward given* on the visitor's phone and the points are spent.
+To use a reward, the visitor opens a live ticket with a ticking clock, so a screenshot is easy to spot. The shop taps *Reward given* on the visitor's phone and the points are spent.
 
-Points last for the season they were earned in plus one month (winter points until 31 May), with a warning before they run out. Levels follow every point ever earned, so spending never drops you a level.
+Points last for the season they were earned in plus one month (winter points run until 31 May), with a warning before they expire. Levels count every point ever earned, so spending never drops you a level.
 
 </td>
-<td width="38%" valign="top" align="center">
+<td width="40%" valign="top" align="center">
 <img src="docs/screenshots/darb-reward.png" alt="A Darb card at the Friend level with a live reward ticket for Arabic coffee" width="100%" />
 </td>
 </tr>
@@ -119,77 +122,85 @@ Points last for the season they were earned in plus one month (winter points unt
 
 <br />
 
-## Rotating QR codes, and why they matter
+## Why the QR code keeps changing
 
-A printed QR code on a shop counter can be photographed and shared, and then anyone can "visit" from their sofa. That would make the stamps meaningless and cost the shops real coffee.
+A printed QR code on a counter can be photographed and shared, and then anyone could "visit" from their sofa. The stamps would mean nothing, and the shops would be handing out real coffee for it.
 
-So the shop's code is **SHA-256 of the shop's secret and the current 30-second window**, made on the shop's phone. When a visitor scans it, the Firestore security rules recompute the hash themselves and reject anything stale. The date comes from the server's clock, not the phone's, and each visitor gets one check-in per place per day. There are no Cloud Functions involved: the rules do the checking.
+So the shop's code is a SHA-256 hash of the shop's secret and the current 30-second window, made on the shop's phone. When a visitor scans it, the Firestore security rules work out the hash themselves and reject anything stale. The date comes from the server's clock, not the phone's, and each visitor gets one check-in per place per day. There are no Cloud Functions: the rules do the checking.
 
-The shop's secret is readable only by that shop and admins. Check-ins can't be edited or deleted after they are written.
-
-<br />
-
-## Arabic first, not translated later
-
-Every screen, button, empty state and error exists in both Arabic and English, with a full right-to-left layout in Arabic. The whole app uses one typeface, **Readex Pro**, which was drawn for both scripts, so switching language doesn't change the feel of the app. Shops write their own name and story in either language or both. Confirmation emails go out in the visitor's language.
+Only the shop and admins can read the shop's secret, and a check-in can't be edited or deleted once it is written.
 
 <br />
 
-## Trust, built into the data
+## Built for Arabic from the start
 
-Every shop has one of three badges, shown wherever it appears:
+Every screen, button, empty state and error message exists in Arabic and English, with a full right-to-left layout in Arabic. Body text uses **Readex Pro**, which was drawn for both scripts, so switching language doesn't change the feel of the app. Shops write their own name and story in either language or both, and account emails arrive in the visitor's language from the team's own Gmail address rather than a generic no-reply one.
+
+<br />
+
+## Who can be trusted
+
+Every shop carries one of three badges wherever it appears:
 
 | Badge | Meaning |
 | --- | --- |
 | **Registered** | Signed up. Not on the map yet. |
-| **Verified** | An admin checked an official reference for the shop. On the map, and gets a check-in code. |
+| **Verified** | An admin checked an official reference for the shop. It is on the map and gets a check-in code. |
 | **Al Dhafra Producer** | Verified, and grown or made in the region. |
 
-Once a shop is verified, any change to its name, location, photo or story waits for an admin, while the shop stays live with the details that were already checked. Confirming an email address is required before a shop can ask to go live or anyone can post on the Majlis. Collecting stamps and using rewards never waits for it.
+Once a shop is verified, any change to its name, location, photo or story waits for an admin, while the shop stays live with the details that were already checked. An email address has to be confirmed before a shop can ask to go live or anyone can post on the Majlis. Google accounts count as confirmed. Collecting stamps and using rewards never waits for it.
 
 <br />
 
-## The details
+## The look
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-dark.png" />
+  <img src="docs/screenshots/desktop-light.png" alt="The Barza home page on a desktop screen, with the headline Visit the farms and family shops of Al Dhafra next to a 3D desert scene in an arched frame" width="100%" />
+</picture>
+
+<sub>The desktop home page. It follows your GitHub theme here, and your phone's theme in the app.</sub>
+
+- **Desert at golden hour.** Warm sand, palm green and a Sadu weaving border under every scene. At night the sun becomes a moon and the sky fills with stars.
+- **Four small 3D scenes,** each in an arched frame: dunes, a palm oasis and a Liwa fort on Home; the Darb card; an Etihad Rail train crossing the sand on the trip planner; and a majlis tent on the board. They are written in plain WebGL with no 3D library or model files, load after the page is ready, hold still for people who prefer reduced motion, and are skipped on low-end devices.
 - **Installable.** A full PWA with home-screen icons, cached fonts and map tiles, and an offline notice.
-- **Light and dark.** A desert look built on Sadu weaving patterns, with a night variant.
-- **A small 3D desert** on Home and the Darb card: low-poly dunes, an oasis and a Liwa fort in plain WebGL, about 5 kB. It loads after the page is ready, stays still for people who prefer reduced motion, and is skipped on low-end devices.
-- **Plain, local wording** throughout, written for a farm owner as much as a tourist.
-- **Light on data.** No UI framework, plain CSS with design tokens. Leaflet and Firestore load only on the screens that need them, and other screens are fetched while the browser is idle.
+- **Light on data.** No UI framework, just CSS with design tokens. The map and the database load only on the screens that need them.
 
 <br />
 
 ## How it's built
 
 ```
-Browser (React 19, TypeScript, Vite 8, PWA)
+Browser   React 19 · TypeScript · Vite 8 · PWA
    │
-   ├── Firebase Auth ─────── email and password, email confirmation, roles
-   ├── Cloud Firestore ───── vendors, check-ins, rewards, board posts
-   │      └── firestore.rules ── who can read and write what, QR hash check, server dates
-   └── Firebase Hosting ──── deployed from main by GitHub Actions, preview link on every PR
+   ├── Firebase Auth ─────── Google or email sign-in, email confirmation, roles
+   ├── Cloud Firestore ───── shops, check-ins, rewards, board posts
+   │      └── firestore.rules ── who can read and write what, the QR hash check, server dates
+   └── Firebase Hosting ──── deployed from main by GitHub Actions, a preview link on every PR
 ```
 
 ```
 app/
 ├─ firestore.rules   Security rules
 ├─ tests/            Rule tests against the Firestore emulator
-├─ src/
-│  ├─ pages/         Home, Explore, GettingHere, Passport (Darb), Checkin, Community, Vendor, Admin, Login
-│  ├─ components/    Map, location picker, shop QR, reward ticket, rail ticket, 3D landscape, board
-│  ├─ hooks/         Auth, check-ins, rewards, rail bonuses, vendor streams, theme, saved places
-│  ├─ lib/           Check-in hashing, points ledger, trip planner, geo, photo resizing
-│  ├─ data/          Real places and events with sources and photo credits, rail data
-│  ├─ i18n/          en.json and ar.json
-│  └─ styles/        Per-page CSS on top of the tokens in index.css
-└─ vite.config.ts    PWA manifest, service worker and caching
+├─ email-templates/  The password reset email
+└─ src/
+   ├─ pages/         Home, Explore, GettingHere, Passport (Darb), Checkin, Community, Vendor, Admin, Login
+   ├─ components/    Map, location picker, shop QR, reward and rail tickets, 3D scenes, board
+   ├─ hooks/         Auth, check-ins, rewards, rail bonuses, shop streams, theme, saved places
+   ├─ lib/           Check-in hashing, points ledger, trip planner, 3D desert, geo, photo resizing
+   ├─ data/          Places and events with sources and photo credits, rail data
+   └─ i18n/          en.json and ar.json
 ```
 
-**Firestore at a glance**
+<details>
+<summary><b>Firestore collections</b></summary>
+
+<br />
 
 | Collection | Holds |
 | --- | --- |
-| `users/{uid}` | Role, plus `checkins`, `redemptions` and `rail` bonuses under it |
+| `users/{uid}` | Role, with `checkins`, `redemptions` and `rail` bonuses under it |
 | `vendors/{uid}` | Public profile in Arabic and English, cover photo, trust tier, with `visits` under it |
 | `vendor_photos/{uid}` | Full shop photo |
 | `vendor_changes/{uid}` | Edits to a verified shop, waiting for review |
@@ -197,15 +208,17 @@ app/
 | `verification_requests` | The admin review queue |
 | `posts`, `reports`, `post_limits` | The Majlis board and its moderation |
 
-**Points are never stored.** The app adds them up from check-ins, rail bonuses and used rewards, and every one of those is validated by the security rules when it is written. There is no balance field to tamper with.
+</details>
 
-Roles are visitor, vendor and admin. People choose visitor or vendor at sign-up and can switch between the two in **Account**. Admin is never a choice: it is set by hand in the Firebase console, and the rules stop anyone from granting it to themselves.
+**Points are never stored.** The app adds them up from check-ins, rail bonuses and used rewards, and the security rules check each of those when it is written. There is no balance field to tamper with.
+
+The roles are visitor, vendor and admin. People pick visitor or vendor when they sign up and can switch in their account. Admin is never a choice: it is set by hand in the Firebase console, and the rules stop anyone from granting it to themselves.
 
 <br />
 
 ## Run it locally
 
-You need Node.js 20.19+ (or 22.12+) and a Firebase project with **Email/Password** sign-in and a **Firestore** database turned on.
+You need Node.js 20.19+ (or 22.12+) and a Firebase project with **Google** and **Email/Password** sign-in and a **Firestore** database turned on.
 
 ```bash
 git clone https://github.com/AhmedQw1/Tatweer_Community_DiamondAAA.git
@@ -217,7 +230,7 @@ npm run dev
 
 To try it on a phone, run `npm run dev -- --host` and open the **Network** address Vite prints, on the same Wi-Fi.
 
-To make yourself an admin, sign up in the app, then open `users/<your uid>` in the Firebase console and set `role` to `admin`.
+To make yourself an admin, sign up in the app, open `users/<your uid>` in the Firebase console and set `role` to `admin`.
 
 | Command (from `app/`) | What it does |
 | --- | --- |
@@ -225,25 +238,33 @@ To make yourself an admin, sign up in the app, then open `users/<your uid>` in t
 | `npm run build` | Type-check and build |
 | `npm run preview` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm run test:rules` | Run the security rule tests in the Firestore emulator (needs Java) |
+| `npm run test:rules` | Security rule tests in the Firestore emulator (needs Java) |
 
-## Deploy
+### Deploy
 
-Every push to `main` builds the app and publishes it to Firebase Hosting through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Every pull request gets its own preview link through [`preview.yml`](.github/workflows/preview.yml).
-
-The workflow publishes the website only. When `firestore.rules` changes, publish the rules too:
+Every push to `main` builds the app and publishes it to Firebase Hosting through [`deploy.yml`](.github/workflows/deploy.yml), and every pull request gets its own preview link through [`preview.yml`](.github/workflows/preview.yml). The workflow publishes the website only, so when `firestore.rules` changes, publish the rules too:
 
 ```bash
 npx firebase-tools deploy --only hosting,firestore:rules --project <your-project-id>
 ```
 
-The one-time setup (service account key, repository variables, first admin) is written out step by step in [`app/FIREBASE_SETUP.md`](app/FIREBASE_SETUP.md). Every screen, flow and rule is documented in [`docs/app-documentation.md`](docs/app-documentation.md).
+The one-time setup (service account, repository variables, Google sign-in, sending email through Gmail, the first admin) is written out in [`app/FIREBASE_SETUP.md`](app/FIREBASE_SETUP.md). Every screen, flow and rule is described in [`docs/app-documentation.md`](docs/app-documentation.md).
+
+<br />
+
+## What's next
+
+These are not built yet. They are what we would do with a season of real use.
+
+- **More shops on the map.** Right now verification is done by hand, one shop at a time. The next step is visiting farms and workshops around Liwa with the sign-up flow open on a phone.
+- **New stations.** Add Al Mirfa, Al Dhannah and Al Sila to the planner as soon as they open, and keep the fares in line with Etihad Rail's published prices.
+- **Notes for shops.** A short weekly summary of visits, so a shop owner can see which weeks were busy without opening the app.
 
 <br />
 
 ## Team
 
-Built for the Tatweer Hackathon, Community track, by
+Built for the Tatweer Hackathon, Track 2: Community, by
 
 - [@AhmedQw1](https://github.com/AhmedQw1)
 - [@loneOnion](https://github.com/loneOnion)
@@ -251,5 +272,5 @@ Built for the Tatweer Hackathon, Community track, by
 
 <div align="center">
 <br />
-<sub>Made for the people of Al Dhafra and everyone who drives out to see them.</sub>
+<sub>Made for the people of Al Dhafra and everyone who drives, or now rides the train, out to see them.</sub>
 </div>
