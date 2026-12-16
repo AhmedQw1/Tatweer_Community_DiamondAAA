@@ -1,5 +1,7 @@
-import { createUserWithEmailAndPassword, sendEmailVerification, type User } from 'firebase/auth'
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
+import {
+  browserPopupRedirectResolver, createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, signInWithPopup, type User,
+} from 'firebase/auth'
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import type { TFunction } from 'i18next'
 import { auth } from './firebase'
 import { db } from './db'
@@ -30,6 +32,27 @@ export function sendConfirmation(user: User, lang: string) {
   )
 }
 
+/**
+ * "Continue with Google". Google has already checked the address, so these accounts count as confirmed.
+ * If someone first signed up with a password on the same Gmail address, Firebase keeps one account (same
+ * stamps and points): it adds Google to it, and drops the old password only if that email was never confirmed.
+ * A first-time Google user gets a profile here, as a visitor unless they picked vendor on the sign-up tab.
+ */
+export async function continueWithGoogle({ role = 'visitor', lang }: { role?: SignUpRole; lang: string }) {
+  if (!SIGN_UP_ROLES.includes(role)) role = 'visitor'
+  auth.languageCode = lang === 'ar' ? 'ar' : 'en'
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  // The popup code is passed here rather than at start-up, so only people who tap the button download it.
+  const cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver)
+  const ref = doc(db, 'users', cred.user.uid)
+  if (!(await getDoc(ref)).exists()) {
+    const name = cred.user.displayName || cred.user.email?.split('@')[0] || ''
+    await setDoc(ref, { role, display_name: name, lang, createdAt: serverTimestamp() })
+  }
+  return cred.user
+}
+
 const ERROR_KEYS: Record<string, string> = {
   'auth/invalid-credential': 'invalidCredential',
   'auth/wrong-password': 'invalidCredential',
@@ -39,10 +62,21 @@ const ERROR_KEYS: Record<string, string> = {
   'auth/invalid-email': 'invalidEmail',
   'auth/too-many-requests': 'tooMany',
   'auth/network-request-failed': 'network',
+  'auth/popup-blocked': 'popupBlocked',
+  'auth/account-exists-with-different-credential': 'otherMethod',
+  'auth/operation-not-allowed': 'googleOff',
+  'auth/unauthorized-domain': 'googleOff',
   'permission-denied': 'permission',
 }
 
+export function errorCode(err: unknown) {
+  return typeof err === 'object' && err && 'code' in err ? String((err as { code: unknown }).code) : ''
+}
+
+/** The person closed the Google window themselves: nothing to report. */
+export const cancelledPopup = (err: unknown) => ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(errorCode(err))
+
 export function friendlyError(err: unknown, t: TFunction) {
-  const code = typeof err === 'object' && err && 'code' in err ? String((err as { code: unknown }).code) : ''
+  const code = errorCode(err)
   return t(`errors.${ERROR_KEYS[code] ?? 'generic'}`)
 }

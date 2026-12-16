@@ -8,7 +8,7 @@ import Icon, { type IconName } from '../components/Icon'
 import HomeSearch from '../components/HomeSearch'
 import InstallPrompt from '../components/InstallPrompt'
 import StampRow from '../components/StampRow'
-import { AREAS, CATEGORIES, PLACES, cardPhoto, isCurrent, uaeToday, type Place } from '../data/places'
+import { CATEGORIES, PLACES, cardPhoto, isCurrent, uaeToday, type Place } from '../data/places'
 import { useAuth } from '../hooks/useAuth'
 import { useVendorPlaces } from '../hooks/useVendorPlaces'
 import { fmtDates, fmtDay, fmtMonth } from '../lib/format'
@@ -22,7 +22,6 @@ const STEPS: { key: string; icon: IconName }[] = [
   { key: 'checkin', icon: 'qr' },
   { key: 'reward', icon: 'gift' },
 ]
-const TIERS = ['registered', 'verified', 'producer'] as const
 
 // Events come from the built-in list, which already leaves out ones that have ended.
 // One that has started shows today's date, so the list reads as "on now" rather than a date in the past.
@@ -66,7 +65,6 @@ export default function Home() {
   const { user, profile, loading } = useAuth()
   const { status: source, places } = useVendorPlaces()
   const top = useMemo(() => featured(places), [places])
-  const areaCount = useMemo(() => AREAS.map((id) => ({ id, count: places.filter((p) => p.area === id).length })), [places])
   const role = profile?.role
   const isVisitor = !user || role === 'visitor' || role === 'host'
   const firstName = profile?.display_name?.trim().split(/\s+/)[0]
@@ -84,11 +82,14 @@ export default function Home() {
           <h1>{firstName ? t('home.welcomeBack', { name: firstName }) : t('home.heroTitle')}</h1>
           <p>{t('home.heroText')}</p>
           <div className="hero-cta">
-            {!loading && (
-              <Link to={user ? cta.to : '/login'} className="btn light">
-                {user ? cta.label : t('home.join')} <Icon name="arrow" size={18} className="flip" />
-              </Link>
-            )}
+            {!loading && (user ? (
+              <Link to={cta.to} className="btn light">{cta.label} <Icon name="arrow" size={18} className="flip" /></Link>
+            ) : (
+              <>
+                <Link to="/explore" className="btn light">{t('home.start')} <Icon name="arrow" size={18} className="flip" /></Link>
+                <Link to="/login" className="btn glass">{t('home.join')}</Link>
+              </>
+            ))}
           </div>
           <HomeSearch places={places} />
         </div>
@@ -96,16 +97,20 @@ export default function Home() {
 
       <InstallPrompt />
 
-      <section>
-        <Link to="/getting-here" className="train-card reveal">
-          <span className="tile-ico"><Icon name="train" size={26} /></span>
-          <span className="grow">
-            <strong>{t('home.trainTitle')}</strong>
-            <small>{t('home.trainText')}</small>
-          </span>
-          <span className="btn sm">{t('home.trainCta')} <Icon name="arrow" size={16} className="flip" /></span>
-        </Link>
-      </section>
+      {!user && <section className="how">
+        <SectionHead title={t('home.howTitle')} />
+        <ol className="steps">
+          {STEPS.map((s, i) => (
+            <li key={s.key} className="step reveal" style={stagger(i)}>
+              <span className="step-no"><b>{i + 1}</b></span>
+              <div>
+                <strong>{t(`home.steps.${s.key}.title`)}</strong>
+                <p className="muted">{t(`home.steps.${s.key}.text`)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>}
 
       <section>
         <SectionHead title={t('home.categoriesTitle')} />
@@ -181,45 +186,14 @@ export default function Home() {
       )}
 
       <section>
-        <SectionHead title={t('home.regionsTitle')} />
-        <div className="regions">
-          {areaCount.map(({ id, count }) => (
-            <Link key={id} to={`/explore?area=${id}`} className="region">
-              {t(`explore.areas.${id}`)} <b>{count}</b>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <SectionHead title={t('home.howTitle')} />
-        <ol className="steps">
-          {STEPS.map((s, i) => (
-            <li key={s.key} className="step reveal" style={stagger(i)}>
-              <span className="step-no"><b>{i + 1}</b></span>
-              <div>
-                <strong>{t(`home.steps.${s.key}.title`)}</strong>
-                <p className="muted">{t(`home.steps.${s.key}.text`)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section>
-        <SectionHead title={t('home.trustTitle')} />
-        <p className="muted">{t('home.trustText')}</p>
-        <div className="tier-list">
-          {TIERS.map((tier, i) => (
-            <div key={tier} className="card reveal" style={stagger(i)}>
-              <span className={`badge ${tier}`}>
-                {tier !== 'registered' && <Icon name="check" size={14} />}
-                {t(`home.tiers.${tier}.name`)}
-              </span>
-              <p className="muted">{t(`home.tiers.${tier}.text`)}</p>
-            </div>
-          ))}
-        </div>
+        <Link to="/getting-here" className="train-card reveal">
+          <span className="tile-ico"><Icon name="train" size={26} /></span>
+          <span className="grow">
+            <strong>{t('home.trainTitle')}</strong>
+            <small>{t('home.trainText')}</small>
+          </span>
+          <span className="btn sm">{t('home.trainCta')} <Icon name="arrow" size={16} className="flip" /></span>
+        </Link>
       </section>
 
       {!user && <section className="vendor-cta">

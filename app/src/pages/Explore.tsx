@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PlaceArt } from '../components/Art'
 import { EmptyArt } from '../components/Illustrations'
@@ -120,6 +120,7 @@ export default function Explore() {
           </div>
         </div>
         <p className="muted">{t('explore.subtitle')}</p>
+        <Link to="/getting-here" className="chip trip-chip"><Icon name="train" size={16} /> {t('home.trainCta')}</Link>
 
         <div className="searchbar">
           <Icon name="search" size={20} />

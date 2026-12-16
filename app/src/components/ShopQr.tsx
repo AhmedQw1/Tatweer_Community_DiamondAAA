@@ -78,7 +78,7 @@ function CounterMode({ name, shown, onClose }: { name: string; shown: Shown; onC
       <img src={shown.src} alt={t('vendor.qrAlt', { name })} />
       <Countdown shown={shown} />
       <p>{t('vendor.qrCounterHint')}</p>
-      <p lang="ar" dir="rtl">امسح الرمز بتطبيق الظفرة لتحصل على ختمك</p>
+      <p lang="ar" dir="rtl">امسح الرمز بتطبيق برزة لتحصل على ختمك</p>
     </div>,
     document.body,
   )

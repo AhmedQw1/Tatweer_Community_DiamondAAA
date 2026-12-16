@@ -22,16 +22,17 @@ export default function Layout() {
 
   // Each role only sees its own areas: visitors collect stamps, vendors run their shop, admins moderate.
   const role = profile?.role
+  // Four tabs at most, so newcomers aren't faced with a wall of choices. Trip planning lives on Home and Explore,
+  // and the account sits in the top bar.
   const links: { to: string; icon: IconName; label: string; short?: string; end?: boolean }[] = [
     { to: '/', icon: 'home', label: t('nav.home'), end: true },
     { to: '/explore', icon: 'map', label: t('nav.explore') },
-    { to: '/getting-here', icon: 'train', label: t('nav.gettingHere'), short: t('nav.gettingHereShort') },
-    { to: '/community', icon: 'chat', label: t('nav.community') },
   ]
   if (!user || role === 'visitor' || role === 'host') links.push({ to: '/passport', icon: 'passport', label: t('nav.passport') })
   if (role === 'vendor') links.push({ to: '/vendor', icon: 'store', label: t('nav.myShop') })
   if (role === 'admin') links.push({ to: '/admin', icon: 'shield', label: t('nav.admin') })
-  links.push({ to: '/login', icon: 'user', label: t('nav.account') })
+  links.push({ to: '/community', icon: 'chat', label: t('nav.community') })
+  const initial = (profile?.display_name || user?.email || '').trim().charAt(0).toUpperCase()
 
   // The phone tab bar has room for short labels only, so a link can give a shorter one for it.
   const items = (size: number, compact = false) =>
@@ -54,13 +55,16 @@ export default function Layout() {
           </Link>
           <nav className="topnav" aria-label={t('common.menu')}>{items(18)}</nav>
           <div className="topbar-actions">
-            <button className="icon-btn" onClick={toggleTheme} aria-label={t('common.theme')}>
+            <button className="icon-btn theme-btn" onClick={toggleTheme} aria-label={t('common.theme')}>
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
             </button>
             <button className="chip" onClick={() => i18n.changeLanguage(isAr ? 'en' : 'ar')} aria-label={t('common.switchLang')}>
               <Icon name="globe" size={16} />
               {isAr ? 'English' : 'العربية'}
             </button>
+            <NavLink to="/login" className="account-btn" aria-label={user ? t('nav.account') : t('auth.signIn')}>
+              {user && initial ? <span className="avatar sm">{initial}</span> : <><Icon name="user" size={18} /><span>{t('auth.signIn')}</span></>}
+            </NavLink>
           </div>
         </header>
 
