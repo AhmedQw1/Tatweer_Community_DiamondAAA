@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark'
 
-const THEME_COLOR: Record<Theme, string> = { light: '#faf5ec', dark: '#0e1612' }
+const THEME_COLOR: Record<Theme, string> = { light: '#fbf4e8', dark: '#0b1413' }
 const listeners = new Set<() => void>()
 
 // index.html sets data-theme before first paint, so the DOM is the source of truth.

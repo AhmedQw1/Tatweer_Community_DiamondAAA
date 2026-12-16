@@ -28,10 +28,12 @@ const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 
 function Gate({ text, to, cta }: { text: string; to: string; cta: string }) {
   return (
-    <div className="empty">
-      <EmptyArt kind="darb" className="empty-art" />
-      <p>{text}</p>
-      <Link to={to} className="btn">{cta}</Link>
+    <div className="darb-gate">
+      <Landscape3D variant="card" near={false} framed />
+      <div className="empty">
+        <p>{text}</p>
+        <Link to={to} className="btn">{cta}</Link>
+      </div>
     </div>
   )
 }
@@ -84,7 +86,7 @@ export default function Passport() {
       </header>
 
       <section className="pp-card reveal" aria-label={t('passport.level')}>
-        <Landscape3D variant="card" />
+        <Landscape3D variant="card" near={false} framed />
         <div className="pp-card-body">
           <div className="between">
             <span className="eyebrow"><Icon name="star" size={14} /> {t('passport.level')}</span>

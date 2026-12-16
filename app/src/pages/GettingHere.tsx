@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import Landscape3D from '../components/Landscape3D'
 import Icon, { type IconName } from '../components/Icon'
 import { CHECKED_ON, DESTINATIONS, FESTIVAL, ORIGINS, SOURCES, STATIONS, BUS, type DestId, type OriginId, type StationId } from '../data/travel'
 import { EARN, REWARD_COST } from '../lib/rewards'
@@ -177,7 +178,8 @@ export default function GettingHere() {
 
   return (
     <div className="trip stack-lg">
-      <section className="trip-hero">
+      <section className="trip-hero scene-hero">
+        <Landscape3D variant="rail" near={false} framed />
         <div className="sadu-band" aria-hidden="true" />
         <div className="trip-hero-body">
           <span className="eyebrow"><Icon name="train" size={14} /> {t('travel.eyebrow')}</span>

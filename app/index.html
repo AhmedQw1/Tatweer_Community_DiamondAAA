@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Barza | برزة · Liwa &amp; Al Dhafra</title>
     <meta name="description" content="Barza: find farm shops, kitchens and makers in Al Dhafra, collect a stamp at each one, and spend your points locally." />
-    <meta name="theme-color" content="#faf5ec" />
+    <meta name="theme-color" content="#fbf4e8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Barza" />
@@ -22,13 +22,13 @@
           d.dataset.theme = t;
           d.lang = ar ? 'ar' : 'en';
           d.dir = ar ? 'rtl' : 'ltr';
-          document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0e1612' : '#faf5ec';
+          document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0b1413' : '#fbf4e8';
         } catch (e) {}
       })();
     </script>
     <style>
-      html { background: #faf5ec; }
-      html[data-theme='dark'] { background: #0e1612; }
+      html { background: #fbf4e8; }
+      html[data-theme='dark'] { background: #0b1413; }
       .splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; font: 700 1.25rem system-ui, sans-serif; color: #1f6b4d; }
       html[data-theme='dark'] .splash { color: #3fbf8a; }
       .splash svg { animation: splash-pulse 1.4s ease-in-out infinite; }

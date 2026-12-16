@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { EmptyArt } from '../components/Illustrations'
+import Landscape3D from '../components/Landscape3D'
 import Icon from '../components/Icon'
 import PageSkeleton from '../components/PageSkeleton'
 import Composer from '../components/community/Composer'
@@ -32,10 +33,13 @@ export default function Community() {
 
   return (
     <div className="stack community">
-      <div>
-        <h1 className="page-title">{t('community.title')}</h1>
-        <p className="muted">{t('community.subtitle')}</p>
-      </div>
+      <header className="majlis-hero scene-hero">
+        <Landscape3D variant="majlis" near={false} framed />
+        <div className="majlis-hero-body">
+          <h1 className="page-title">{t('community.title')}</h1>
+          <p>{t('community.subtitle')}</p>
+        </div>
+      </header>
 
       {authLoading ? null : user && profile && !emailVerified ? (
         <ConfirmEmail reason="post" />

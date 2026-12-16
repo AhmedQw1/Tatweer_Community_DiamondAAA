@@ -75,8 +75,8 @@ export default function Home() {
 
   return (
     <div className="home">
-      <section className="hero reveal">
-        <Landscape3D />
+      <section className="hero">
+        <Landscape3D framed near={false} />
         <div className="hero-body">
           <span className="eyebrow"><Icon name="sparkles" size={14} /> {t('home.eyebrow')}</span>
           <h1>{firstName ? t('home.welcomeBack', { name: firstName }) : t('home.heroTitle')}</h1>
