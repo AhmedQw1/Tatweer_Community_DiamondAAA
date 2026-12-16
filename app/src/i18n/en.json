@@ -84,7 +84,7 @@
     "trainTitle": "Take the train to Liwa",
     "trainText": "Etihad Rail now stops at Madinat Zayed and Liwa, about 1 h 20 min from Abu Dhabi. See the best way to get here from your city, with prices.",
     "trainCta": "Plan your trip",
-    "start": "Start exploring"
+    "start": "See where to go"
   },
   "passport": {
     "signInText": "Sign in to collect stamps and points when you visit.",
@@ -150,7 +150,7 @@
     "goal": "{{n}} more points for {{reward}}",
     "expiry": {
       "info": "Points from this season can be used until {{date}}.",
-      "warn": "{{n}} points run out on {{date}}. Use them on a reward before then!"
+      "warn": "{{n}} points run out on {{date}}. Spend them on a reward before then."
     }
   },
   "explore": {
@@ -741,7 +741,7 @@
   "emailAction": {
     "working": "One moment…",
     "verifiedTitle": "Email confirmed",
-    "verifiedText": "Thanks! You can now post on the board and, if you run a shop, ask to be verified.",
+    "verifiedText": "Thanks. You can now post on the Majlis, and if you run a shop, ask to be checked.",
     "goHome": "Go to the app",
     "recoveredTitle": "Email change undone",
     "recoveredText": "Your account is back on {{email}}. If you didn't ask for the change, reset your password too.",
