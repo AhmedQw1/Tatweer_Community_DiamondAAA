@@ -1,10 +1,10 @@
-# Al Dhafra app: full documentation
+# Barza (برزة): full documentation
 
 Last updated 10 December 2026, describing `main` at commit `f2c3d1d`.
 
 ## Overview
 
-Al Dhafra is a mobile-first web app (an installable PWA) that connects seasonal visitors with checked local businesses in Liwa and the wider Al Dhafra region, and gives visitors a reason to come back. It is live at [tatweer-8ce97.web.app](https://tatweer-8ce97.web.app/), built for Tatweer Hackathon Edition 2, Track 2: Community. The code is in [AhmedQw1/Tatweer\_Community\_DiamondAAA](https://github.com/AhmedQw1/Tatweer_Community_DiamondAAA); this document describes `main` as of commit `f2c3d1d` (PR 13).
+Barza is a mobile-first web app (an installable PWA) that connects seasonal visitors with checked local businesses in Liwa and the wider Al Dhafra region, and gives visitors a reason to come back. It is live at [tatweer-8ce97.web.app](https://tatweer-8ce97.web.app/), built for Tatweer Hackathon Edition 2, Track 2: Community. The code is in [AhmedQw1/Tatweer\_Community\_DiamondAAA](https://github.com/AhmedQw1/Tatweer_Community_DiamondAAA); this document describes `main` as of commit `f2c3d1d` (PR 13).
 
 **The problem.** Visitors come to Al Dhafra for a season and leave. The date farms, weaving studios, camps and home kitchens that make the region worth visiting rarely see them again. Visitors also have no easy way to tell which sellers are genuine.
 
@@ -44,7 +44,7 @@ Every account has one role, stored as `role` on `users/{uid}`. At sign-up people
 
 **Home adapts to the role.** The hero button reads "Join now" when signed out, "My account" for visitors, "Open dashboard" for vendors and "Review requests" for admins. A signed-in visitor sees "Welcome back, {first name}". The Darb card shows only for visitors and signed-out people. The "Run a business in Al Dhafra?" card shows only when signed out.
 
-**Switching account type.** Someone who picked the wrong type can fix it in Account (and from the My shop page). The switch only goes between visitor and vendor, asks for confirmation first, and is refused once the account has a shop listing, so a live shop can never lose its owner. Such vendors see "Your account has a shop listing, so it stays a vendor account. To change it, contact the Al Dhafra team." Admins can change any role.
+**Switching account type.** Someone who picked the wrong type can fix it in Account (and from the My shop page). The switch only goes between visitor and vendor, asks for confirmation first, and is refused once the account has a shop listing, so a live shop can never lose its owner. Such vendors see "Your account has a shop listing, so it stays a vendor account. To change it, contact the Barza team." Admins can change any role.
 
 ## Screens and features
 
@@ -389,7 +389,7 @@ The app has no server code of its own. Every read and write goes straight from t
 
 ## Tech stack and architecture
 
-Al Dhafra is a single-page React app that talks directly to Firebase. There is no custom backend: Firebase Authentication handles accounts, Cloud Firestore holds the data and enforces the rules, and Firebase Hosting serves the built files.
+Barza is a single-page React app that talks directly to Firebase. There is no custom backend: Firebase Authentication handles accounts, Cloud Firestore holds the data and enforces the rules, and Firebase Hosting serves the built files.
 
 ```mermaid
 flowchart LR

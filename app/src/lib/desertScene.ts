@@ -628,8 +628,8 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
     gl.drawArrays(gl.TRIANGLES, 0, counts.ground)
     gl.uniform1f(U.G, 0)
     gl.drawArrays(gl.TRIANGLES, counts.ground, counts.solid - counts.ground)
-    // Reduced motion still shows the caravan, falcons and train, standing at a fixed moment.
-    const tp = still ? 14 : t
+    // Reduced motion keeps the camera put but lets the caravan, falcons and train move on slowly, so the scene never looks frozen.
+    const tp = still ? 14 + (time / 1000) * 0.6 : t
     for (const pt of parts) {
       bind(pt.buf)
       for (const o of pt.at(tp)) {
@@ -650,10 +650,11 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
   }
 
   // Draw only while on screen and the tab is visible; 30 fps on phones, and stop animating if the device struggles.
-  // still: the visitor prefers reduced motion, so draw one frame and only redraw on resize or theme change.
-  let visible = true, raf = 0, last = 0, frozen = still
+  // still: the visitor prefers reduced motion, so the camera holds still (see draw) and only the small figures move, at 30 fps.
+  // frozen: the device struggled, so draw one frame and only redraw on resize or theme change.
+  let visible = true, raf = 0, last = 0, frozen = false, warmUntil = 0
   const slow: number[] = []
-  const frameGap = coarse ? 1000 / 30 : 1000 / 60
+  const frameGap = coarse || still ? 1000 / 30 : 1000 / 60
   const loop = (now: number) => {
     raf = 0
     if (!visible || document.hidden) return
@@ -664,7 +665,9 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
     }
     raf = requestAnimationFrame(loop)
     if (now - last < frameGap - 2) return
-    if (last && slow.length < 45) {
+    // Skip the first second: page load and lazy chunks make early frames slow on any device.
+    if (!warmUntil) warmUntil = now + 1000
+    if (last && now > warmUntil && slow.length < 45) {
       slow.push(now - last)
       if (slow.length === 45) {
         const sorted = [...slow].sort((a, b) => a - b)

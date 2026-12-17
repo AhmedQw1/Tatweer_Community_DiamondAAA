@@ -7,7 +7,7 @@ type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolea
 
 /**
  * Whether this device should get the 3D scene. Everyone else keeps the flat illustration, which is also
- * what shows while the 3D code loads, so nothing ever waits on it. Reduced motion still gets 3D, as a still frame.
+ * what shows while the 3D code loads, so nothing ever waits on it. Reduced motion still gets 3D, with a still camera and only the small figures moving.
  */
 function can3D() {
   if (typeof window === 'undefined' || !('WebGLRenderingContext' in window)) return false
