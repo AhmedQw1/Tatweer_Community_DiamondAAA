@@ -1,5 +1,5 @@
 import { lazy, useEffect } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 
@@ -51,6 +51,8 @@ export default function App() {
         <Route path="checkin" element={<Checkin />} />
         <Route path="getting-here" element={<GettingHere />} />
         <Route path="auth/action" element={<EmailAction />} />
+        {/* A mistyped or old link lands on Home instead of a blank page. */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   )

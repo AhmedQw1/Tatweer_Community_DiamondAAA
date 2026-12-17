@@ -56,7 +56,7 @@ The tab bar has four tabs and never more, so a first-time visitor isn't faced wi
 | Tab | What you do there |
 | --- | --- |
 | **Home** | See what's on this season, search for a place, and plan the trip from the Etihad Rail card. |
-| **Explore** | 27 hand-picked places across eight Al Dhafra areas (forts, beaches, islands, hotels and this season's events), each with a linked source. Verified local shops appear next to them as soon as they go live. List or map, filter by category, sort by distance. |
+| **Explore** | About 25 hand-picked places across eight Al Dhafra areas (forts, beaches, islands, hotels and this season's events), each with a linked source. Verified local shops appear next to them as soon as they go live. List or map, filter by category, sort by distance. |
 | **Darb** | Your stamp trail. Scan a shop's code, collect the stamp, earn points, use rewards, and move up from Guest to Friend to Family. Shops see **My shop** in this place, and admins see **Admin**. |
 | **Majlis** | A community board for news, offers, events, questions and tips. Shops post offers, visitors ask questions, admins handle reports. |
 
@@ -238,7 +238,7 @@ To make yourself an admin, sign up in the app, open `users/<your uid>` in the Fi
 | `npm run build` | Type-check and build |
 | `npm run preview` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm run test:rules` | Security rule tests in the Firestore emulator (needs Java) |
+| `npm run test:rules` | Security rule tests in the Firestore emulator (needs Java 21+) |
 
 ### Deploy
 

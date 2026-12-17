@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Security rule tests, kept separate because the test library pins an older Firebase SDK.",
   "scripts": {
-    "test": "npx firebase-tools emulators:exec --only firestore --project demo-aldhafra \"node rules.test.mjs\""
+    "test": "npx -y firebase-tools@14 emulators:exec --only firestore --project demo-aldhafra \"node rules.test.mjs\""
   },
   "dependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
