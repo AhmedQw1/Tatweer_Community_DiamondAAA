@@ -269,6 +269,8 @@ Built for the Tatweer Hackathon, Track 2: Community, by
 - [@loneOnion](https://github.com/loneOnion)
 - [@AmmarSaaed2](https://github.com/AmmarSaaed2)
 
+The code is under the [MIT License](LICENSE). Place photos come from Wikimedia Commons under their own licences, credited in the app.
+
 <div align="center">
 <br />
 <sub>Made for the people of Al Dhafra and everyone who drives, or now rides the train, out to see them.</sub>
