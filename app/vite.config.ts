@@ -50,6 +50,8 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
+        // Opening the demo video or its captions directly must fetch the file, not the app shell.
+        navigateFallbackDenylist: [/^\/media\//],
         runtimeCaching: [
           {
             // Self-hosted Readex Pro subsets are fetched only when a script needs them, then kept for offline use.

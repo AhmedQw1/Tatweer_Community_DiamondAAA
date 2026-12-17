@@ -1,4 +1,4 @@
-import { lazy, useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
@@ -13,6 +13,7 @@ const loaders = {
   checkin: () => import('./pages/Checkin'),
   gettingHere: () => import('./pages/GettingHere'),
   emailAction: () => import('./pages/EmailAction'),
+  submission: () => import('./pages/Submission'),
 }
 const Explore = lazy(loaders.explore)
 const Community = lazy(loaders.community)
@@ -23,6 +24,7 @@ const Admin = lazy(loaders.admin)
 const Checkin = lazy(loaders.checkin)
 const GettingHere = lazy(loaders.gettingHere)
 const EmailAction = lazy(loaders.emailAction)
+const Submission = lazy(loaders.submission)
 
 // After the page has loaded and the browser is idle, fetch the tabs everyone sees so switching feels instant.
 // Vendor, admin and check-in screens are role or QR specific: they load when opened (the service worker
@@ -52,6 +54,15 @@ export default function App() {
         <Route path="getting-here" element={<GettingHere />} />
         <Route path="auth/action" element={<EmailAction />} />
       </Route>
+      {/* Hackathon submission page: its own screen without the tab bar, reached only by direct link. */}
+      <Route
+        path="submission"
+        element={
+          <Suspense fallback={null}>
+            <Submission />
+          </Suspense>
+        }
+      />
     </Routes>
   )
 }
