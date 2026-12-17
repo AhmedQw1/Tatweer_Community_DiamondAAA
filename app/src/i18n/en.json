@@ -754,5 +754,26 @@
     "toSignIn": "Go to sign in",
     "badTitle": "This link has expired",
     "badText": "Links work once and only for a short time. Ask for a new one from the sign-in page."
+  },
+  "submission": {
+    "metaTitle": "Barza · Hackathon submission",
+    "eyebrow": "Tatweer Hackathon · Track 2: Community",
+    "title": "Barza | برزة",
+    "intro": "Find farm shops, kitchens and makers in Al Dhafra, collect a stamp at each one, and spend your points locally.",
+    "videoTitle": "Demo video",
+    "videoMeta": "2 min · English narration and captions",
+    "videoLabel": "Barza demo video",
+    "captions": "English",
+    "download": "Download the video (MP4, 9 MB)",
+    "noVideo": "Your browser can't play this video here.",
+    "linksTitle": "Links",
+    "siteTitle": "Live app",
+    "siteHint": "Works in any browser, Arabic and English, installable on a phone.",
+    "siteCta": "Open Barza",
+    "repoTitle": "Source code",
+    "repoHint": "The full app, Firestore rules and setup guide on GitHub.",
+    "repoCta": "View on GitHub",
+    "copy": "Copy link",
+    "copied": "Copied"
   }
 }
