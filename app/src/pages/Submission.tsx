@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Icon from '../components/Icon'
@@ -60,7 +61,7 @@ export default function Submission() {
           <p className="muted">{t('submission.intro')}</p>
         </section>
 
-        <section className="stack" aria-labelledby="sub-video">
+        <section id="video" className="stack submission-section" aria-labelledby="sub-video">
           <div className="between">
             <h2 id="sub-video" className="section-title">{t('submission.videoTitle')}</h2>
             <span className="muted small">{t('submission.videoMeta')}</span>
@@ -83,7 +84,7 @@ export default function Submission() {
           </a>
         </section>
 
-        <section className="stack" aria-labelledby="sub-links">
+        <section id="links" className="stack submission-section" aria-labelledby="sub-links">
           <h2 id="sub-links" className="section-title">{t('submission.linksTitle')}</h2>
           <LinkCard
             icon={<Icon name="globe" size={22} />}
@@ -103,7 +104,66 @@ export default function Submission() {
 
         <Deck />
       </main>
+      <NextCue t={t} />
     </div>
+  )
+}
+
+const ORDER: { id: string; label: string }[] = [
+  { id: 'video', label: 'submission.videoTitle' },
+  { id: 'links', label: 'submission.linksTitle' },
+  { id: 'deck', label: 'submission.deck.title' },
+]
+
+/**
+ * A small floating pill at the foot of the screen that points to the next section (video, then links, then the deck)
+ * and scrolls there when tapped. It hides once the deck is on screen. Reduced motion: no bounce, no smooth scroll.
+ */
+function NextCue({ t }: { t: TFunction }) {
+  const [next, setNext] = useState<number | null>(null)
+
+  useEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      // The next section is the first one whose top is still in the lower part of the screen or below it.
+      const i = ORDER.findIndex(({ id }) => {
+        const el = document.getElementById(id)
+        return !!el && el.getBoundingClientRect().top > innerHeight * 0.55
+      })
+      setNext(i === -1 ? null : i)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  const go = () => {
+    if (next === null) return
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(ORDER[next].id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }
+
+  return (
+    <button
+      type="button"
+      className={`next-cue${next === null ? ' is-hidden' : ''}`}
+      onClick={go}
+      tabIndex={next === null ? -1 : 0}
+      aria-hidden={next === null}
+    >
+      {next !== null && t('submission.next', { section: t(ORDER[next].label) })}
+      <svg className="next-cue-arrow" width={18} height={18} viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+        fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 5v14m-6-6 6 6 6-6" />
+      </svg>
+    </button>
   )
 }
 
@@ -125,7 +185,7 @@ function Deck() {
   if (!Array.isArray(slides)) return null
 
   return (
-    <section className="stack" aria-labelledby="sub-deck">
+    <section id="deck" className="stack submission-section" aria-labelledby="sub-deck">
       <div className="between">
         <h2 id="sub-deck" className="section-title">{t('submission.deck.title')}</h2>
         <span className="muted small">{t('submission.deck.meta')}</span>

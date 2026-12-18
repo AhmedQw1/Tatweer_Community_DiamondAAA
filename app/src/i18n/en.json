@@ -775,6 +775,7 @@
     "repoCta": "View on GitHub",
     "copy": "Copy link",
     "copied": "Copied",
+    "next": "Next: {{section}}",
     "deck": {
       "title": "Deck",
       "meta": "8 slides",
