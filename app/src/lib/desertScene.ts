@@ -458,8 +458,9 @@ function build(theme: Theme, variant: SceneVariant) {
   if (variant === 'rail') {
     const tr = new Mesh()
     train(tr, p)
-    // Intro: the train starts just off the left edge and glides into view.
-    parts.push({ data: new Float32Array(tr.d), at: (t) => [[((t * 6 + 85) % 200) - 110, 0, RAIL_Z] as V3] })
+    // Intro: the train starts just off the left edge and glides into view. The loop is short, so once its last coach
+    // has left on the right it comes round again from the left a few seconds later, and it only jumps back while hidden.
+    parts.push({ data: new Float32Array(tr.d), at: (t) => [[((t * 6) % 100) - 34, 0, RAIL_Z] as V3] })
   }
   return { solid: new Float32Array(solid.d), ground, glow: new Float32Array(glow.d), parts, p }
 }
