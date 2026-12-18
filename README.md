@@ -252,6 +252,30 @@ The one-time setup (service account, repository variables, Google sign-in, sendi
 
 <br />
 
+## Changes since Milestone 3
+
+What changed from 16 December 2026 to the final submission. Each line links to its pull request.
+
+**Main changes**
+
+- **New name and icon.** The app became Barza | برزة, with a new Kufi wordmark icon and a link preview image ([#24](../../pull/24), [#30](../../pull/30)).
+- **Easier first visit.** Continue with Google, email links that open inside the app, and four tabs instead of six (Home, Explore, Darb, Majlis) ([#24](../../pull/24), [#25](../../pull/25)).
+- **Golden-hour redesign.** Colours taken from Al Dhafra and sadu weaving, Kufi headings, a two-column desktop layout, and the 3D scenes set in arched frames that nothing covers ([#26](../../pull/26)).
+- **Livelier 3D.** The camels now walk with a real stride, and the caravan sets off and the train glides in each time a scene opens ([#34](../../pull/34)).
+- **Install on phones.** A bottom sheet offers to install the app: one tap on Android, three short steps on iPhone ([#35](../../pull/35)).
+- **Submission page.** A page not linked from the app, with the demo video (English captions), the live app and repo links, and the 8-slide deck with a PDF download ([#31](../../pull/31), [#33](../../pull/33), [#34](../../pull/34)).
+- **README rewrite** with new screenshots, and the code is now under the [MIT License](LICENSE) ([#29](../../pull/29), [#32](../../pull/32)).
+
+**Small fixes**
+
+- Phones no longer show a square box around the arched 3D scenes ([#28](../../pull/28)).
+- On computers set to reduce motion, the 3D no longer freezes: the camera holds still while the caravan, falcons and train keep moving slowly ([#32](../../pull/32)).
+- Unknown links go to Home instead of a blank page ([#32](../../pull/32)).
+- Plainer Arabic on the email-confirmed screen, and the local wording kept across tabs and buttons ([#25](../../pull/25)).
+- Rule tests pinned to `firebase-tools@14` so they run on Java 21+, and the docs updated to the Barza name ([#32](../../pull/32)).
+
+<br />
+
 ## What's next
 
 These are not built yet. They are what we would do with a season of real use.
