@@ -80,3 +80,25 @@
   background: var(--brand); color: var(--on-brand); font-size: 0.8rem; font-weight: 800;
 }
 .deck-foot { margin-top: auto; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-ink); font-size: 0.85rem; font-weight: 600; }
+
+/* "Next: Links ↓" cue: floats at the foot of the screen and walks the visitor down video, links, then the deck. */
+.submission-section { scroll-margin-top: 84px; }
+.next-cue {
+  position: fixed; z-index: 15; inset-inline-start: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  color: var(--text); font: inherit; font-size: 0.9rem; font-weight: 700; box-shadow: var(--shadow); cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+[dir='rtl'] .next-cue { transform: translateX(50%); }
+.next-cue:hover { color: var(--brand); }
+.next-cue:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.next-cue.is-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 12px); }
+[dir='rtl'] .next-cue.is-hidden { transform: translate(50%, 12px); }
+.next-cue-arrow { color: var(--brand); animation: next-cue-bob 1.6s ease-in-out infinite; }
+@keyframes next-cue-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .next-cue, .next-cue.is-hidden { transition: none; }
+  .next-cue-arrow { animation: none; }
+}

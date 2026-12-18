@@ -249,7 +249,13 @@ function pushGrad(m: Mesh, [a, b, c, d]: V3[], [ca, cb, cc, cd]: RGBA[]) {
 /** A camel facing +x, feet at the origin, with a sadu saddle cloth. */
 function camel(m: Mesh, p: Pal) {
   const c = rgb(p.camel), dk = shade(c, 0.82), cloth = rgb(p.cloth)
-  for (const [x, z] of [[-0.65, -0.28], [-0.65, 0.12], [0.55, -0.28], [0.55, 0.12]]) box(m, [x, 0, z], [0.18, 1.7, 0.16], dk)
+  // Legs: the hoof end of each leg swings in the shader (sway 10 or 11, see VS). Camels pace, so the two legs on
+  // one side move together and the far side is half a stride behind.
+  for (const [x, z] of [[-0.65, -0.28], [-0.65, 0.12], [0.55, -0.28], [0.55, 0.12]]) {
+    const from = m.d.length
+    box(m, [x, 0, z], [0.18, 1.7, 0.16], dk)
+    for (let i = from; i < m.d.length; i += STRIDE) if (m.d[i + 1] < 0.01) m.d[i + 10] = z < 0 ? 10 : 11
+  }
   box(m, [-0.95, 1.6, -0.42], [1.9, 0.9, 0.84], c, dk)
   // Hump, a four-sided pyramid.
   const apex: V3 = [-0.1, 3.25, 0]
@@ -429,8 +435,11 @@ function build(theme: Theme, variant: SceneVariant) {
     parts.push({
       data: new Float32Array(c.d),
       at: (t) => [0, 1, 2].map((k) => {
-        const x = ((t * 1.4 + 40 - k * 4.2) % 110) - 55
-        return [x, height(x, z) - 0.15 + Math.abs(Math.sin(t * 2.2 + k)) * 0.12, z + k * 0.6] as V3
+        // Intro: the caravan stands still in view, then sets off, speeding up over the first two seconds.
+        const walked = t < 2 ? (t * t) / 4 : t - 1
+        const x = ((walked * 1.4 + 47 - k * 4.2) % 110) - 55
+        // The body rises twice per stride, in step with the legs (which follow the camel's x, so hooves don't slide much).
+        return [x, height(x, z) - 0.15 + Math.abs(Math.sin(x * LEG_K)) * 0.1, z + k * 0.6] as V3
       }),
     })
   }
@@ -449,7 +458,8 @@ function build(theme: Theme, variant: SceneVariant) {
   if (variant === 'rail') {
     const tr = new Mesh()
     train(tr, p)
-    parts.push({ data: new Float32Array(tr.d), at: (t) => [[((t * 6 + 70) % 200) - 110, 0, RAIL_Z] as V3] })
+    // Intro: the train starts just off the left edge and glides into view.
+    parts.push({ data: new Float32Array(tr.d), at: (t) => [[((t * 6 + 85) % 200) - 110, 0, RAIL_Z] as V3] })
   }
   return { solid: new Float32Array(solid.d), ground, glow: new Float32Array(glow.d), parts, p }
 }
@@ -478,9 +488,14 @@ function mul(a: number[], b: number[]) {
 
 /* ---------- Shaders ---------- */
 
+/** Stride frequency of the walking camels, per unit of distance travelled. Shared by the leg shader and the body bob. */
+const LEG_K = 2.4
+
+// Sway: below 0, a wing or flame flapping; 10 or 11, a camel's hoof swinging (and lifting as it steps forward),
+// paced by the camel's own x so legs and travel stay in step; anything else, the wind.
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec4 c;attribute float s;
 uniform mat4 m;uniform float t;uniform vec3 e,o;varying vec4 vc;varying vec3 vn,vw;varying float vd;
-void main(){vec3 q=p;if(s<0.){q.y+=sin(t*9.+p.x*3.+o.x)*-s;}else{q.x+=sin(t*1.3+p.x*.6+p.z*.3)*s;q.z+=cos(t*1.1+p.z*.5)*s*.6;q.y+=sin(t*1.7+p.x)*s*.3;}
+void main(){vec3 q=p;if(s<0.){q.y+=sin(t*9.+p.x*3.+o.x)*-s;}else if(s>9.5){float a=o.x*${LEG_K.toFixed(2)}+(s-10.)*3.1416;q.x+=sin(a)*.38;q.y+=max(0.,cos(a))*.16;}else{q.x+=sin(t*1.3+p.x*.6+p.z*.3)*s;q.z+=cos(t*1.1+p.z*.5)*s*.6;q.y+=sin(t*1.7+p.x)*s*.3;}
 q+=o;vc=c;vn=n;vw=q;vd=distance(q,e);gl_Position=m*vec4(q,1.);}`
 // Soft "wrap" lighting (no hard terminator), wind ripples on the sand that fade with distance, and aerial haze.
 const FS = `precision mediump float;uniform vec3 L,A,C,F;uniform vec2 R;uniform float G;varying vec4 vc;varying vec3 vn,vw;varying float vd;
@@ -597,8 +612,12 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
 
   let dirty = true
   let ready = false
+  // Time counts from this scene's first frame, so each visit opens with the intro (caravan setting off, train arriving).
+  let start = -1
   const draw = (time: number) => {
-    const t = still ? 0 : time / 1000
+    if (start < 0) start = time
+    const secs = (time - start) / 1000
+    const t = still ? 0 : secs
     px += (pointerX - px) * 0.05
     py += (pointerY - py) * 0.05
     sk += (scrollK - sk) * 0.08
@@ -629,7 +648,7 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
     gl.uniform1f(U.G, 0)
     gl.drawArrays(gl.TRIANGLES, counts.ground, counts.solid - counts.ground)
     // Reduced motion keeps the camera put but lets the caravan, falcons and train move on slowly, so the scene never looks frozen.
-    const tp = still ? 14 + (time / 1000) * 0.6 : t
+    const tp = still ? 14 + secs * 0.6 : t
     for (const pt of parts) {
       bind(pt.buf)
       for (const o of pt.at(tp)) {
