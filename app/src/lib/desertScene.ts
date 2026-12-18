@@ -648,8 +648,9 @@ export function mountDesert(host: HTMLElement, { variant = 'hero', still = false
     gl.drawArrays(gl.TRIANGLES, 0, counts.ground)
     gl.uniform1f(U.G, 0)
     gl.drawArrays(gl.TRIANGLES, counts.ground, counts.solid - counts.ground)
-    // Reduced motion keeps the camera put but lets the caravan, falcons and train move on slowly, so the scene never looks frozen.
-    const tp = still ? 14 + secs * 0.6 : t
+    // Reduced motion keeps the camera put but lets the caravan, falcons and train move on a little slower, so the scene
+    // never looks frozen. It plays the same intro from the start (caravan setting off, train arriving from the left).
+    const tp = still ? secs * 0.8 : t
     for (const pt of parts) {
       bind(pt.buf)
       for (const o of pt.at(tp)) {
