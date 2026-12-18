@@ -2,7 +2,6 @@ import { Suspense, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
-import { useInstall } from '../hooks/useInstall'
 import { useOnline } from '../hooks/useOnline'
 import { useTheme } from '../hooks/useTheme'
 import Icon, { type IconName } from './Icon'
@@ -15,7 +14,6 @@ export default function Layout() {
   const { user, profile } = useAuth()
   const { theme, toggle: toggleTheme } = useTheme()
   const online = useOnline()
-  const { state: installState, install } = useInstall()
   const { pathname } = useLocation()
   const isAr = i18n.language === 'ar'
 
@@ -58,12 +56,6 @@ export default function Layout() {
           </Link>
           <nav className="topnav" aria-label={t('common.menu')}>{items(18)}</nav>
           <div className="topbar-actions">
-            {installState !== 'installed' && installState !== 'none' && (
-              <button className="chip install-btn" onClick={install} aria-label={t('install.title')}>
-                <Icon name="download" size={16} />
-                <span>{t('install.button')}</span>
-              </button>
-            )}
             <button className="icon-btn theme-btn" onClick={toggleTheme} aria-label={t('common.theme')}>
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
             </button>
