@@ -236,8 +236,14 @@
     "title": "Install Barza",
     "text": "Add it to your home screen. It opens faster, and pages you've opened still work when the signal drops in the desert.",
     "button": "Install",
-    "iosText": "Tap Share, then “Add to Home Screen”.",
-    "dismiss": "Not now"
+    "dismiss": "Not now",
+    "download": "Download the app",
+    "close": "Close",
+    "ios1": "Tap the Share button in your browser's toolbar.",
+    "ios2": "Scroll down and choose “Add to Home Screen”.",
+    "ios3": "Tap “Add”. Barza is now on your home screen.",
+    "android1": "Open your browser's menu (⋮).",
+    "android2": "Choose “Install app” or “Add to Home screen”."
   },
   "auth": {
     "signInTitle": "Welcome back",
