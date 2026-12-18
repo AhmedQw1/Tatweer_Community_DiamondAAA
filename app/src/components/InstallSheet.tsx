@@ -11,7 +11,7 @@ const SNOOZE_DAYS = 3
 // Screens where a pop-up would get in the way of a task the visitor came to finish.
 const QUIET = ['/checkin', '/auth', '/login']
 
-// On a phone, offer the app once per visit, a second after arriving (the page shows first, then the sheet slides up),, unless the visitor said "Not now" recently.
+// On a phone, offer the app once per visit, a second after arriving (the page shows first, then the sheet slides up), unless the visitor said "Not now" recently.
 function shouldAutoOpen(pathname: string) {
   if (!isPhone() || QUIET.some((p) => pathname.startsWith(p))) return false
   if (sessionStorage.getItem('installOffered') === '1') return false
