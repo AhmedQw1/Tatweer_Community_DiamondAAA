@@ -100,8 +100,84 @@ export default function Submission() {
             cta={t('submission.repoCta')}
           />
         </section>
+
+        <Deck />
       </main>
     </div>
+  )
+}
+
+type Slide = {
+  kicker: string
+  title: string
+  lead?: string
+  points?: string[]
+  stats?: { value: string; label: string }[]
+  cards?: { title: string; text: string }[]
+  steps?: string[]
+  foot?: string
+}
+
+/** The 8-slide hackathon deck, shown under the video and links. The same slides are exported to /media/barza-deck.pdf. */
+function Deck() {
+  const { t } = useTranslation()
+  const slides = t('submission.deck.slides', { returnObjects: true }) as Slide[]
+  if (!Array.isArray(slides)) return null
+
+  return (
+    <section className="stack" aria-labelledby="sub-deck">
+      <div className="between">
+        <h2 id="sub-deck" className="section-title">{t('submission.deck.title')}</h2>
+        <span className="muted small">{t('submission.deck.meta')}</span>
+      </div>
+      <a className="link submission-download" href="/media/barza-deck.pdf" download="Barza-deck.pdf">
+        <Icon name="download" size={16} /> {t('submission.deck.pdf')}
+      </a>
+      <ol className="deck">
+        {slides.map((s, i) => (
+          <li key={i} className={`deck-slide${i === 0 ? ' deck-cover' : ''}`} aria-label={t('submission.deck.label', { n: i + 1, total: slides.length })}>
+            <div className="deck-top">
+              <span className="deck-kicker">{s.kicker}</span>
+              <span className="deck-num" dir="ltr">{i + 1} / {slides.length}</span>
+            </div>
+            {i === 0 && <Logo size={64} />}
+            <h3 className="deck-title">{s.title}</h3>
+            {s.lead && <p className="deck-lead">{s.lead}</p>}
+            {s.stats && (
+              <div className="deck-stats">
+                {s.stats.map((st, j) => (
+                  <div key={j} className="deck-stat">
+                    <strong dir="auto">{st.value}</strong>
+                    <span>{st.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {s.cards && (
+              <div className="deck-cards">
+                {s.cards.map((c, j) => (
+                  <div key={j} className="deck-card">
+                    <strong>{c.title}</strong>
+                    <span>{c.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {s.steps && (
+              <ol className="deck-steps">
+                {s.steps.map((st, j) => <li key={j}><span className="deck-step-n">{j + 1}</span>{st}</li>)}
+              </ol>
+            )}
+            {s.points && (
+              <ul className="deck-points">
+                {s.points.map((pt, j) => <li key={j}>{pt}</li>)}
+              </ul>
+            )}
+            {s.foot && <p className="deck-foot">{s.foot}</p>}
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
