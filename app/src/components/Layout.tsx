@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useOnline } from '../hooks/useOnline'
 import { useTheme } from '../hooks/useTheme'
 import Icon, { type IconName } from './Icon'
+import InstallSheet from './InstallSheet'
 import Logo from './Logo'
 import PageSkeleton from './PageSkeleton'
 
@@ -82,6 +83,8 @@ export default function Layout() {
           </div>
         </main>
       </div>
+
+      <InstallSheet />
 
       <nav className="tabbar" aria-label={t('common.menu')}>{items(22, true)}</nav>
     </div>

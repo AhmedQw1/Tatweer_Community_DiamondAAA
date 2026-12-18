@@ -9,7 +9,7 @@ export default function InstallPrompt() {
   const { state, install } = useInstall()
   const [hidden, setHidden] = useState(() => localStorage.getItem('installDismissed') === '1')
 
-  if (hidden || (state !== 'available' && state !== 'ios')) return null
+  if (hidden || state === 'installed' || state === 'none') return null
 
   function dismiss() {
     localStorage.setItem('installDismissed', '1')
@@ -21,15 +21,11 @@ export default function InstallPrompt() {
       <Logo size={44} />
       <div className="install-text">
         <strong>{t('install.title')}</strong>
-        <span>{state === 'ios' ? t('install.iosText') : t('install.text')}</span>
+        <span>{t('install.text')}</span>
       </div>
-      {state === 'available' ? (
-        <button className="btn sm" onClick={install}>
-          <Icon name="download" size={18} /> {t('install.button')}
-        </button>
-      ) : (
-        <Icon name="share" />
-      )}
+      <button className="btn sm" onClick={install}>
+        <Icon name="download" size={18} /> {t('install.button')}
+      </button>
       <button className="icon-btn" onClick={dismiss} aria-label={t('install.dismiss')}>
         ×
       </button>
