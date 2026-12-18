@@ -774,6 +774,129 @@
     "repoHint": "The full app, Firestore rules and setup guide on GitHub.",
     "repoCta": "View on GitHub",
     "copy": "Copy link",
-    "copied": "Copied"
+    "copied": "Copied",
+    "deck": {
+      "title": "Deck",
+      "meta": "8 slides",
+      "pdf": "Download the deck (PDF)",
+      "label": "Slide {{n}} of {{total}}",
+      "slides": [
+        {
+          "kicker": "Tatweer Hackathon · Track 2: Community",
+          "title": "Barza | برزة",
+          "lead": "Visit the farms and family shops of Al Dhafra. Collect a stamp at each one. Come back next season.",
+          "points": [
+            "A barza is the open Emirati sitting place where neighbours and guests gather. This app is that gathering for Liwa and the wider Al Dhafra region.",
+            "Live now at tatweer-8ce97.web.app, in Arabic and English, installable on any phone."
+          ]
+        },
+        {
+          "kicker": "The problem",
+          "title": "Visitors come once. Shops never see them again.",
+          "stats": [
+            {
+              "value": "700,000+",
+              "label": "visitors to the Liwa festival in 23 days (2025/26)"
+            },
+            {
+              "value": "465+",
+              "label": "Emirati farmers at the 2026 Liwa Dates Festival"
+            },
+            {
+              "value": "< 3%",
+              "label": "of Abu Dhabi's hotel guests stay in Al Dhafra (2025)"
+            }
+          ],
+          "points": [
+            "A visitor buys dates from a farm stall, goes home, and the shop never hears from them again.",
+            "Visitors can't tell which places are genuine, which are open, or how to get there without a four-hour drive."
+          ]
+        },
+        {
+          "kicker": "Who gains",
+          "title": "Built for the people of Al Dhafra",
+          "cards": [
+            {
+              "title": "Small producers",
+              "text": "Date farms, camel dairies, honey, Sadu weavers, home kitchens and camps get visitors sent to them, a trust badge and a reason for people to come back."
+            },
+            {
+              "title": "Visitors",
+              "text": "One trusted guide to the region, rewards for visiting in person, and a way to get there by train."
+            },
+            {
+              "title": "The region",
+              "text": "Visits spread beyond the festival grounds, and the people who visited can still be reached after the season."
+            }
+          ]
+        },
+        {
+          "kicker": "What we built",
+          "title": "Four tabs, one simple loop",
+          "steps": [
+            "A shop signs up and sets its spot on a map",
+            "An admin checks an official reference",
+            "The shop shows a live QR code",
+            "The visitor scans it: stamp + points",
+            "Points buy coffee, crafts, dates or a camp night"
+          ],
+          "points": [
+            "Home, Explore, Darb and Majlis. About 25 sourced places across eight areas, a stamp trail with levels, and a moderated community board."
+          ]
+        },
+        {
+          "kicker": "Why every stamp is real",
+          "title": "Trust without a server of our own",
+          "points": [
+            "The shop's QR code changes every 30 seconds: a SHA-256 hash of its secret and the time, made on the phone, so it works with no signal.",
+            "Firestore security rules recompute the hash, use the server's clock, and allow one check-in per shop per day. A photo of the code is useless.",
+            "Points are never stored. They are added up from rule-checked check-ins, so there is no balance to tamper with.",
+            "93 automated security-rule tests pass."
+          ]
+        },
+        {
+          "kicker": "Getting there",
+          "title": "Plan the trip by Etihad Rail",
+          "points": [
+            "Madinat Zayed and Liwa stations opened to passengers on 30 November 2026. Most visitors don't know yet.",
+            "Pick one of 11 starting points and 6 destinations, and Barza plans the whole trip with sourced fares, next to the bus, a taxi and the car.",
+            "Arriving by train earns +100 points, confirmed by the shop."
+          ],
+          "stats": [
+            {
+              "value": "+50",
+              "label": "first visit to a place"
+            },
+            {
+              "value": "+50",
+              "label": "first stamp in a new area"
+            },
+            {
+              "value": "+100",
+              "label": "arriving by train"
+            }
+          ]
+        },
+        {
+          "kicker": "Proof and what exists",
+          "title": "Tested, and different from what's out there",
+          "points": [
+            "Two people tested it on their own phones: \"runs smoothly, appealing design, strong concept.\"",
+            "Every screen works in Arabic and English, right to left, light and dark. Lint, build and all 93 rule tests pass.",
+            "The Liwa Festival app, Experience Abu Dhabi and the Abu Dhabi Pass cover events, maps and big attractions. None verifies small producers, rewards visits, or reconnects visitors after the season. Barza works alongside them."
+          ]
+        },
+        {
+          "kicker": "What's next",
+          "title": "How it keeps going",
+          "points": [
+            "Free for shops in the first season. Later: a small shop subscription, sponsored rewards from camps and hotels, and partnerships with regional programmes.",
+            "Low running cost: Firebase free tiers, photos shrunk on the phone, open source (MIT) so a partner can host it.",
+            "Next: sign up farms and workshops around Liwa in person, and send shops a weekly visit summary."
+          ],
+          "foot": "AI tools used: GitHub Copilot and Claude Opus 5.5, for writing code and documentation. Every change was reviewed and merged by the team."
+        }
+      ]
+    }
   }
 }
