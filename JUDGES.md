@@ -8,6 +8,7 @@ Tatweer Hackathon, Track 2: Community. This one file collects everything you nee
 | **Submission page** | [tatweer-8ce97.web.app/submission](https://tatweer-8ce97.web.app/submission) (demo video with English captions, the 8-slide deck, all links) |
 | **Demo video** | [barza-demo.mp4](https://tatweer-8ce97.web.app/media/barza-demo.mp4), also in this repo at [`app/public/media/barza-demo.mp4`](app/public/media/barza-demo.mp4) |
 | **Slide deck (PDF)** | [barza-deck.pdf](https://tatweer-8ce97.web.app/media/barza-deck.pdf), also at [`app/public/media/barza-deck.pdf`](app/public/media/barza-deck.pdf) |
+| **User survey** | [Proof: what real users told us](README.md#proof-what-real-users-told-us): our anonymous Liwa visitor survey (30 answers, 18 and 19 Dec 2026) and the feature each finding relates to. |
 | **Source** | This repository. Every push to `main` deploys the live app through [`deploy.yml`](.github/workflows/deploy.yml). |
 
 **Contents:** [1. Working MVP](#1-working-mvp) · [2. How it works](#2-how-it-works) · [3. Technical notes](#3-technical-notes) · [4. Novelty](#4-novelty) · [5. What is real and what is not](#5-what-is-real-and-what-is-not) · [6. Use of AI tools](#6-use-of-ai-tools)
@@ -259,6 +260,7 @@ The repository has 84 commits over 8 working days, from 6 December 2026, mostly 
 | Road distances and drive times | **Estimated** from straight-line distance times a road factor and an average speed ([`roadKm` in `trip.ts`](app/src/lib/trip.ts#L111)). |
 | Majlis posts | **Real posts on the live database**, written by our team and the people who tested the app. There is no seeded or generated content. |
 | Rewards (coffee, craft, dates, desert camp night) | **Not yet backed by a shop.** The point prices are fixed in the code and rules. No shop has agreed to give these rewards yet. |
+| Visitor survey | **Real answers, small sample.** 30 anonymous responses on 18 and 19 December 2026, mostly aged 18 to 24 and living in Abu Dhabi city. Results in [the README](README.md#proof-what-real-users-told-us). |
 | Partnerships | **None.** We have no signed or confirmed collaboration with any business or organisation, and we do not claim one. |
 
 **Known limits, stated plainly:**
