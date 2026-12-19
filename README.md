@@ -11,7 +11,8 @@ This app is that gathering for Liwa and the wider Al Dhafra region.
 
 > **Judges:** everything you need is in **[JUDGES.md](JUDGES.md)**: live links, data-flow diagrams, how to run the tests, what is new, and which data is real.
 
-[**Open the live app**](https://tatweer-8ce97.web.app) &nbsp;·&nbsp; [**For the judges**](JUDGES.md) &nbsp;·&nbsp; [Try it in two minutes](#try-it-in-two-minutes) &nbsp;·&nbsp; [How it's built](#how-its-built) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
+[**Open the live app**](https://tatweer-8ce97.web.app) &nbsp;·&nbsp; [**Submission page**](https://tatweer-8ce97.web.app/submission) &nbsp;·&nbsp; [**Demo video**](https://tatweer-8ce97.web.app/media/barza-demo.mp4) &nbsp;·&nbsp; [**For the judges**](JUDGES.md)<br />
+[Try it in two minutes](#try-it-in-two-minutes) &nbsp;·&nbsp; [How it's built](#how-its-built) &nbsp;·&nbsp; [Run it locally](#run-it-locally) &nbsp;·&nbsp; [Proof from 30 people](#proof-what-real-users-told-us)
 
 <sub>Tatweer Hackathon, Track 2: Community &nbsp;·&nbsp; Arabic and English &nbsp;·&nbsp; Installable on any phone</sub>
 
@@ -148,7 +149,7 @@ Every shop carries one of three badges wherever it appears:
 | --- | --- |
 | **Registered** | Signed up. Not on the map yet. |
 | **Verified** | An admin checked an official reference for the shop. It is on the map and gets a check-in code. |
-| **Al Dhafra Producer** | Verified, and grown or made in the region. |
+| **Made in Al Dhafra** | Verified, and grown or made in the region. |
 
 Once a shop is verified, any change to its name, location, photo or story waits for an admin, while the shop stays live with the details that were already checked. An email address has to be confirmed before a shop can ask to go live or anyone can post on the Majlis. Google accounts count as confirmed. Collecting stamps and using rewards never waits for it.
 
@@ -298,7 +299,7 @@ The sample is small, young and mostly from Abu Dhabi city, so read it as a first
 
 | Finding | Feature | In the code |
 | --- | --- | --- |
-| 53% can't tell which places are genuine, 80% trust a checked shop more | **Verified badge.** Shops stay off the map until an admin checks them, and every shop shows Registered, Verified or Al Dhafra Producer. | Badge in [`PlaceSheet.tsx` L143-L148](app/src/components/PlaceSheet.tsx#L143-L148), tiers only an admin can change in [`firestore.rules`](app/firestore.rules#L167-L257) |
+| 53% can't tell which places are genuine, 80% trust a checked shop more | **Verified badge.** Shops stay off the map until an admin checks them, and every shop shows Registered, Verified or Made in Al Dhafra. | Badge in [`PlaceSheet.tsx` L143-L148](app/src/components/PlaceSheet.tsx#L143-L148), tiers only an admin can change in [`firestore.rules`](app/firestore.rules#L167-L257) |
 | 12 forgot the name or place, 11 had no way to contact it | **Stamp trail and saved places.** Darb lists every shop you have visited by name with your visit count. A heart saves any place to a *Saved* filter in Explore. Shops can add a WhatsApp button. | Visited shops in [`Passport.tsx` L58](app/src/pages/Passport.tsx#L58), [`useSaved.ts`](app/src/hooks/useSaved.ts) and the filter in [`Explore.tsx` L147](app/src/pages/Explore.tsx#L147), WhatsApp in [`PlaceSheet.tsx` L177](app/src/components/PlaceSheet.tsx#L177) |
 | 57% say points would bring them back, 11 had no reason to return, the top reward is a desert camp night | **Points and rewards.** +20 for coming back on another day, and a night at a desert camp is the top reward (500 points). | [`REWARD_COST` in `rewards.ts` L21](app/src/lib/rewards.ts#L21), points rules under [Darb](#darb-stamps-points-and-rewards) |
 | 57% like a rail day trip, 47% find planning hard, 70% have never been, 12 said it's too far | **Train trip planner.** Door to door from 11 starting points, train compared with car, bus and taxi, and +100 points for arriving by train. | [`plan()` in `trip.ts` L194](app/src/lib/trip.ts#L194), [`travel.ts`](app/src/data/travel.ts) |
@@ -327,6 +328,8 @@ Built for the Tatweer Hackathon, Track 2: Community, by
 - [@AmmarSaaed2](https://github.com/AmmarSaaed2)
 
 The code is under the [MIT License](LICENSE). Place photos come from Wikimedia Commons under their own licences, credited in the app.
+
+**Use of AI tools:** we built Barza with the help of GitHub Copilot and Claude Opus 5.5 for code and documentation. Every change was reviewed and merged by the team ([details](JUDGES.md#6-use-of-ai-tools)).
 
 <div align="center">
 <br />
