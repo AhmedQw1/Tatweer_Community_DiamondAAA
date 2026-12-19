@@ -9,7 +9,9 @@
 A barza is the open Emirati sitting place where neighbours and guests gather.<br />
 This app is that gathering for Liwa and the wider Al Dhafra region.
 
-[**Open the live app**](https://tatweer-8ce97.web.app) &nbsp;·&nbsp; [Try it in two minutes](#try-it-in-two-minutes) &nbsp;·&nbsp; [How it's built](#how-its-built) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
+> **Judges:** everything you need is in **[JUDGES.md](JUDGES.md)**: live links, data-flow diagrams, how to run the tests, what is new, and which data is real.
+
+[**Open the live app**](https://tatweer-8ce97.web.app) &nbsp;·&nbsp; [**For the judges**](JUDGES.md) &nbsp;·&nbsp; [Try it in two minutes](#try-it-in-two-minutes) &nbsp;·&nbsp; [How it's built](#how-its-built) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
 
 <sub>Tatweer Hackathon, Track 2: Community &nbsp;·&nbsp; Arabic and English &nbsp;·&nbsp; Installable on any phone</sub>
 
