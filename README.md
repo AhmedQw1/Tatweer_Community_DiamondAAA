@@ -278,11 +278,42 @@ What changed from 16 December 2026 to the final submission. Each line links to i
 
 <br />
 
+## Proof: what real users told us
+
+On 18 and 19 December 2026 we ran an anonymous survey of people who might visit Liwa. **30 people answered.** We collected no names, emails or other personal data, and nobody under 18 took part.
+
+The sample is small, young and mostly from Abu Dhabi city, so read it as a first signal, not as the whole UAE: 21 were aged 18 to 24, 3 were 25 to 34, 2 were 35 to 49 and 4 were 50 or older, and 26 of the 30 live in Abu Dhabi city.
+
+**What they told us**
+
+- **70% (21 of 30) have never been to Liwa.**
+- **53% (16 of 30)** agree it is hard to know which local places are genuine.
+- **80% (24 of 30)** would trust a shop more if it had been officially checked.
+- **57% (17 of 30)** say points would make them come back. The reward they wanted most was **a free night at a desert camp** (10 people), then a discount (8).
+- Asked why they didn't buy from a place again: **forgot its name or where it was (12)**, too far (12), no way to contact it (11), no reason to return (11).
+- **57% (17 of 30)** rated an Etihad Rail day trip to Liwa 4 or 5 out of 5, and **47% (14 of 30)** find planning the trip hard.
+- **73% (22 of 30)** find places on Instagram, TikTok or Snapchat. Only **10% (3 of 30)** use official tourism sites.
+
+**Where each finding shows up in the app**
+
+| Finding | Feature | In the code |
+| --- | --- | --- |
+| 53% can't tell which places are genuine, 80% trust a checked shop more | **Verified badge.** Shops stay off the map until an admin checks them, and every shop shows Registered, Verified or Al Dhafra Producer. | Badge in [`PlaceSheet.tsx` L143-L148](app/src/components/PlaceSheet.tsx#L143-L148), tiers only an admin can change in [`firestore.rules`](app/firestore.rules#L167-L257) |
+| 12 forgot the name or place, 11 had no way to contact it | **Stamp trail and saved places.** Darb lists every shop you have visited by name with your visit count. A heart saves any place to a *Saved* filter in Explore. Shops can add a WhatsApp button. | Visited shops in [`Passport.tsx` L58](app/src/pages/Passport.tsx#L58), [`useSaved.ts`](app/src/hooks/useSaved.ts) and the filter in [`Explore.tsx` L147](app/src/pages/Explore.tsx#L147), WhatsApp in [`PlaceSheet.tsx` L177](app/src/components/PlaceSheet.tsx#L177) |
+| 57% say points would bring them back, 11 had no reason to return, the top reward is a desert camp night | **Points and rewards.** +20 for coming back on another day, and a night at a desert camp is the top reward (500 points). | [`REWARD_COST` in `rewards.ts` L21](app/src/lib/rewards.ts#L21), points rules under [Darb](#darb-stamps-points-and-rewards) |
+| 57% like a rail day trip, 47% find planning hard, 70% have never been, 12 said it's too far | **Train trip planner.** Door to door from 11 starting points, train compared with car, bus and taxi, and +100 points for arriving by train. | [`plan()` in `trip.ts` L194](app/src/lib/trip.ts#L194), [`travel.ts`](app/src/data/travel.ts) |
+| 73% find places on social apps, 10% on official sites | **Share button** on every place, which opens the phone's own share sheet. | [`PlaceSheet.tsx` L102](app/src/components/PlaceSheet.tsx#L102) |
+
+**What we learned and changed.** We ran the survey after the features were built, so it tested our guesses rather than shaping them, and most held up. What surprised us is that almost nobody uses official sites to find places, so we added reaching visitors where they already look, on Instagram, TikTok and Snapchat, to [What's next](#whats-next).
+
+<br />
+
 ## What's next
 
 These are not built yet. They are what we would do with a season of real use.
 
 - **More shops on the map.** Right now verification is done by hand, one shop at a time. The next step is visiting farms and workshops around Liwa with the sign-up flow open on a phone.
+- **Reach visitors on social apps.** 73% of the people we asked find places on Instagram, TikTok or Snapchat, and 10% on official tourism sites. Verified shops should be easy to find and share there.
 - **Notes for shops.** A short weekly summary of visits, so a shop owner can see which weeks were busy without opening the app.
 
 <br />
