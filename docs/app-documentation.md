@@ -1,6 +1,6 @@
 # Barza (برزة): full documentation
 
-Last updated 10 December 2026, describing `main` at commit `f2c3d1d`.
+Written on 10 December 2026 for Milestone 3 (`main` at commit `f2c3d1d`), with the test count, routes and tabs brought up to date on 19 December 2026. For everything added since (Google sign-in, the four-tab layout, the Getting here train planner, install on phones, the submission page), see [Changes since Milestone 3](../README.md#changes-since-milestone-3) in the README and [JUDGES.md](../JUDGES.md).
 
 ## Overview
 
@@ -23,7 +23,7 @@ Barza is a mobile-first web app (an installable PWA) that connects seasonal visi
 | Live site | [tatweer-8ce97.web.app](https://tatweer-8ce97.web.app/) |
 | Firebase project | `tatweer-8ce97` |
 | Languages | English and Arabic, full right-to-left layout |
-| Screens | Home, Explore, Darb, Check-in, Majlis, Account, My shop, Admin |
+| Screens | Home, Explore, Getting here, Darb, Check-in, Majlis, Account, My shop, Admin, Submission |
 | Roles | Visitor, Vendor, Admin |
 | Regions | 8: Liwa, Madinat Zayed, Ghayathi, Mirfa, Ruwais, Jebel Dhanna, Delma, Sila |
 | Stack | React 19, TypeScript 6, Vite 8, Firebase Auth and Firestore, Leaflet with OpenStreetMap |
@@ -35,10 +35,10 @@ Every account has one role, stored as `role` on `users/{uid}`. At sign-up people
 
 | Role | How you get it | Bottom tabs | What you can do |
 | --- | --- | --- | --- |
-| Signed out | Nothing | Home, Explore, Majlis, Darb, Account | Browse Home, Explore and the map, read the Majlis. The Darb and Check-in screens ask you to sign in. |
-| Visitor | Choose "Visitor" at sign-up | Home, Explore, Majlis, Darb, Account | Scan shop QR codes, collect stamps and points, use rewards, save places, post and report on the Majlis. |
-| Vendor | Choose "Vendor" at sign-up, or start at `/vendor` | Home, Explore, Majlis, My shop, Account | Add a shop, ask for verification, get the check-in QR once verified, see visitor counts, post offers on the Majlis. |
-| Admin | Set `role` to `admin` by hand in the console | Home, Explore, Majlis, Admin, Account | Verify, send back or reject vendor requests, remove or restore a shop on the map, pin, mark official, hide or delete posts, handle reports. |
+| Signed out | Nothing | Home, Explore, Darb, Majlis (account in the top bar) | Browse Home, Explore and the map, read the Majlis. The Darb and Check-in screens ask you to sign in. |
+| Visitor | Choose "Visitor" at sign-up | Home, Explore, Darb, Majlis | Scan shop QR codes, collect stamps and points, use rewards, save places, post and report on the Majlis. |
+| Vendor | Choose "Vendor" at sign-up, or start at `/vendor` | Home, Explore, My shop, Majlis | Add a shop, ask for verification, get the check-in QR once verified, see visitor counts, post offers on the Majlis. |
+| Admin | Set `role` to `admin` by hand in the console | Home, Explore, Admin, Majlis | Verify, send back or reject vendor requests, remove or restore a shop on the map, pin, mark official, hide or delete posts, handle reports. |
 
 **Screens that refuse the wrong role.** The Darb tells vendors and admins it is for visitors and links them to their own area. Check-in says "Check-ins are for visitor accounts." My shop tells admins to use the Admin area, and tells visitors it is for vendors, with a button to switch. Admin shows "Admins only." to everyone else. The security rules enforce the same limits on the server, so hiding a tab is never the only protection.
 
@@ -48,7 +48,7 @@ Every account has one role, stored as `role` on `users/{uid}`. At sign-up people
 
 ## Screens and features
 
-The app has eight routes, all inside one shared layout. Home loads with the first page; the other seven are loaded on demand, and Explore, Majlis, Darb and Account are fetched in the background once the browser is idle so switching tabs feels instant.
+The app has ten routes inside one shared layout, plus the stand-alone `/submission` page. Home loads with the first page; the others are loaded on demand, and Explore, Majlis, Darb and Account are fetched in the background once the browser is idle so switching tabs feels instant.
 
 | Route | Screen | Who it is for |
 | --- | --- | --- |
@@ -60,10 +60,13 @@ The app has eight routes, all inside one shared layout. Home loads with the firs
 | `/login` | Sign in, sign up, reset password, or Account when signed in | Everyone |
 | `/vendor` | Vendor sign-up and My shop dashboard | Vendors |
 | `/admin` | Admin: Requests, Vendors, Reports | Admins |
+| `/getting-here` | Getting here: the Etihad Rail trip planner | Everyone |
+| `/auth/action` | Opens email links (confirm email, reset password) inside the app | Everyone |
+| `/submission` | Hackathon submission page: demo video, deck, links (not linked from the app) | Judges |
 
 ### Shared layout
 
-- **Top bar:** logo and "Al Dhafra" (links Home), the navigation links on wide screens, a light/dark theme button, and a language chip that switches between English and العربية.
+- **Top bar:** logo and "Barza" (links Home), the navigation links on wide screens, a light/dark theme button, and a language chip that switches between English and العربية.
 - **Bottom tab bar** on phones, with the same links as the top bar. The links depend on the role (see Roles).
 - **Offline banner:** "No signal. Pages you've already opened still work." whenever the browser reports no connection.
 - A "skip to content" link for keyboard users, scroll-to-top on every page change, and a loading skeleton while a screen's code downloads.
@@ -74,7 +77,7 @@ Top to bottom:
 
 1. **Hero** with a drawn desert landscape, the eyebrow "Liwa · Al Dhafra", the headline "Visit the farms and family shops of Al Dhafra" (or "Welcome back, {name}"), the role-aware button, and the search box.
 2. **Home search.** Typing shows the best four matches right under the box, each with its category icon, region and category. Tapping a match opens that place in Explore. A "See all N in Explore" link (or pressing Enter) opens Explore with the same words already in its search box. With no matches it says "Nothing matches that yet." and offers "Browse everything in Explore". Search matches English and Arabic names, descriptions, region and category names, ignores case and Arabic diacritics, and treats ى/ي and ة/ه as the same letter, so "الظفره" finds "الظفرة".
-3. **Install card** ("Install Al Dhafra") when the browser can install the app, or iPhone instructions ("Tap Share, then Add to Home Screen"). It can be dismissed for good.
+3. **Install card** ("Install Barza") when the browser can install the app, or iPhone instructions ("Tap Share, then Add to Home Screen"). It can be dismissed for good.
 4. **"What are you looking for?"** Six illustrated category tiles: Food, Crafts, Heritage, Nature, Stay, Events. Each opens Explore filtered to it.
 5. **"Worth the drive"**: up to six verified or Made in Al Dhafra places (Made in Al Dhafra first), excluding events, in a sideways rail. Without verified vendors it shows real public places that have a photo, spread across areas, with a note that no shops are verified yet.
 6. **Darb card** (visitors and signed-out people only): "Eight regions, eight stamps", the row of eight region stamps filled from the visitor's real check-ins ("3 of 8 stamps"), and "Open your Darb".
@@ -407,7 +410,7 @@ The browser loads the app from Firebase Hosting, signs in with Firebase Auth, an
 | UI | React 19 with React Router 7 | Eight routes inside one layout; all but Home are lazy-loaded |
 | Language | TypeScript 6 | Types for places, roles, posts and tiers |
 | Build | Vite 8 (Rolldown), split into `react`, `i18n` and app chunks | Redeploys only re-download app code |
-| Accounts | Firebase Auth, email and password | Kept in IndexedDB so people stay signed in |
+| Accounts | Firebase Auth, Google or email and password | Kept in IndexedDB so people stay signed in |
 | Data | Cloud Firestore with a persistent local cache (multi-tab) | Real-time updates everywhere; repeat visits are instant and data is readable offline |
 | Maps | Leaflet with react-leaflet; OpenStreetMap tiles, Esri satellite in the location picker | Free, no API key |
 | QR | `qrcode` to draw the shop's code, `html5-qrcode` to scan with the camera or from a photo | Both load only on the screens that need them |
@@ -415,7 +418,7 @@ The browser loads the app from Firebase Hosting, signs in with Firebase Auth, an
 | Font | Readex Pro (variable, self-hosted) | One typeface designed for Arabic and Latin |
 | Styling | Plain CSS with design tokens in `index.css`, per-page CSS files | No UI framework, so the bundle stays small |
 | PWA | `vite-plugin-pwa` (Workbox) | Install, offline shell, font and map-tile caching |
-| Tests | `@firebase/rules-unit-testing` against the Firestore emulator | 51 security-rule tests |
+| Tests | `@firebase/rules-unit-testing` against the Firestore emulator | 93 security-rule tests |
 | Lint | ESLint with the React hooks plugin | Catches hook mistakes |
 
 **Code layout** (`app/`)
@@ -469,7 +472,7 @@ Both workflows use Node 24 and `FirebaseExtended/action-hosting-deploy`. Hosting
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint |
-| `npm run test:rules` | Run the 51 security-rule tests in the emulator (needs Java) |
+| `npm run test:rules` | Run the 93 security-rule tests in the emulator (needs Java) |
 
 **Typical change, start to finish:** open a branch, push, check the preview link the bot posts on the PR, Squash and merge, and the live site updates a few minutes later. If the change touched `firestore.rules`, publish the rules too.
 
@@ -501,7 +504,7 @@ Plain words stay plain where that is clearer: Verified, Check in, Points, Explor
 The app is a Progressive Web App: it can be installed to the home screen and opens full screen like a native app.
 
 - **Install:** on Android and desktop Chrome, Home shows an "Install" button; on iPhone it explains "Tap Share, then Add to Home Screen". The card can be dismissed for good and hides once installed.
-- **Manifest:** name "Al Dhafra", portrait, green theme colour, regular and maskable icons, and long-press shortcuts to Explore, Darb, Account and Vendor.
+- **Manifest:** name "Barza | برزة", portrait, green theme colour, regular and maskable icons, and long-press shortcuts to Explore, Darb, Account and Vendor.
 - **Offline:** the service worker keeps the app shell, so the app opens with no signal, and the banner "No signal. Pages you've already opened still work." appears. Firestore's local cache keeps data the visitor has already seen readable. Fonts are cached for a year and up to 400 OpenStreetMap tiles the visitor has viewed for 30 days, so the map still works in the desert.
 - **Updates** install themselves in the background (auto update), and old caches are cleaned up.
 - **Theme:** light ("Dunes and Sadu": sand background, green brand, gold accent) or dark (a night variant). It follows the phone's setting until the person picks one, and the browser bar colour changes with it.
@@ -546,7 +549,7 @@ The app is a Progressive Web App: it can be installed to the home screen and ope
 **Done**
 
 - [x] Load listings from Firestore instead of sample data
-- [x] Security rules in the repo, with 51 automated tests
+- [x] Security rules in the repo, with 93 automated tests
 - [x] QR check-in, region stamps and points
 - [x] Automatic deploys to Firebase Hosting, with PR preview links
 - [x] Rewards used at the shop with the reward ticket
