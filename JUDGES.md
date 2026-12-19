@@ -11,13 +11,24 @@ Tatweer Hackathon, Track 2: Community. This one file collects everything you nee
 | **User survey** | [Proof: what real users told us](README.md#proof-what-real-users-told-us): our anonymous Liwa visitor survey (30 answers, 18 and 19 Dec 2026) and the feature each finding relates to. |
 | **Source** | This repository. Every push to `main` deploys the live app through [`deploy.yml`](.github/workflows/deploy.yml). |
 
+### At a glance: what the organisers asked for, and where it is
+
+| Asked for | Our answer |
+| --- | --- |
+| **Hardware** | **Not applicable.** Barza is software only (a web app on Firebase). The proof is the live app, the demo video and the screenshots in [section 1](#1-working-mvp). |
+| **How it works** (data flow and structure) | Four diagrams in [section 2](#2-how-it-works): data flow, one check-in step by step, the Firestore data structure, and the trip planner. |
+| **Technical notes** (how the code works, how to run it) | [Section 3](#3-technical-notes). Three commands run the lint, the build and 93 security-rule tests, with no Firebase account needed. |
+| **Novelty** (what is new, where to see it) | [Section 4](#4-novelty): each point links to the exact lines of code. The main one is a QR code that changes every 30 seconds and is checked by the database rules themselves, with no server. |
+| **What is real** (live vs sample or simulated) | [Section 5](#5-what-is-real-and-what-is-not). The app and database are live. Places and events are real, with sources. Train fares come from public sources, not a live feed. **No shop is verified yet**, so the stamp loop is proven by tests, not by a live shop. |
+| **Partnership** | **None claimed.** We have no signed or confirmed collaboration. |
+
 **Contents:** [1. Working MVP](#1-working-mvp) · [2. How it works](#2-how-it-works) · [3. Technical notes](#3-technical-notes) · [4. Novelty](#4-novelty) · [5. What is real and what is not](#5-what-is-real-and-what-is-not) · [6. Use of AI tools](#6-use-of-ai-tools)
 
 <br />
 
 ## 1. Working MVP
 
-**There is no hardware in this project.** Barza is a web app (a PWA). Everything we built runs in the browser and on Firebase, so the proof is the live app, the video and the screenshots below.
+**Hardware: not applicable.** Barza is a web app (a PWA). Everything we built runs in the browser and on Firebase, so the proof is the live app, the video and the screenshots below.
 
 ### What you can try without an account
 
